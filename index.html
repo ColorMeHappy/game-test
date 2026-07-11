@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>BioCore Defense</title>
+
+  <meta name="theme-color" content="#07131f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BioCore">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="game-panel">
+      <canvas id="game" width="1280" height="780" aria-label="CityFlow TD playable prototype"></canvas>
+      <div class="topbar">
+        <div><span>Stability</span><strong id="stability">100</strong></div>
+        <div><span>Materials</span><strong id="coins">140</strong></div>
+        <div><span>Biomass</span><strong id="medals">0</strong></div>
+        <div><span>Wave</span><strong id="wave">0</strong></div>
+        <div><span>Score</span><strong id="score">0</strong></div>
+      </div>
+      <div class="towerbar" id="towerbar"></div>
+      <div class="engineering-controls">
+        <button id="refineryButton" class="refinery-action" aria-label="Build refinery">
+          <span class="refinery-icon" aria-hidden="true"></span>
+          <small>0/1</small>
+        </button>
+      </div>
+      <div class="wave-controls">
+        <button id="startWave">Start Wave (Space)</button>
+        <button id="deleteButton" aria-pressed="false">Delete</button>
+        <button id="speedToggle" aria-pressed="false">1x</button>
+        <button id="baseButton">Base</button>
+      </div>
+      <div class="main-menu" id="mainMenu">
+        <div class="menu-copy">
+          <span>CityFlow TD</span>
+          <h1>Last Human Bastion</h1>
+          <p>Defend the last free region of a conquered planet, expand the Arsenal, or enter a fair endless rating run.</p>
+          <div class="mode-list" id="modeList"></div>
+          <div class="difficulty-list" id="difficultyList"></div>
+          <div class="menu-actions">
+            <button id="playButton">Play</button>
+            <button id="arsenalButton">Arsenal</button>
+          </div>
+        </div>
+        <div class="menu-card">
+          <b id="selectedMapKicker">Current Route</b>
+          <strong id="selectedMapName">Old Harbor Loop</strong>
+          <span id="selectedMapReward">Reward: Plasma Alternator medals</span>
+        </div>
+      </div>
+      <div class="campaign-screen hidden" id="campaignScreen">
+        <div class="campaign-header">
+          <div>
+            <span>Planet Campaign</span>
+            <h1 id="campaignTitle">Survivor Campaign</h1>
+          </div>
+          <div class="campaign-actions">
+            <button id="campaignArsenalButton">Arsenal</button>
+            <button id="campaignBackButton">Menu</button>
+          </div>
+        </div>
+        <div class="campaign-layout">
+          <div class="campaign-map" id="campaignMap"></div>
+          <div class="campaign-briefing">
+            <b id="campaignKicker">Defense Point</b>
+            <strong id="campaignMapName">Old Harbor Loop</strong>
+            <span id="campaignMapText">Choose a defense point.</span>
+            <button id="campaignStartButton">Start Mission</button>
+          </div>
+        </div>
+      </div>
+      <div class="story-modal hidden" id="storyModal">
+        <div class="story-board">
+          <span>Transmission 01</span>
+          <h1>The Last Free Bastion</h1>
+          <p id="storyText">Humanity has one working prototype left. Hold the line long enough to wake the planetary Arsenal.</p>
+          <div class="menu-actions">
+            <button id="storyStartButton">Begin Defense</button>
+            <button id="storySkipButton">Back</button>
+          </div>
+        </div>
+      </div>
+      <div class="arsenal-screen hidden" id="arsenalScreen">
+        <div class="arsenal-header">
+          <div>
+            <span>Arsenal</span>
+            <h1>Technology Tree</h1>
+          </div>
+          <button id="backToMenuButton">Back</button>
+        </div>
+        <div class="arsenal-grid tech-tree" id="arsenalGrid"></div>
+      </div>
+      <div class="perk-modal hidden" id="perkModal">
+        <div class="perk-board">
+          <h1 id="perkTitle">Choose City Upgrade</h1>
+          <div id="perkChoices" class="perk-grid"></div>
+        </div>
+      </div>
+      <div class="tower-inspector hidden" id="towerInspector"></div>
+      <div class="run-result hidden" id="runResult">
+        <div class="result-board">
+          <span id="resultKicker">District Complete</span>
+          <h1 id="resultTitle">Victory</h1>
+          <p id="resultText">You stabilized the route.</p>
+          <div class="menu-actions">
+            <button id="resultMenuButton">Menu</button>
+            <button id="resultReplayButton">Replay</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="script.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
