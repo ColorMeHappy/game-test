@@ -43,6 +43,8 @@ const ui = {
   campaignMapName: document.getElementById("campaignMapName"),
   campaignMapText: document.getElementById("campaignMapText"),
   campaignStartButton: document.getElementById("campaignStartButton"),
+  campaignBriefing: document.getElementById("campaignBriefing"),
+  campaignBriefingClose: document.getElementById("campaignBriefingClose"),
   campaignArsenalButton: document.getElementById("campaignArsenalButton"),
   campaignBackButton: document.getElementById("campaignBackButton"),
   storyModal: document.getElementById("storyModal"),
@@ -53,7 +55,7 @@ const ui = {
 
 const WORLD = { width: 1280, height: 720 };
 const hudIconCache = new Map();
-const hudRenderCache = { upcoming: "", boss: "" };
+const hudRenderCache = { upcoming: "", boss: "", battleLog: "" };
 const STORAGE_KEY = "biocore-defense-profile-v1";
 const palette = {
   ground: "#0d1924",
@@ -230,7 +232,7 @@ const mapDefinitions = [
     biome: "Outer Colony Ruins",
     battleTheme: "harbor",
     risk: "Low",
-    reward: "5 Technology Cores, first safe biomass route",
+    reward: "1 Technology Cores, first safe biomass route",
     terrain: "Harbor ruins at the lower edge of the last free region.",
     threats: "Crawler swarms, armored brutes, first alpha brute boss.",
     planetX: 12,
@@ -247,7 +249,7 @@ const mapDefinitions = [
     biome: "Breach Junction",
     battleTheme: "urban",
     risk: "Low",
-    reward: "7 Technology Cores, dual-lane junction command route",
+    reward: "1 Technology Cores, dual-lane junction command route",
     terrain: "Two infected breach lanes converge into one final approach near the reactor core.",
     threats: "Alternating upper and lower attacks, then synchronized assaults through both lanes.",
     mechanicTitle: "Twin Front",
@@ -268,7 +270,7 @@ const mapDefinitions = [
     biome: "Biomass Processing Cradle",
     battleTheme: "factory",
     risk: "Low",
-    reward: "6 Technology Cores, refinery upgrade route",
+    reward: "1 Technology Cores, refinery upgrade route",
     terrain: "Collapsed waste-processing district with clean build pads.",
     threats: "Crawler Swarm, Armored Brute and first Spitter contacts.",
     planetX: 24,
@@ -285,7 +287,7 @@ const mapDefinitions = [
     biome: "Neural Ruins",
     battleTheme: "urban",
     risk: "Medium",
-    reward: "8 Technology Cores, sniper research lead",
+    reward: "2 Technology Cores, sniper research lead",
     terrain: "Broken midtown switchbacks with long firing angles.",
     threats: "Leaper swarms, screamers and armored brutes.",
     planetX: 30,
@@ -302,7 +304,7 @@ const mapDefinitions = [
     biome: "Cryo Tombs",
     battleTheme: "frozen",
     risk: "Medium",
-    reward: "8 Technology Cores, frost branch pressure test",
+    reward: "2 Technology Cores, frost branch pressure test",
     terrain: "Cold transit tunnels where enemy engines lose traction.",
     threats: "Fast leapers, long packs and shielded brutes.",
     planetX: 36,
@@ -319,7 +321,7 @@ const mapDefinitions = [
     biome: "Deep Infrastructure",
     battleTheme: "factory",
     risk: "Medium",
-    reward: "10 Technology Cores, Factory Permit priority",
+    reward: "2 Technology Cores, Factory Permit priority",
     terrain: "Old license bunker with intact refinery schematics.",
     threats: "Medium armored mutants and timed leaper bursts.",
     planetX: 44,
@@ -336,7 +338,7 @@ const mapDefinitions = [
     biome: "Bone-Steel Causeway",
     battleTheme: "convoy",
     risk: "High",
-    reward: "12 Technology Cores, boss salvage route",
+    reward: "2 Technology Cores, boss salvage route",
     terrain: "A straight military causeway into occupied territory.",
     threats: "Bio-Titan boss escorted by dense Crawler Swarm.",
     planetX: 48,
@@ -353,7 +355,7 @@ const mapDefinitions = [
     biome: "Railgun Observatory",
     battleTheme: "urban",
     risk: "High",
-    reward: "12 Technology Cores, Sniper Rail priority",
+    reward: "2 Technology Cores, Sniper Rail priority",
     terrain: "A ruined observatory with long open approach lanes.",
     threats: "Screamers, brutes and early boss pressure.",
     planetX: 60,
@@ -370,7 +372,7 @@ const mapDefinitions = [
     biome: "Arc Spine",
     battleTheme: "energy",
     risk: "High",
-    reward: "14 Technology Cores, Tesla Relay priority",
+    reward: "3 Technology Cores, Tesla Relay priority",
     terrain: "An unstable energy junction with tight pack movement.",
     threats: "Dense leaper groups, screamers and chain-friendly swarms.",
     planetX: 62,
@@ -387,7 +389,7 @@ const mapDefinitions = [
     biome: "Broken District",
     battleTheme: "corrupted",
     risk: "Very High",
-    reward: "15 Technology Cores, rare commander draft seed",
+    reward: "3 Technology Cores, rare commander draft seed",
     terrain: "Unstable streets with fewer clean build areas.",
     threats: "Mixed Armored Brutes, Burrowers and short-lane pressure.",
     planetX: 54,
@@ -404,7 +406,7 @@ const mapDefinitions = [
     biome: "Night Swarm Channel",
     battleTheme: "orbital",
     risk: "Very High",
-    reward: "16 Technology Cores, high-speed endless arena seed",
+    reward: "3 Technology Cores, high-speed endless arena seed",
     terrain: "High-speed nightline corridor near enemy signal territory.",
     threats: "Dense crawler waves, screamers and heavy alpha pressure.",
     planetX: 72,
@@ -421,7 +423,7 @@ const mapDefinitions = [
     biome: "Biomass Growth",
     battleTheme: "corrupted",
     risk: "Extreme",
-    reward: "18 Technology Cores, biomass economy keystone route",
+    reward: "4 Technology Cores, biomass economy keystone route",
     terrain: "Enemy-grown biomass towers choke the lower approach.",
     threats: "Bio-Titan nest, Splitter Beasts and Armored Brutes.",
     planetX: 72,
@@ -438,7 +440,7 @@ const mapDefinitions = [
     biome: "Orbital Infestation Road",
     battleTheme: "orbital",
     risk: "Extreme",
-    reward: "20 Technology Cores, final region access route",
+    reward: "4 Technology Cores, final region access route",
     terrain: "A rising road toward the occupied orbital lift.",
     threats: "Elite brutes, leapers and long boss windows.",
     planetX: 82,
@@ -455,7 +457,7 @@ const mapDefinitions = [
     biome: "Black Reactor Horizon",
     battleTheme: "final",
     risk: "Apocalyptic",
-    reward: "25 Technology Cores, campaign finale path",
+    reward: "5 Technology Cores, campaign finale path",
     terrain: "The last gate before the enemy planetary command spine.",
     threats: "Bio-Titan chain, elite armor and overwhelming Crawler support.",
     planetX: 92,
@@ -463,6 +465,29 @@ const mapDefinitions = [
     links: ["bioNest", "orbitalRoad"]
   }
 ];
+
+// Legacy campaign entries below reused the Outer Hive Breach battlefield.
+// Keep only maps that own a distinct route layout or a real map mechanic.
+const LEGACY_DUPLICATE_MAP_IDS = new Set([
+  "refinerySite",
+  "midtown",
+  "frozenUnderpass",
+  "factoryPermit",
+  "convoyBoss",
+  "sniperRuins",
+  "teslaSubstation",
+  "brokenDistrict",
+  "nightline",
+  "bioNest",
+  "orbitalRoad",
+  "finalGate"
+]);
+
+for (let mapIndex = mapDefinitions.length - 1; mapIndex >= 0; mapIndex -= 1) {
+  if (LEGACY_DUPLICATE_MAP_IDS.has(mapDefinitions[mapIndex].id)) {
+    mapDefinitions.splice(mapIndex, 1);
+  }
+}
 
 const difficultyDefinitions = [
   {
@@ -495,7 +520,7 @@ const modeDefinitions = [
   {
     id: "campaign",
     name: "Campaign",
-    text: "Planet campaign. No wave drafts: towers, evolutions and permanent combat systems must be unlocked in the Research Lab."
+    text: "Finite 4-5 hour story campaign. Each map has a fixed number of designed waves, its own difficulty and a lesson that introduces mechanics, tower roles, combos, evolutions and Research Lab progression."
   },
   {
     id: "endless",
@@ -508,13 +533,13 @@ const endlessVariantDefinitions = [
   {
     id: "ranked",
     name: "Ranked",
-    text: "Draft-only progression. Research Lab bonuses are disabled, all tower blueprints can appear in the draft, and every evolution is available.",
+    text: "Draft-only progression. Permanent Research Lab bonuses are disabled, but important Lab mechanics can appear as run-only draft cards. All tower blueprints and evolutions remain available.",
     scoreKey: "bestEndlessRankedScore"
   },
   {
     id: "casual",
     name: "No Rating",
-    text: "Research-enabled survival. Permanent tower blueprints, evolutions and stat upgrades from the Research Lab are active.",
+    text: "Research-enabled survival. Permanent Research Lab upgrades are active, so drafts contain only temporary tower, tactical, economy and ability protocols.",
     scoreKey: "bestEndlessCasualScore"
   }
 ];
@@ -555,15 +580,15 @@ const towerDefinitions = {
     projectileColor: "#bfe9f2",
     range: 118,
     fireRate: 1.15,
-    damage: 1.8,
-    slow: 0.55,
+    damage: 0,
+    slow: 0.88,
     slowDuration: 0.72,
     effect: "auraSlow",
     style: "control",
     barrels: [
       { side: 0, forward: 0, length: 0, width: 0 }
     ],
-    description: "Aura control tower. Strong against ground packs, but barely slows flying monsters."
+    description: "Pure control tower. Deals no meaningful damage, but its slow becomes stronger with experience. Flying monsters are barely affected."
   },
   sniper: {
     id: "sniper",
@@ -659,8 +684,8 @@ const towerEvolutionDefinitions = {
     { id: "fusion", name: "Fusion Culverin", text: "Heavier plasma shots with small splash damage and stronger burst pressure." }
   ],
   frost: [
-    { id: "cryoField", name: "Cryo Field", text: "Larger control radius and stronger slow for locking entire lanes." },
-    { id: "shatterCore", name: "Shatter Core", text: "Turns the frost tower into a deadlier control tower that punishes slowed enemies." }
+    { id: "cryoField", name: "Cryo Field", text: "Larger control radius, stronger capped slow and a 5% pulse chance to briefly freeze ground enemies." },
+    { id: "shatterCore", name: "Shatter Core", text: "Keeps the control role and gains a 7% pulse chance to briefly freeze ground enemies." }
   ],
   sniper: [
     { id: "penetrator", name: "Penetrator Rail", text: "Rail shots pierce every enemy in their path. Damage is reduced by 30% after each penetration." },
@@ -722,9 +747,9 @@ const arsenalDefinitions = [
   { id: "plasmaEconomy", name: "Compact Emitters", branch: "Speed", type: "Plasma Economy", cost: 7, x: 74, y: 70, parents: ["plasmaAlternator"], text: "Plasma Cannon construction cost -6%." },
   { id: "plasmaMastery", name: "Harmonic Core", branch: "Plasma", type: "Plasma Keystone", cost: 13, x: 95, y: 52, parents: ["plasmaPiercer", "plasmaOverdrive"], unlockAt: 3, text: "Plasma Cannon gains an additional +4% damage scaling per level." },
 
-  { id: "frostDamageLab", name: "Cryo Compression", branch: "Frost", type: "Frost Damage", cost: 7, x: 18, y: 20, parents: ["frostRadius"], text: "Frost Tower damage +15%." },
+  { id: "frostDamageLab", name: "Cryo Pressure", branch: "Frost", type: "Frost Control", cost: 7, x: 18, y: 20, parents: ["frostRadius"], text: "Frost slow strength improves, while respecting the maximum slow limit." },
   { id: "frostEfficiency", name: "Efficient Coolant", branch: "Frost", type: "Frost Economy", cost: 7, x: 7, y: 32, parents: ["frostDuration"], text: "Frost Tower construction cost -8%." },
-  { id: "frostBrittle", name: "Shatter Core Blueprint", branch: "Frost", type: "Evolution Unlock", cost: 10, x: 7, y: 53, parents: ["darkAsphalt"], unlockAt: 2, text: "Unlocks Shatter Core evolution. Slowed enemies also take 6% more damage from every tower." },
+  { id: "frostBrittle", name: "Shatter Core Blueprint", branch: "Frost", type: "Evolution Unlock", cost: 10, x: 7, y: 53, parents: ["darkAsphalt"], unlockAt: 2, text: "Unlocks Shatter Core evolution and its small chance to briefly freeze ground enemies." },
 
   { id: "sniperOptics", name: "Long Optics", branch: "Sniper", type: "Sniper Range", cost: 7, x: 28, y: 60, parents: ["sniperRailUnlock"], text: "Sniper Rail range +10%." },
   { id: "sniperBossHunter", name: "Execution Protocol Blueprint", branch: "Sniper", type: "Evolution Unlock", cost: 10, x: 8, y: 66, parents: ["sniperCaliber"], unlockAt: 2, text: "Unlocks Execution Protocol evolution. Sniper Rail also deals 18% more damage to bosses." },
@@ -754,7 +779,7 @@ const enemyDefinitions = {
   courier: { name: "Spitter", shape: "spitter", radius: 10, hp: 48, speed: 86, reward: 10, color: "#8f9ad6", accent: "#bfe9f2", damage: 5, weakensTowers: true, description: "Ranged organism that disrupts nearby tower systems." },
   breaker: { name: "Splitter Beast", shape: "splitter", radius: 13, hp: 78, speed: 78, reward: 12, color: "#6aa889", accent: "#9bd7b6", damage: 6, splitsInto: "rush", splitCount: 3, description: "Breaks into smaller Crawler Swarm fragments." },
   shield: { name: "Shield Carrier", shape: "shield", radius: 14, hp: 88, speed: 66, reward: 14, color: "#5aa7d8", accent: "#9fd7ff", damage: 7, shieldAura: 72, description: "Protects nearby monsters with a defensive bio-field." },
-  burrower: { name: "Burrower", shape: "burrower", radius: 11, hp: 64, speed: 92, reward: 12, color: "#a17394", accent: "#e9cadd", damage: 6, burrower: true, description: "Sometimes accelerates and ignores slow effects." },
+  burrower: { name: "Burrower", shape: "burrower", radius: 11, hp: 64, speed: 92, reward: 12, color: "#a17394", accent: "#e9cadd", damage: 6, burrower: true, description: "Fast ground organism that remains visible and targetable throughout the route." },
   convoy: { name: "Bio-Titan", shape: "titan", radius: 22, hp: 420, speed: 38, reward: 60, color: "#aa819c", accent: "#d95f63", damage: 20, boss: true, phases: true, description: "Boss organism with phase pressure." }
 };
 
@@ -767,6 +792,9 @@ function loadProfile() {
     currentCampaignNodeId: "harbor",
     bestEndlessRankedScore: 0,
     bestEndlessCasualScore: 0,
+    tutorials: {
+      fourPlatformGateLearned: false
+    },
     purchased: {
       plasmaCore: true,
       plasmaAlternator: false,
@@ -806,7 +834,20 @@ function loadProfile() {
 
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return stored ? { ...fallback, ...stored, purchased: { ...fallback.purchased, ...stored.purchased } } : fallback;
+    return stored
+      ? {
+          ...fallback,
+          ...stored,
+          tutorials: {
+            ...fallback.tutorials,
+            ...(stored.tutorials || {})
+          },
+          purchased: {
+            ...fallback.purchased,
+            ...(stored.purchased || {})
+          }
+        }
+      : fallback;
   } catch {
     return fallback;
   }
@@ -831,7 +872,7 @@ const perkPool = [
   { name: "Plasma Timing", category: "tower", tower: "plasma", text: "Plasma Cannons fire 14% faster.", apply: state => state.modifiers.plasmaRate *= 0.86 },
   { name: "Plasma Compression", category: "tower", tower: "plasma", text: "Plasma Cannons gain +7 damage.", apply: state => state.modifiers.plasmaDamage += 7 },
   { name: "Deep Freeze", category: "tower", tower: "frost", text: "Frost effects last 25% longer.", apply: state => state.modifiers.slowDuration *= 1.25 },
-  { name: "Cryogenic Pressure", category: "tower", tower: "frost", text: "Frost damage increased by 18%.", apply: state => state.modifiers.frostDamage *= 1.18 },
+  { name: "Cryogenic Pressure", category: "tower", tower: "frost", text: "Frost slow strength improves by 12%, without exceeding the control cap.", apply: state => { state.modifiers.frostSlowPower = (state.modifiers.frostSlowPower || 1) * 1.12; } },
   { name: "Rail Tuning", category: "tower", tower: "sniper", text: "Sniper Rail gains +20 damage.", apply: state => state.modifiers.sniperDamage += 20 },
   { name: "Rail Cycling", category: "tower", tower: "sniper", text: "Sniper charge and reload time reduced by 12%.", apply: state => state.modifiers.sniperRate *= 0.88 },
   { name: "Arc Capacitors", category: "tower", tower: "tesla", text: "Tesla discharge gains +4 chain damage.", apply: state => state.modifiers.chainDamage += 4 },
@@ -1060,17 +1101,33 @@ function syncBuildControls() {
   const refineryCount = placedRefineryCount();
   const refineryCapacity = maxRefineryCount();
   const refineryFull = refineryCount >= refineryCapacity;
+  const integratedConvoyFactory = currentMap()?.id === "movingConvoy";
 
   if (ui.refineryButton) {
     const countNode = ui.refineryButton.querySelector("small");
+    const labelNode = ui.refineryButton.querySelector(".refinery-label");
     if (countNode) {
-      countNode.textContent = `${refineryCount}/${refineryCapacity}`;
+      countNode.textContent = integratedConvoyFactory
+        ? `x${refineryCount}`
+        : `${refineryCount}/${refineryCapacity}`;
     }
-    ui.refineryButton.title = refineryFull
-      ? `Refinery limit reached (${refineryCount}/${refineryCapacity})`
-      : `Build Bio Refinery (${refineryCount}/${refineryCapacity})`;
+    if (labelNode) {
+      labelNode.textContent = integratedConvoyFactory ? "Built-in" : "Refinery";
+    }
+    ui.refineryButton.title = integratedConvoyFactory
+      ? `${refineryCount} Bio ${refineryCount === 1 ? "Factory is" : "Factories are"} integrated into the convoy hull`
+      : refineryFull
+        ? `Refinery limit reached (${refineryCount}/${refineryCapacity})`
+        : `Build Bio Refinery (${refineryCount}/${refineryCapacity})`;
+    ui.refineryButton.setAttribute(
+      "aria-label",
+      integratedConvoyFactory
+        ? `${refineryCount} integrated Bio ${refineryCount === 1 ? "Factory" : "Factories"}`
+        : "Build refinery"
+    );
     ui.refineryButton.disabled = refineryFull;
     ui.refineryButton.classList.toggle("capacity-full", refineryFull);
+    ui.refineryButton.classList.toggle("integrated-factory", integratedConvoyFactory);
 
     if (refineryFull && state.selectedTowerId === "refinery") {
       state.selectedTowerId = null;
@@ -1086,6 +1143,9 @@ function syncBuildControls() {
 }
 
 function placedRefineryCount() {
+  if (currentMap()?.id === "movingConvoy") {
+    return maxRefineryCount();
+  }
   return state.towers.filter(tower => tower.id === "refinery").length;
 }
 
@@ -1221,7 +1281,7 @@ function towerRange(definition, tower = null) {
 }
 
 function damageForTower(definition, tower) {
-  if (definition.kind === "infrastructure") {
+  if (definition.kind === "infrastructure" || definition.id === "frost") {
     return 0;
   }
 
@@ -1309,7 +1369,7 @@ function currentBattleCamera() {
   const map = currentMap();
   const configured = map?.battleCamera || {};
   return {
-    zoom: clamp(Number(configured.zoom) || 0.88, 0.68, 1),
+    zoom: clamp(Number(configured.zoom) || 0.88, 0.42, 1),
     offsetX: Number(configured.offsetX) || 0,
     offsetY: Number.isFinite(Number(configured.offsetY)) ? Number(configured.offsetY) : -10
   };
@@ -1368,12 +1428,60 @@ function completedMapsForCurrentDifficulty() {
   return profile.completedDifficultyMaps?.[state.selectedDifficultyId] || 0;
 }
 
+function survivalWaveGroups(waveIndex, sourceGroups) {
+  const source = (sourceGroups || []).map(group => ({ ...group }));
+  if (state.runMode !== "endless") {
+    return source;
+  }
+
+  let countScale;
+  if (waveIndex < 5) {
+    countScale = 0.68 + waveIndex * 0.07;
+  } else if (waveIndex < 10) {
+    countScale = 1 + (waveIndex - 5) * 0.025;
+  } else {
+    countScale = Math.min(2.2, 1.18 + (waveIndex - 10) * 0.055);
+  }
+
+  const groups = source.map(group => {
+    const boss = Boolean(enemyDefinitions[group.type]?.boss);
+    return {
+      ...group,
+      count: boss ? Math.max(1, Math.min(2, Math.round(group.count * Math.min(1.35, countScale)))) : Math.max(1, Math.round(group.count * countScale)),
+      gap: Math.max(0.16, group.gap / Math.min(1.62, Math.sqrt(Math.max(0.7, countScale))))
+    };
+  });
+
+  if (waveIndex >= 10) {
+    groups.push({
+      type: "breaker",
+      count: 2 + Math.floor((waveIndex - 10) / 3),
+      gap: Math.max(0.34, 0.72 - (waveIndex - 10) * 0.012)
+    });
+  }
+  if (waveIndex >= 14) {
+    groups.push({
+      type: "shield",
+      count: 1 + Math.floor((waveIndex - 14) / 4),
+      gap: Math.max(0.5, 0.92 - (waveIndex - 14) * 0.012)
+    });
+  }
+  if (waveIndex >= 18) {
+    groups.push({
+      type: "van",
+      count: 2 + Math.floor((waveIndex - 18) / 5),
+      gap: Math.max(0.42, 0.82 - (waveIndex - 18) * 0.01)
+    });
+  }
+  return groups;
+}
+
 function startWave() {
   if (state.screen !== "game" || state.runningWave || state.stability <= 0 || state.runEnded || state.paused || isDraftOpen()) {
     return;
   }
 
-  const source = waves[state.wave % waves.length];
+  const source = survivalWaveGroups(state.wave, waves[state.wave % waves.length]);
   state.spawnQueue = [];
   let cursor = 0;
   source.forEach(group => {
@@ -1394,10 +1502,26 @@ function spawnEnemy(type, routeIndex = 0) {
   const definition = enemyDefinitions[type];
   const campaignDifficulty = state.runMode === "campaign" ? currentDifficulty().multiplier : 1;
   const endlessWave = Math.max(0, state.wave);
-  const healthGrowth = state.runMode === "endless" ? 1 + endlessWave * 0.065 : 1 + state.wave * 0.12;
-  const speedGrowth = state.runMode === "endless" ? Math.min(1.32, 1 + endlessWave * 0.006) : 1;
-  const damageGrowth = state.runMode === "endless" ? 1 + endlessWave * 0.018 : 1;
-  const armorGrowth = state.runMode === "endless" ? Math.min(0.12, endlessWave * 0.002) : 0;
+  const healthGrowth = state.runMode === "endless"
+    ? endlessWave < 5
+      ? 0.78 + endlessWave * 0.055
+      : endlessWave < 10
+        ? 1 + (endlessWave - 4) * 0.07
+        : 1.35 * Math.pow(1.07, endlessWave - 9)
+    : 1 + state.wave * 0.12;
+  const speedGrowth = state.runMode === "endless"
+    ? endlessWave < 5
+      ? 0.9 + endlessWave * 0.02
+      : Math.min(1.5, 1 + (endlessWave - 5) * 0.012)
+    : 1;
+  const damageGrowth = state.runMode === "endless"
+    ? endlessWave < 5
+      ? 0.82 + endlessWave * 0.035
+      : endlessWave < 10
+        ? 1 + (endlessWave - 5) * 0.045
+        : 1.225 + (endlessWave - 10) * 0.05
+    : 1;
+  const armorGrowth = state.runMode === "endless" ? Math.min(0.22, Math.max(0, endlessWave - 8) * 0.006) : 0;
   const waveScale = healthGrowth * currentMap().difficulty * campaignDifficulty;
   state.enemies.push({
     ...definition,
@@ -1410,6 +1534,8 @@ function spawnEnemy(type, routeIndex = 0) {
     progress: 0,
     slowTimer: 0,
     slowMultiplier: 1,
+    freezeTimer: 0,
+    freezeCooldown: 0,
     phaseTimer: 0,
     splitDepth: 0,
     routeIndex,
@@ -1538,7 +1664,9 @@ function buildTowerInspector() {
   const definition = towerDefinitions[tower.id];
   const building = activeBuildingDefinitions().find(item => item.id === tower.buildingId);
   const heightText = building
-    ? tower.heightRangeBonus > 1
+    ? building.variant === "cryoWarmPad"
+      ? `<span>Warm pad: snowstorms do not reduce this tower's range.</span>`
+      : tower.heightRangeBonus > 1
       ? `<span>Roof height bonus: +${Math.round((tower.heightRangeBonus - 1) * 100)}% range.</span>`
       : `<span>Ruined roof: no height bonus.</span>`
     : "";
@@ -1694,14 +1822,26 @@ function isDraftOpen() {
   return !ui.perkModal.classList.contains("hidden");
 }
 
+const HUD_SIMULATION_SYNC_INTERVAL = 1 / 12;
+let hudSimulationSyncAccumulator = HUD_SIMULATION_SYNC_INTERVAL;
+
+function syncHudFromSimulation(delta, force = false) {
+  hudSimulationSyncAccumulator += Math.max(0, delta || 0);
+  if (!force && hudSimulationSyncAccumulator < HUD_SIMULATION_SYNC_INTERVAL) {
+    return;
+  }
+  hudSimulationSyncAccumulator %= HUD_SIMULATION_SYNC_INTERVAL;
+  syncUI();
+}
+
 function update(delta) {
   const dt = delta * state.speed;
   if (state.runEnded) {
-    syncUI();
+    syncHudFromSimulation(delta);
     return;
   }
   if (state.paused) {
-    syncUI();
+    syncHudFromSimulation(delta);
     return;
   }
 
@@ -1715,7 +1855,7 @@ function update(delta) {
   state.baseHitPulse = Math.max(0, (state.baseHitPulse || 0) - dt * 1.25);
 
   if (isDraftOpen()) {
-    syncUI();
+    syncHudFromSimulation(delta);
     return;
   }
 
@@ -1728,9 +1868,30 @@ function update(delta) {
 
   if (state.runningWave) {
     state.spawnTimer += dt;
-    while (state.spawnQueue.length && state.spawnQueue[0].time <= state.spawnTimer) {
-      const nextSpawn = state.spawnQueue.shift();
-      spawnEnemy(nextSpawn.type, nextSpawn.routeIndex || 0);
+    const siegeScale = globalThis.__bioCoreSiegeScale144
+      || globalThis.__bioCoreSiegeScale143;
+    const perTickBudget = Math.max(
+      0,
+      Math.floor(siegeScale?.spawnBudgetPerTick?.() ?? Number.MAX_SAFE_INTEGER)
+    );
+    const availableSlots = Math.max(
+      0,
+      Math.floor(siegeScale?.availableSpawnSlots?.() ?? Number.MAX_SAFE_INTEGER)
+    );
+    const maximumBatch = Math.min(perTickBudget, availableSlots);
+    let dueCount = 0;
+    while (
+      dueCount < state.spawnQueue.length
+      && dueCount < maximumBatch
+      && state.spawnQueue[dueCount].time <= state.spawnTimer
+    ) {
+      dueCount += 1;
+    }
+    if (dueCount > 0) {
+      const dueSpawns = state.spawnQueue.splice(0, dueCount);
+      for (const nextSpawn of dueSpawns) {
+        spawnEnemy(nextSpawn.type, nextSpawn.routeIndex || 0, nextSpawn);
+      }
     }
   }
 
@@ -1743,7 +1904,7 @@ function update(delta) {
     completeWave();
   }
 
-  syncUI();
+  syncHudFromSimulation(delta);
 }
 
 function completeWave() {
@@ -1800,6 +1961,8 @@ function updateEnemies(dt) {
     } else {
       enemy.slowMultiplier = 1;
     }
+    enemy.freezeTimer = Math.max(0, (enemy.freezeTimer || 0) - dt);
+    enemy.freezeCooldown = Math.max(0, (enemy.freezeCooldown || 0) - dt);
 
     if ((enemy.breachTimer || 0) > 0) {
       enemy.breachTimer -= dt;
@@ -1810,20 +1973,18 @@ function updateEnemies(dt) {
       }
     }
 
-    let movementMultiplier = enemy.slowMultiplier;
-    if ((enemy.breachTimer || 0) > 0) {
+    let movementMultiplier = (enemy.freezeTimer || 0) > 0 ? 0 : enemy.slowMultiplier;
+    if ((enemy.breachTimer || 0) > 0 && movementMultiplier > 0) {
       movementMultiplier *= enemy.breachSlow || 1;
-    }
-    if (enemy.burrower && Math.sin(enemy.phaseTimer * 3.4 + enemy.progress * 24) > 0.72) {
-      movementMultiplier = Math.max(1.45, movementMultiplier * 2.2);
-      enemy.slowMultiplier = 1;
     }
     if (enemy.boss && enemy.hp < enemy.maxHp * 0.5) {
       movementMultiplier *= 1.18;
     }
 
-    enemy.progress += (enemy.speed * movementMultiplier * dt) / Math.max(1, currentPathLength(enemy.routeIndex || 0));
-    enemy.pos = samplePath(enemy.progress, enemy.routeIndex || 0);
+    if (!enemy.siegeOwnsMotion) {
+      enemy.progress += (enemy.speed * movementMultiplier * dt) / Math.max(1, currentPathLength(enemy.routeIndex || 0));
+      enemy.pos = samplePath(enemy.progress, enemy.routeIndex || 0);
+    }
   }
 
   for (let index = state.enemies.length - 1; index >= 0; index -= 1) {
@@ -1832,6 +1993,10 @@ function updateEnemies(dt) {
       const killingTower = enemy.lastHitTower;
       if (killingTower && state.towers.includes(killingTower)) {
         gainTowerExperience(killingTower, towerExperienceReward(enemy));
+      }
+      const supportTower = enemy.lastSlowTower;
+      if (supportTower && supportTower !== killingTower && state.towers.includes(supportTower)) {
+        gainTowerExperience(supportTower, Math.max(1, Math.round(towerExperienceReward(enemy) * 0.35)));
       }
       const biomass = Math.max(0.1, enemy.reward * state.modifiers.rewards / 10);
       state.biomass += biomass;
@@ -1864,22 +2029,31 @@ function updateEnemies(dt) {
 }
 
 function spawnSplitFragments(enemy) {
+  // Never create fresh attackers inside the reactor approach. A Splitter that
+  // reaches the final route section dies as one unit instead of materializing
+  // children beside the base.
+  if (enemy.progress >= 0.72) return;
   const definition = enemyDefinitions[enemy.splitsInto];
   const count = enemy.splitCount || 2;
   for (let i = 0; i < count; i += 1) {
     const offset = (i - (count - 1) / 2) * 0.004;
+    const fragmentProgress = clamp(enemy.progress + offset, 0, 0.72);
     state.enemies.push({
       ...definition,
       type: enemy.splitsInto,
       hp: Math.round(definition.hp * 0.55),
       maxHp: Math.round(definition.hp * 0.55),
-      progress: clamp(enemy.progress + offset, 0, 0.98),
+      progress: fragmentProgress,
       slowTimer: 0,
       slowMultiplier: 1,
+      freezeTimer: 0,
+      freezeCooldown: 0,
       phaseTimer: i * 0.4,
       splitDepth: enemy.splitDepth + 1,
       routeIndex: enemy.routeIndex || 0,
-      pos: samplePath(enemy.progress, enemy.routeIndex || 0)
+      pos: samplePath(fragmentProgress, enemy.routeIndex || 0),
+      spawnOrigin: "splitter",
+      spawnProgress: fragmentProgress
     });
   }
 }
@@ -1887,9 +2061,14 @@ function spawnSplitFragments(enemy) {
 function enemyDamageMultiplier(enemy, sourceTower = null) {
   let multiplier = 1;
   if (enemy.armor) {
-    multiplier *= 1 - enemy.armor;
+    const armorReduction = typeof globalThis.__bioCoreEffectiveArmorReduction === "function"
+      ? globalThis.__bioCoreEffectiveArmorReduction(enemy.armor)
+      : clamp(enemy.armor, 0, 0.92);
+    multiplier *= Math.max(0.0001, 1 - armorReduction);
   }
-  const protectedByShield = state.enemies.some(other => other !== enemy && other.shieldAura && distance(other.pos, enemy.pos) <= other.shieldAura);
+  const protectedByShield = typeof enemy.shieldedByAura === "boolean"
+    ? enemy.shieldedByAura
+    : state.enemies.some(other => other !== enemy && other.shieldAura && distance(other.pos, enemy.pos) <= other.shieldAura);
   if (protectedByShield) {
     multiplier *= 0.72;
   }
@@ -1909,7 +2088,7 @@ function enemyDamageMultiplier(enemy, sourceTower = null) {
 }
 
 function updateRefinery(dt) {
-  const refineryCount = state.towers.filter(tower => tower.id === "refinery").length;
+  const refineryCount = placedRefineryCount();
   if (state.screen !== "game" || state.biomass <= 0 || refineryCount === 0) {
     return;
   }
@@ -1949,6 +2128,7 @@ function openBaseOverlay() {
   ui.resultText.textContent = "The crew has pulled back to the mobile base. Resume the defense or return to the planet map and keep earned salvage.";
   ui.resultMenuButton.textContent = state.runMode === "campaign" ? "Planet Map" : "Menu";
   ui.resultReplayButton.textContent = "Resume";
+  ui.resultReplayButton.classList.remove("hidden");
   ui.runResult.classList.remove("hidden");
 }
 
@@ -1957,6 +2137,18 @@ function resumeRun() {
   state.baseOverlayOpen = false;
   ui.runResult.classList.add("hidden");
   ui.startWave.disabled = state.runningWave;
+}
+
+const CORE_PAYOUT_DIVISOR = 5;
+
+function reducedCorePayout(rawCores, guaranteeOne = false) {
+  const raw = Math.max(0, Number(rawCores) || 0);
+  const payout = Math.floor(raw / CORE_PAYOUT_DIVISOR);
+  return guaranteeOne && raw > 0 ? Math.max(1, payout) : payout;
+}
+
+function projectedEndlessCorePayout() {
+  return reducedCorePayout(state.medals, false);
 }
 
 function completeRun(result) {
@@ -1976,10 +2168,17 @@ function completeRun(result) {
 
   const map = currentMap();
   const endless = state.runMode === "endless";
-  const earned = endless ? 0 : victory ? state.medals + map.medalReward : retreat ? Math.ceil(state.medals * 0.75) : Math.floor(state.medals * 0.5);
-  if (!endless) {
-    profile.medals += earned;
-  } else {
+  const rawCores = endless
+    ? state.medals
+    : victory
+      ? state.medals + map.medalReward
+      : retreat
+        ? state.medals * 0.75
+        : state.medals * 0.5;
+  const earned = reducedCorePayout(rawCores, victory && !endless);
+  profile.medals += earned;
+
+  if (endless) {
     const variant = endlessVariantDefinitions.find(item => item.id === state.endlessVariantId) || endlessVariantDefinitions[0];
     profile[variant.scoreKey] = Math.max(profile[variant.scoreKey] || 0, state.score);
     profile[`${variant.scoreKey}_${map.id}`] = Math.max(profile[`${variant.scoreKey}_${map.id}`] || 0, state.score);
@@ -2001,21 +2200,77 @@ function completeRun(result) {
   }
   saveProfile();
 
-  ui.resultKicker.textContent = endless ? "Endless Rating" : victory ? "Sector Purged" : retreat ? "Returned To Reactor" : "Reactor Overrun";
+  ui.resultKicker.textContent = endless ? "Survival Result" : victory ? "Sector Purged" : retreat ? "Returned To Reactor" : "Reactor Overrun";
   ui.resultTitle.textContent = endless ? `Wave ${state.wave}` : victory ? "Victory" : retreat ? "Base Secured" : "Defeat";
   ui.resultMenuButton.textContent = endless ? "Menu" : "Planet Map";
   ui.resultReplayButton.textContent = endless ? "Retry" : "Defend Again";
+  ui.resultReplayButton.classList.toggle("hidden", victory && state.runMode === "campaign");
   ui.resultText.textContent = endless
-    ? `${isRankedEndless() ? "Ranked" : "No Rating"} run finished at wave ${state.wave}. Score: ${state.score}.`
+    ? `${isRankedEndless() ? "Ranked" : "No Rating"} survival ended at wave ${state.wave}. Skull score: ${Math.round(state.score)}. Technology Cores recovered: ${earned}.`
     : victory
-    ? `${map.name} stabilized on ${currentDifficulty().name}. Earned ${earned} Technology Cores. ${currentDifficulty().reward}`
-    : retreat
-      ? `The AI core withdrew safely with ${earned} Technology Cores. The district remains unfinished.`
-      : `The reactor fell, but ${earned} Technology Cores were recovered for the Research Lab.`;
+      ? `${map.name} stabilized on ${currentDifficulty().name}. Earned ${earned} Technology Cores after reduced salvage conversion. ${currentDifficulty().reward}`
+      : retreat
+        ? `The AI core withdrew safely with ${earned} Technology Cores. The district remains unfinished.`
+        : `The reactor fell, but ${earned} Technology Cores were recovered for the Research Lab.`;
   ui.runResult.classList.remove("hidden");
 }
 
+function distanceSquaredBetween(first, second) {
+  const dx = first.x - second.x;
+  const dy = first.y - second.y;
+  return dx * dx + dy * dy;
+}
+
+let frameTowerWeakeners = [];
+
+function refreshEnemyAuraCaches() {
+  const shieldSources = [];
+  frameTowerWeakeners = [];
+  for (const enemy of state.enemies) {
+    if (enemy.hp <= 0 || enemy.underground) continue;
+    if (enemy.shieldAura) shieldSources.push(enemy);
+    if (enemy.weakensTowers) frameTowerWeakeners.push(enemy);
+  }
+
+  if (!shieldSources.length) {
+    for (const enemy of state.enemies) enemy.shieldedByAura = false;
+    return;
+  }
+
+  for (const enemy of state.enemies) {
+    enemy.shieldedByAura = false;
+    if (enemy.hp <= 0 || enemy.underground) continue;
+    for (const source of shieldSources) {
+      if (source === enemy) continue;
+      const aura = source.shieldAura || 0;
+      if (distanceSquaredBetween(source.pos, enemy.pos) <= aura * aura) {
+        enemy.shieldedByAura = true;
+        break;
+      }
+    }
+  }
+}
+
+function findBestTowerTarget(tower, definition, range) {
+  const rangeSquared = range * range;
+  let best = null;
+  for (const enemy of state.enemies) {
+    if (
+      distanceSquaredBetween(tower, enemy.pos) > rangeSquared
+      || !canTowerTargetEnemy(definition, enemy)
+      || !towerHasLineOfSight75(tower, enemy)
+    ) {
+      continue;
+    }
+    if (!best || compareTowerTargets(definition, enemy, best) < 0) {
+      best = enemy;
+    }
+  }
+  return best;
+}
+
 function updateTowers(dt) {
+  refreshEnemyAuraCaches();
   for (const tower of state.towers) {
     const definition = towerDefinitions[tower.id];
     if (definition.kind === "infrastructure") {
@@ -2029,7 +2284,9 @@ function updateTowers(dt) {
     tower.weakTimer = Math.max(0, (tower.weakTimer || 0) - dt);
     tower.spin += dt * 1.4;
 
-    const disruptedBySpitter = state.enemies.some(enemy => enemy.weakensTowers && distance(tower, enemy.pos) <= 130);
+    const disruptedBySpitter = frameTowerWeakeners.some(
+      enemy => distanceSquaredBetween(tower, enemy.pos) <= 130 * 130
+    );
     if (disruptedBySpitter) {
       tower.cooldown += dt * 0.7;
       tower.weakTimer = 0.2;
@@ -2050,9 +2307,7 @@ function updateTowers(dt) {
 
     const range = towerRange(definition, tower);
 
-    const target = state.enemies
-      .filter(enemy => distance(tower, enemy.pos) <= range && canTowerTargetEnemy(definition, enemy))
-      .sort((a, b) => compareTowerTargets(definition, a, b))[0];
+    const target = findBestTowerTarget(tower, definition, range);
 
     if (definition.id === "sniper") {
       const disruptionFactor = disruptedBySpitter ? 0.55 : 1;
@@ -2270,46 +2525,70 @@ function updateTowers(dt) {
   }
 }
 
+function frostSlowMultiplierForTower(tower, enemy) {
+  const level = clamp(Math.round(tower?.level || 1), 1, TOWER_MAX_LEVEL || 10);
+  let multiplier = 0.88 - (level - 1) * 0.02;
+  if (hasUpgrade("cryoLattice")) multiplier -= 0.025;
+  if (hasUpgrade("frostDamageLab")) multiplier -= 0.03;
+  if (hasUpgrade("darkAsphalt")) multiplier -= 0.025;
+  if (hasUpgrade("absoluteZero")) multiplier -= 0.035;
+  const runPower = Math.max(1, state.modifiers.frostSlowPower || 1);
+  multiplier -= Math.min(0.045, (runPower - 1) * 0.2);
+  if (tower?.evolution === "cryoField") multiplier -= 0.065;
+  if (tower?.evolution === "shatterCore") multiplier -= 0.035;
+  multiplier = Math.max(0.58, multiplier);
+  if (enemy?.flying) {
+    return Math.max(0.95, multiplier);
+  }
+  return multiplier;
+}
+
 function updateAuraTower(tower, definition, dt) {
-  if (tower.cooldown <= 0) {
+  const emittedPulse = tower.cooldown <= 0;
+  if (emittedPulse) {
     tower.pulse = 1;
     tower.recoils = tower.recoils.map(() => 0.55);
     tower.cooldown = definition.fireRate;
   }
 
   const range = towerRange(definition, tower);
+  const rangeSquared = range * range;
+  let affectedEnemies = 0;
   for (const enemy of state.enemies) {
-    if (distance(tower, enemy.pos) > range) {
+    if (enemy.underground || distanceSquaredBetween(tower, enemy.pos) > rangeSquared || !towerHasLineOfSight75(tower, enemy)) {
       continue;
     }
 
-    markTowerHit(enemy, tower);
-    enemy.hp -= damageForTower(definition, tower) * dt * enemyDamageMultiplier(enemy, tower);
-    if (hasUpgrade("darkAsphalt")) {
-      enemy.hp -= 3.5 * dt;
-    }
-    if (tower.evolution === "shatterCore" && enemy.slowTimer > 0) {
-      enemy.hp -= 4.5 * dt;
-    }
-    let slowPower = hasUpgrade("absoluteZero") ? definition.slow * 0.82 : definition.slow;
-    let durationBonus = (hasUpgrade("absoluteZero") ? 1.4 : 1) * (hasUpgrade("frostDuration") ? 1.25 : 1);
-    if (tower.evolution === "cryoField") {
-      slowPower *= 0.78;
-      durationBonus *= 1.25;
-    }
-    if (enemy.flying) {
-      slowPower = Math.max(0.95, slowPower);
-      durationBonus *= 0.45;
-    }
+    enemy.lastSlowTower = tower;
+    const slowPower = frostSlowMultiplierForTower(tower, enemy);
+    let durationBonus = (hasUpgrade("absoluteZero") ? 1.25 : 1) * (hasUpgrade("frostDuration") ? 1.25 : 1);
+    durationBonus *= 1 + Math.min(0.3, ((tower.level || 1) - 1) * 0.025);
+    if (tower.evolution === "cryoField") durationBonus *= 1.2;
+    if (enemy.flying) durationBonus *= 0.45;
+
     enemy.slowMultiplier = Math.min(enemy.slowMultiplier, slowPower);
     enemy.slowTimer = Math.max(enemy.slowTimer, definition.slowDuration * state.modifiers.slowDuration * durationBonus);
+    affectedEnemies += 1;
+
+    if (emittedPulse && !enemy.flying && (enemy.freezeCooldown || 0) <= 0) {
+      const freezeChance = tower.evolution === "cryoField" ? 0.05 : tower.evolution === "shatterCore" ? 0.07 : 0;
+      if (freezeChance > 0 && Math.random() < freezeChance) {
+        enemy.freezeTimer = Math.max(enemy.freezeTimer || 0, tower.evolution === "shatterCore" ? 0.55 : 0.42);
+        enemy.freezeCooldown = 4;
+      }
+    }
+  }
+
+  if (emittedPulse && affectedEnemies > 0) {
+    tower.frostHitPulseCount139 = (tower.frostHitPulseCount139 || 0) + 1;
+    tower.frostHitTargetCount139 = affectedEnemies;
   }
 }
 
 function fireTower(tower, definition, target) {
   const barrelIndex = tower.barrelIndex % definition.barrels.length;
   const muzzle = getMuzzlePosition(tower, definition, barrelIndex, 1);
-  const shotMissed = definition.id === "plasma" && target.flying && Math.random() < (currentMap().id === "orbitalHighway" && (state.orbitalHighwayAntenna?.activeTimer || 0) > 0 ? 0.05 : 0.32);
+  const shotMissed = definition.id === "plasma" && target.flying && Math.random() < (currentMap().id === "orbitalHighway" && state.orbitalHighwayAntenna?.enabled && state.coins > 0 ? 0.05 : 0.32);
   tower.barrelIndex += 1;
   tower.recoils[barrelIndex] = 1;
   tower.muzzleFlash = { ...muzzle, life: 0.12, maxLife: 0.12, color: definition.projectileColor || definition.color };
@@ -2320,7 +2599,7 @@ function fireTower(tower, definition, target) {
       chainCount += 1;
     }
     const candidates = state.enemies
-      .filter(enemy => distance(target.pos, enemy.pos) < 122)
+      .filter(enemy => distance(target.pos, enemy.pos) < 122 && metroHasLineOfSight75(target.pos, enemy.pos))
       .sort((a, b) => distance(target.pos, a.pos) - distance(target.pos, b.pos))
       .slice(0, chainCount);
     const baseDamage = damageForTower(definition, tower) + state.modifiers.chainDamage;
@@ -2344,7 +2623,7 @@ function fireTower(tower, definition, target) {
         return;
       }
       const d = distance(target.pos, enemy.pos);
-      if (d <= radius) {
+      if (d <= radius && metroHasLineOfSight75(target.pos, enemy.pos)) {
         const falloff = enemy === target ? 1 : Math.max(0.42, 1 - d / (radius * 1.35));
         const siegeDoctrine = hasUpgrade("cannonSiege") ? 1.22 : 1;
         const impactBonus = enemy === target ? (tower.evolution === "siegeChamber" ? 1.38 : 1.18) * siegeDoctrine : 1;
@@ -2357,7 +2636,7 @@ function fireTower(tower, definition, target) {
     });
     if (tower.evolution === "clusterShells") {
       state.enemies.forEach(enemy => {
-        if (!enemy.flying && enemy !== target && distance(target.pos, enemy.pos) <= radius + 34) {
+        if (!enemy.flying && enemy !== target && distance(target.pos, enemy.pos) <= radius + 34 && metroHasLineOfSight75(target.pos, enemy.pos)) {
           markTowerHit(enemy, tower);
           enemy.hp -= baseDamage * 0.18 * enemyDamageMultiplier(enemy, tower);
           enemy.breachTimer = Math.max(enemy.breachTimer || 0, 0.95);
@@ -2385,6 +2664,12 @@ function fireTower(tower, definition, target) {
       const dirX = dx / length;
       const dirY = dy / length;
       const maxDistance = towerRange(definition, tower) + 80;
+      const intendedEnd = {
+        x: muzzle.x + dirX * maxDistance,
+        y: muzzle.y + dirY * maxDistance
+      };
+      const clippedEnd = metroClipLineAtWall75(muzzle, intendedEnd, tower);
+      const clippedDistance = distance(muzzle, clippedEnd);
       const lineTargets = state.enemies
         .map(enemy => {
           const vx = enemy.pos.x - muzzle.x;
@@ -2393,7 +2678,7 @@ function fireTower(tower, definition, target) {
           const perpendicular = Math.abs(vx * dirY - vy * dirX);
           return { enemy, along, perpendicular };
         })
-        .filter(item => item.along >= 0 && item.along <= maxDistance && item.perpendicular <= (item.enemy.radius || 10) + 9)
+        .filter(item => item.along >= 0 && item.along <= clippedDistance + 0.5 && item.perpendicular <= (item.enemy.radius || 10) + 9 && metroHasLineOfSight75(tower, item.enemy.pos))
         .sort((a, b) => a.along - b.along);
 
       lineTargets.forEach((item, penetrationIndex) => {
@@ -2403,10 +2688,7 @@ function fireTower(tower, definition, target) {
       });
 
       tower.lastPenetratorHits = lineTargets.map(item => ({ x: item.enemy.pos.x, y: item.enemy.pos.y }));
-      tower.lastPenetratorEnd = {
-        x: muzzle.x + dirX * maxDistance,
-        y: muzzle.y + dirY * maxDistance
-      };
+      tower.lastPenetratorEnd = clippedEnd;
     } else {
       const damage = rawDamage * enemyDamageMultiplier(target, tower);
       markTowerHit(target, tower);
@@ -2414,7 +2696,7 @@ function fireTower(tower, definition, target) {
 
       if (tower.evolution === "fusion") {
         state.enemies.forEach(enemy => {
-          if (enemy !== target && distance(enemy.pos, target.pos) <= 42) {
+          if (enemy !== target && distance(enemy.pos, target.pos) <= 42 && metroHasLineOfSight75(target.pos, enemy.pos)) {
             markTowerHit(enemy, tower);
             enemy.hp -= damage * 0.45 * enemyDamageMultiplier(enemy, tower);
           }
@@ -2443,6 +2725,8 @@ function fireTower(tower, definition, target) {
     life: definition.effect === "splash" ? 0.3 : (projectileEffect === "pierce" ? 0.26 : 0.22),
     maxLife: definition.effect === "splash" ? 0.3 : (projectileEffect === "pierce" ? 0.26 : 0.22),
     color: definition.projectileColor || definition.color,
+    towerId: definition.id,
+    towerEvolution: tower.evolution || null,
     effect: projectileEffect,
     missed: shotMissed,
     impactRadius: definition.effect === "splash"
@@ -2462,27 +2746,44 @@ function buildElectroArcTargets(tower, definition, range) {
     chainCount += 1;
   }
 
-  const pool = state.enemies
-    .filter(enemy => distance(tower, enemy.pos) <= range)
-    .sort((a, b) => b.progress - a.progress);
-
-  if (!pool.length) {
-    return [];
-  }
-
-  const targets = [pool.shift()];
-  while (pool.length > 0 && targets.length < chainCount) {
-    const previous = targets[targets.length - 1];
-    const nextIndex = pool
-      .map((enemy, index) => ({ enemy, index, dist: distance(previous.pos, enemy.pos) }))
-      .filter(item => item.dist <= 146)
-      .sort((a, b) => a.dist - b.dist)[0]?.index;
-
-    if (nextIndex == null) {
-      targets.push(pool.shift());
+  const rangeSquared = range * range;
+  let primary = null;
+  const candidates = [];
+  for (const enemy of state.enemies) {
+    if (
+      enemy.hp <= 0
+      || distanceSquaredBetween(tower, enemy.pos) > rangeSquared
+      || !canTowerTargetEnemy(definition, enemy)
+      || !towerHasLineOfSight75(tower, enemy)
+    ) {
       continue;
     }
-    targets.push(pool.splice(nextIndex, 1)[0]);
+    candidates.push(enemy);
+    if (!primary || enemy.progress > primary.progress) primary = enemy;
+  }
+
+  if (!primary) return [];
+
+  const targets = [primary];
+  const jumpRangeSquared = 146 * 146;
+  while (targets.length < chainCount) {
+    const previous = targets[targets.length - 1];
+    let next = null;
+    let nextDistanceSquared = jumpRangeSquared;
+    for (const enemy of candidates) {
+      if (enemy.hp <= 0 || targets.includes(enemy)) continue;
+      const candidateDistanceSquared = distanceSquaredBetween(previous.pos, enemy.pos);
+      if (
+        candidateDistanceSquared > nextDistanceSquared
+        || !metroHasLineOfSight75(previous.pos, enemy.pos)
+      ) {
+        continue;
+      }
+      next = enemy;
+      nextDistanceSquared = candidateDistanceSquared;
+    }
+    if (!next) break;
+    targets.push(next);
   }
 
   return targets;
@@ -2502,10 +2803,14 @@ function emitElectroArc(from, to, color) {
 }
 
 function updateProjectiles(dt) {
+  let writeIndex = 0;
   for (const projectile of state.projectiles) {
     projectile.life -= dt;
+    if (projectile.life <= 0) continue;
+    state.projectiles[writeIndex] = projectile;
+    writeIndex += 1;
   }
-  state.projectiles = state.projectiles.filter(projectile => projectile.life > 0);
+  state.projectiles.length = writeIndex;
 }
 
 function localToWorld(origin, angle, forward, side) {
@@ -2795,7 +3100,8 @@ function draw() {
   applyBattleCameraTransform();
   if (hit > 0.02) {
     const now = performance.now() * 0.05;
-    context.translate(Math.sin(now) * 5 * hit, Math.cos(now * 1.31) * 3.5 * hit);
+    const shakeIntensity = globalThis.__bioCoreOptions139?.get("screenShake") ?? 0.72;
+    context.translate(Math.sin(now) * 5 * hit * shakeIntensity, Math.cos(now * 1.31) * 3.5 * hit * shakeIntensity);
   }
   drawMap();
   drawPath();
@@ -3755,9 +4061,12 @@ function drawMuzzleFlash(tower, definition) {
     return;
   }
 
+  const flashIntensity = globalThis.__bioCoreOptions139?.get("flashIntensity") ?? 0.78;
+  if (flashIntensity <= 0.01) return;
+
   context.beginPath();
   context.arc(tower.muzzleFlash.x, tower.muzzleFlash.y, 7 + tower.muzzleFlash.life * 45, 0, Math.PI * 2);
-  const flashAlpha = Math.max(0, tower.muzzleFlash.life / tower.muzzleFlash.maxLife);
+  const flashAlpha = Math.max(0, tower.muzzleFlash.life / tower.muzzleFlash.maxLife) * flashIntensity;
   context.fillStyle = hexToRgba(tower.muzzleFlash.color || definition.projectileColor || definition.color, flashAlpha);
   context.fill();
 }
@@ -3767,7 +4076,7 @@ function drawFrostTowerModel(tower, definition) {
   drawFrostAura(tower, definition, pulse);
 
   context.save();
-  context.translate(tower.x, tower.y);
+  context.translate(tower.x, tower.y - 11);
 
   context.fillStyle = "rgba(12,15,22,0.44)";
   context.beginPath();
@@ -4669,6 +4978,8 @@ function drawSniperTowerModel(tower, definition) {
 }
 
 function drawPlasmaCannonModel(tower, definition) {
+  context.save();
+  context.translate(0, -4);
   context.fillStyle = "rgba(12,15,22,0.42)";
   context.beginPath();
   context.ellipse(0, 10, 25, 16, 0, 0, Math.PI * 2);
@@ -4800,6 +5111,7 @@ function drawPlasmaCannonModel(tower, definition) {
   context.beginPath();
   context.roundRect(-8, -1.3, 16, 2.6, 1.3);
   context.fill();
+  context.restore();
 }
 
 function drawPlasmaSquareBase(centerX, centerY, radiusX, radiusY, fillStyle, strokeStyle) {
@@ -5130,8 +5442,16 @@ function drawRefineryModel(tower, definition) {
 }
 
 function drawEnemies() {
+  const exactRenderer = globalThis.__bioCoreEnemyRenderer144
+    || globalThis.__bioCoreEnemyRenderer143;
+  if (exactRenderer?.draw) {
+    exactRenderer.draw(state.enemies);
+    return;
+  }
+  const enemyDrawNow = performance.now();
+  const simplifiedEnemyRendering = false;
   state.enemies.forEach(enemy => {
-    const pulse = 0.5 + Math.sin(performance.now() / 170 + enemy.progress * 20) * 0.5;
+    const pulse = 0.5 + Math.sin(enemyDrawNow / 170 + enemy.progress * 20) * 0.5;
     const accent = enemy.accent || "#f39752";
 
     context.save();
@@ -5142,7 +5462,9 @@ function drawEnemies() {
     context.ellipse(-3, enemy.radius * 0.9, enemy.radius * 1.35, enemy.radius * 0.55, 0, 0, Math.PI * 2);
     context.fill();
 
-    const shielded = state.enemies.some(other => other !== enemy && other.shieldAura && distance(other.pos, enemy.pos) <= other.shieldAura);
+    const shielded = typeof enemy.shieldedByAura === "boolean"
+      ? enemy.shieldedByAura
+      : state.enemies.some(other => other !== enemy && other.shieldAura && distance(other.pos, enemy.pos) <= other.shieldAura);
     if (shielded) {
       context.strokeStyle = "rgba(159,215,255,0.36)";
       context.lineWidth = 2;
@@ -5168,25 +5490,21 @@ function drawEnemies() {
       });
     }
 
-    if (enemy.burrower && Math.sin(enemy.phaseTimer * 3.4 + enemy.progress * 24) > 0.72) {
-      context.strokeStyle = hexToRgba(accent, 0.45 + pulse * 0.25);
-      context.lineWidth = 3;
-      context.beginPath();
-      context.ellipse(0, enemy.radius * 0.4, enemy.radius * 2.0, enemy.radius * 0.55, 0, 0, Math.PI * 2);
-      context.stroke();
+    const gradient = simplifiedEnemyRendering
+      ? enemy.color
+      : context.createRadialGradient(-enemy.radius * 0.25, -enemy.radius * 0.35, 2, 0, 0, enemy.radius * 1.45);
+    if (!simplifiedEnemyRendering) {
+      gradient.addColorStop(0, "rgba(246,225,189,0.72)");
+      gradient.addColorStop(0.38, enemy.color);
+      gradient.addColorStop(1, "#1a1218");
     }
-
-    const gradient = context.createRadialGradient(-enemy.radius * 0.25, -enemy.radius * 0.35, 2, 0, 0, enemy.radius * 1.45);
-    gradient.addColorStop(0, "rgba(246,225,189,0.72)");
-    gradient.addColorStop(0.38, enemy.color);
-    gradient.addColorStop(1, "#1a1218");
 
     context.fillStyle = gradient;
     context.strokeStyle = "rgba(246,225,189,0.25)";
     context.lineWidth = 2;
 
     if (enemy.flying) {
-      const bob = Math.sin(performance.now() * 0.007 + enemy.progress * 28) * 3;
+      const bob = Math.sin(enemyDrawNow * 0.007 + enemy.progress * 28) * 3;
       context.translate(0, -10 + bob);
       context.fillStyle = gradient;
       context.beginPath();
@@ -5301,6 +5619,24 @@ function drawEnemies() {
       context.beginPath();
       context.ellipse(0, enemy.radius * 0.35, enemy.radius * 1.55, enemy.radius * 0.3, 0, 0, Math.PI * 2);
       context.fill();
+    } else if (enemy.shape === "carrier") {
+      context.beginPath();
+      context.ellipse(0, 0, enemy.radius * 1.18, enemy.radius * 0.88, 0, 0, Math.PI * 2);
+      context.fill();
+      context.stroke();
+      [-0.62, 0, 0.62].forEach((offset, index) => {
+        context.fillStyle = hexToRgba(accent, 0.32 + pulse * 0.2 + (enemy.broodFlash || 0) * 0.3);
+        context.beginPath();
+        context.arc(offset * enemy.radius, enemy.radius * (index === 1 ? 0.36 : 0.24), enemy.radius * (index === 1 ? 0.34 : 0.28), 0, Math.PI * 2);
+        context.fill();
+        context.strokeStyle = hexToRgba(accent, 0.58);
+        context.stroke();
+      });
+      context.strokeStyle = hexToRgba(accent, 0.68);
+      context.lineWidth = 3;
+      context.beginPath();
+      context.arc(0, -enemy.radius * 0.12, enemy.radius * 0.72, Math.PI * 1.12, Math.PI * 1.88);
+      context.stroke();
     } else {
       context.beginPath();
       context.roundRect(-enemy.radius * 1.05, -enemy.radius * 0.92, enemy.radius * 2.1, enemy.radius * 1.9, 8);
@@ -5368,11 +5704,13 @@ function drawEnemies() {
 
     context.restore();
 
-    const width = enemy.radius * 2.4;
-    context.fillStyle = "rgba(12,15,22,0.36)";
-    context.fillRect(enemy.pos.x - width / 2, enemy.pos.y - enemy.radius - 12, width, 4);
-    context.fillStyle = "rgba(120,215,177,0.78)";
-    context.fillRect(enemy.pos.x - width / 2, enemy.pos.y - enemy.radius - 12, width * Math.max(0, enemy.hp / enemy.maxHp), 4);
+    if (!simplifiedEnemyRendering || enemy.hp < enemy.maxHp || enemy.boss) {
+      const width = enemy.radius * 2.4;
+      context.fillStyle = "rgba(12,15,22,0.36)";
+      context.fillRect(enemy.pos.x - width / 2, enemy.pos.y - enemy.radius - 12, width, 4);
+      context.fillStyle = "rgba(120,215,177,0.78)";
+      context.fillRect(enemy.pos.x - width / 2, enemy.pos.y - enemy.radius - 12, width * Math.max(0, enemy.hp / enemy.maxHp), 4);
+    }
   });
 }
 
@@ -5510,6 +5848,52 @@ function drawProjectiles() {
       x: lerp(projectile.from.x, projectile.to.x, Math.max(0, t - (projectile.effect === "splash" ? 0.1 : 0.16))),
       y: lerp(projectile.from.y, projectile.to.y, Math.max(0, t - (projectile.effect === "splash" ? 0.1 : 0.16)))
     };
+
+    if (projectile.towerId === "plasma") {
+      const direction = Math.atan2(head.y - tail.y, head.x - tail.x);
+      const trail = context.createLinearGradient(tail.x, tail.y, head.x, head.y);
+      trail.addColorStop(0, "rgba(54,142,255,0)");
+      trail.addColorStop(0.42, "rgba(65,191,255,0.36)");
+      trail.addColorStop(1, "rgba(177,244,255,0.94)");
+      context.save();
+      context.globalCompositeOperation = "screen";
+      context.globalAlpha = alpha;
+      context.strokeStyle = trail;
+      context.lineCap = "round";
+      context.lineWidth = projectile.towerEvolution === "fusion" ? 11 : 8;
+      context.shadowColor = projectile.color;
+      context.shadowBlur = projectile.towerEvolution === "fusion" ? 18 : 13;
+      context.beginPath();
+      context.moveTo(tail.x, tail.y);
+      context.lineTo(head.x, head.y);
+      context.stroke();
+
+      context.strokeStyle = "rgba(221,251,255,0.84)";
+      context.lineWidth = projectile.towerEvolution === "fusion" ? 3.2 : 2.2;
+      context.shadowBlur = 7;
+      context.beginPath();
+      context.moveTo(lerp(tail.x, head.x, 0.4), lerp(tail.y, head.y, 0.4));
+      context.lineTo(head.x, head.y);
+      context.stroke();
+
+      context.translate(head.x, head.y);
+      context.rotate(direction);
+      const flameLength = projectile.towerEvolution === "fusion" ? 13 : 10;
+      context.fillStyle = projectile.color;
+      context.shadowBlur = 16;
+      context.beginPath();
+      context.ellipse(0, 0, flameLength, projectile.towerEvolution === "fusion" ? 6.4 : 4.8, 0, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = "rgba(239,254,255,0.98)";
+      context.shadowBlur = 7;
+      context.beginPath();
+      context.ellipse(2.5, 0, flameLength * 0.46, projectile.towerEvolution === "fusion" ? 2.8 : 2.2, 0, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+      context.globalAlpha = 1;
+      return;
+    }
+
     context.globalAlpha = alpha;
     context.beginPath();
     context.moveTo(tail.x, tail.y);
@@ -5617,9 +6001,21 @@ function drawPlacementGhost() {
   context.globalAlpha = 1;
 
   if (valid && building) {
-    const label = building.rangeBonus > 1
-      ? `Roof +${Math.round((building.rangeBonus - 1) * 100)}% range`
-      : "Ruined roof: no bonus";
+    const label = building.variant === "metroPlatform"
+      ? `Station platform +${Math.round((building.rangeBonus - 1) * 100)}% range`
+      : building.variant === "twinJunctionPlatform"
+        ? `Junction command platform +${Math.round((building.rangeBonus - 1) * 100)}% range`
+        : building.variant === "twinLanePlatform"
+          ? `Breach platform +${Math.round((building.rangeBonus - 1) * 100)}% range`
+          : building.variant === "cryoWarmPad"
+            ? "Warm pad - storm range protected"
+      : building.variant === "districtHighRise"
+        ? `High-rise roof +${Math.round((building.rangeBonus - 1) * 100)}% range`
+        : building.variant === "districtRuin"
+          ? `Damaged structure +${Math.round((building.rangeBonus - 1) * 100)}% range`
+          : building.rangeBonus > 1
+            ? `Roof +${Math.round((building.rangeBonus - 1) * 100)}% range`
+            : "Ruined roof: no bonus";
     context.fillStyle = "rgba(242,188,100,0.9)";
     context.font = "700 14px Inter, system-ui, sans-serif";
     context.fillText(label, state.placementGhost.x + 26, state.placementGhost.y - 26);
@@ -5951,7 +6347,7 @@ function buildCampaignMapV2() {
     <span><b>Threats:</b> ${map.threats}</span>
     ${map.mechanicText ? `<span class="campaign-mechanic"><b>Mechanic:</b> ${map.mechanicText}</span>` : ""}
     <span><b>Reward:</b> ${map.reward}. ${map.medalReward} Technology Cores.</span>
-    <span><b>Waves:</b> ${map.wavesToWin}. Difficulty reward: ${difficulty.reward}</span>
+    <span><b>Mission:</b> clear ${map.wavesToWin} waves to complete this sector and return to the planetary map. ${difficulty.reward}</span>
   `;
 }
 
@@ -6043,8 +6439,7 @@ function appendCampaignRuinCluster(parent, cluster) {
 }
 
 function isCampaignNodeReachable(map) {
-  const current = mapDefinitions.find(item => item.id === state.currentCampaignNodeId) || mapDefinitions[0];
-  return map.id === current.id || current.links.includes(map.id);
+  return mapDefinitions.some(item => item.id === map.id);
 }
 
 function isSelectedCampaignNodeReachable() {
@@ -6081,7 +6476,7 @@ function buildCampaignMap() {
     button.style.setProperty("--node-x", `${map.planetX}%`);
     button.style.setProperty("--node-y", `${map.planetY}%`);
     button.disabled = !unlocked;
-    button.innerHTML = `<b>${map.name}</b><span>${unlocked ? `${map.wavesToWin} waves · ${map.medalReward} Technology Cores` : "Locked"}</span>`;
+    button.innerHTML = `<b>${map.name}</b><span>${unlocked ? `Milestone ${map.wavesToWin} · unlimited defense` : "Locked"}</span>`;
     button.addEventListener("click", () => {
       state.selectedMapId = map.id;
       buildCampaignMap();
@@ -6314,6 +6709,56 @@ function bindArsenalCamera() {
   }
 
   ui.arsenalGrid.dataset.cameraBound = "true";
+  const activePointers = new Map();
+  let pinchState = null;
+
+  const pointerPoint = event => {
+    const rect = ui.arsenalGrid.getBoundingClientRect();
+    return {
+      clientX: event.clientX,
+      clientY: event.clientY,
+      x: event.clientX - rect.left,
+      y: event.clientY - rect.top
+    };
+  };
+
+  const beginPinch = () => {
+    const points = Array.from(activePointers.values()).slice(0, 2);
+    if (points.length < 2) {
+      pinchState = null;
+      return;
+    }
+    const midpoint = {
+      x: (points[0].x + points[1].x) * 0.5,
+      y: (points[0].y + points[1].y) * 0.5
+    };
+    const camera = state.arsenalCamera;
+    pinchState = {
+      distance: Math.max(1, Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y)),
+      zoom: camera.zoom,
+      worldX: (midpoint.x - camera.x) / camera.zoom,
+      worldY: (midpoint.y - camera.y) / camera.zoom
+    };
+    camera.dragging = false;
+  };
+
+  const finishPointer = event => {
+    activePointers.delete(event.pointerId);
+    pinchState = null;
+    if (ui.arsenalGrid.hasPointerCapture(event.pointerId)) {
+      ui.arsenalGrid.releasePointerCapture(event.pointerId);
+    }
+    const remaining = Array.from(activePointers.values())[0];
+    if (remaining) {
+      state.arsenalCamera.dragging = true;
+      state.arsenalCamera.dragStartX = remaining.clientX;
+      state.arsenalCamera.dragStartY = remaining.clientY;
+      state.arsenalCamera.originX = state.arsenalCamera.x;
+      state.arsenalCamera.originY = state.arsenalCamera.y;
+    } else {
+      state.arsenalCamera.dragging = false;
+    }
+  };
 
   ui.arsenalGrid.addEventListener("wheel", event => {
     if (state.screen !== "arsenal") {
@@ -6328,7 +6773,18 @@ function bindArsenalCamera() {
   }, { passive: false });
 
   ui.arsenalGrid.addEventListener("pointerdown", event => {
-    if (event.target.closest(".tech-node, .tech-camera-controls, .tech-wallet")) {
+    if (
+      state.screen !== "arsenal"
+      || event.target.closest(".tech-node, .tech-camera-controls, .tech-wallet, .research-branch-nav, .research-synergy-panel, .research-node-details, button, a, input")
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    activePointers.set(event.pointerId, pointerPoint(event));
+    ui.arsenalGrid.setPointerCapture(event.pointerId);
+    if (activePointers.size >= 2) {
+      beginPinch();
       return;
     }
 
@@ -6337,32 +6793,45 @@ function bindArsenalCamera() {
     state.arsenalCamera.dragStartY = event.clientY;
     state.arsenalCamera.originX = state.arsenalCamera.x;
     state.arsenalCamera.originY = state.arsenalCamera.y;
-    ui.arsenalGrid.setPointerCapture(event.pointerId);
   });
 
   ui.arsenalGrid.addEventListener("pointermove", event => {
+    if (activePointers.has(event.pointerId)) {
+      activePointers.set(event.pointerId, pointerPoint(event));
+    }
+    if (activePointers.size >= 2) {
+      event.preventDefault();
+      if (!pinchState) beginPinch();
+      const points = Array.from(activePointers.values()).slice(0, 2);
+      const midpoint = {
+        x: (points[0].x + points[1].x) * 0.5,
+        y: (points[0].y + points[1].y) * 0.5
+      };
+      const currentDistance = Math.max(1, Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y));
+      const minimumZoom = ui.arsenalGrid.clientWidth < 760 ? 0.11 : 0.16;
+      state.arsenalCamera.zoom = clamp(pinchState.zoom * currentDistance / pinchState.distance, minimumZoom, 1.75);
+      state.arsenalCamera.x = midpoint.x - pinchState.worldX * state.arsenalCamera.zoom;
+      state.arsenalCamera.y = midpoint.y - pinchState.worldY * state.arsenalCamera.zoom;
+      applyArsenalCamera();
+      return;
+    }
+
     if (!state.arsenalCamera.dragging) {
       return;
     }
 
+    event.preventDefault();
     state.arsenalCamera.x = state.arsenalCamera.originX + event.clientX - state.arsenalCamera.dragStartX;
     state.arsenalCamera.y = state.arsenalCamera.originY + event.clientY - state.arsenalCamera.dragStartY;
     applyArsenalCamera();
   });
 
-  ui.arsenalGrid.addEventListener("pointerup", event => {
-    state.arsenalCamera.dragging = false;
-    if (ui.arsenalGrid.hasPointerCapture(event.pointerId)) {
-      ui.arsenalGrid.releasePointerCapture(event.pointerId);
+  ui.arsenalGrid.addEventListener("pointerup", finishPointer);
+  ui.arsenalGrid.addEventListener("pointercancel", finishPointer);
+  ui.arsenalGrid.addEventListener("pointerleave", event => {
+    if (event.pointerType === "mouse" && activePointers.has(event.pointerId)) {
+      finishPointer(event);
     }
-  });
-
-  ui.arsenalGrid.addEventListener("pointercancel", () => {
-    state.arsenalCamera.dragging = false;
-  });
-
-  ui.arsenalGrid.addEventListener("pointerleave", () => {
-    state.arsenalCamera.dragging = false;
   });
 }
 
@@ -6713,6 +7182,17 @@ ui.campaignArsenalButton.addEventListener("click", () => {
   setScreen("arsenal");
 });
 ui.campaignStartButton.addEventListener("click", showCampaignIntro);
+ui.campaignBriefingClose?.addEventListener("click", () => {
+  state.campaignBriefingOpen = false;
+  buildCampaignMapV2();
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || state.screen !== "campaign" || !state.campaignBriefingOpen) {
+    return;
+  }
+  state.campaignBriefingOpen = false;
+  buildCampaignMapV2();
+});
 ui.resultMenuButton.addEventListener("click", () => {
   if (state.baseOverlayOpen) {
     completeRun("retreat");
@@ -6734,7 +7214,7 @@ ui.storyStartButton.addEventListener("click", () => {
 ui.storySkipButton.addEventListener("click", () => {
   ui.storyModal.classList.add("hidden");
 });
-ui.startWave.addEventListener("click", startWave);
+ui.startWave.addEventListener("click", () => startWave());
 ui.refineryButton.addEventListener("click", () => selectBuildOption("refinery"));
 if (ui.deleteButton) ui.deleteButton.addEventListener("click", toggleDeleteMode);
 ui.speedToggle.addEventListener("click", toggleSpeed);
@@ -6836,12 +7316,108 @@ function svgData(svg) {
 
 function towerThumbSvg(towerId) {
   const map = {
-    plasma: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d7eaff"/><stop offset="0.5" stop-color="#55738f"/><stop offset="1" stop-color="#1c2733"/></linearGradient></defs><rect x="18" y="52" width="60" height="22" rx="6" fill="#263242"/><rect x="24" y="58" width="48" height="10" rx="3" fill="url(#g)"/><circle cx="48" cy="49" r="15" fill="#1b2430"/><rect x="36" y="30" width="24" height="16" rx="5" fill="#3b4d61"/><rect x="30" y="18" width="12" height="22" rx="5" fill="url(#g)"/><rect x="54" y="18" width="12" height="22" rx="5" fill="url(#g)"/><circle cx="36" cy="18" r="6" fill="#6fd9ff"/><circle cx="60" cy="18" r="6" fill="#6fd9ff"/></svg>`,
-    frost: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e7fbff"/><stop offset="0.5" stop-color="#64839d"/><stop offset="1" stop-color="#1f2a38"/></linearGradient></defs><rect x="18" y="50" width="60" height="24" rx="7" fill="#243240"/><circle cx="48" cy="42" r="18" fill="#32465a"/><circle cx="48" cy="42" r="12" fill="#6adfff" opacity="0.35"/><rect x="46" y="30" width="4" height="24" rx="2" fill="#bff4ff"/><rect x="36" y="40" width="24" height="4" rx="2" fill="#bff4ff"/><path d="M39 33l18 18M57 33L39 51" stroke="#bff4ff" stroke-width="3" stroke-linecap="round"/></svg>`,
-    sniper: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8e6f6"/><stop offset="0.5" stop-color="#60758d"/><stop offset="1" stop-color="#202b36"/></linearGradient></defs><rect x="16" y="55" width="64" height="20" rx="6" fill="#253140"/><rect x="30" y="46" width="36" height="10" rx="4" fill="#1a2230"/><circle cx="48" cy="45" r="12" fill="#2f4051"/><rect x="38" y="24" width="20" height="18" rx="4" fill="url(#g)"/><rect x="46" y="10" width="7" height="30" rx="3" fill="#1b2530"/><rect x="48" y="6" width="3" height="8" rx="1.5" fill="#7fd7ff"/></svg>`,
-    tesla: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9e6ef"/><stop offset="0.48" stop-color="#65788b"/><stop offset="1" stop-color="#27323e"/></linearGradient><radialGradient id="o"><stop offset="0" stop-color="#ffffff"/><stop offset="0.28" stop-color="#8beaff"/><stop offset="1" stop-color="#2777cc"/></radialGradient></defs><rect x="17" y="54" width="62" height="23" rx="7" fill="#25313d"/><rect x="25" y="60" width="46" height="10" rx="3" fill="url(#g)"/><rect x="37" y="35" width="22" height="24" rx="6" fill="#33465a"/><circle cx="61" cy="28" r="13" fill="url(#o)"/><path d="M41 28l8-11M54 18l5 7M46 31l-7 8M65 35l8 7" stroke="#8deaff" stroke-width="3" stroke-linecap="round"/><circle cx="61" cy="28" r="18" fill="none" stroke="#8deaff" stroke-width="2" opacity=".45"/></svg>`,
-    cannon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d5d8dc"/><stop offset="0.45" stop-color="#747b82"/><stop offset="1" stop-color="#252a2f"/></linearGradient></defs><rect x="14" y="55" width="68" height="23" rx="7" fill="#252a2f"/><rect x="20" y="61" width="56" height="10" rx="3" fill="url(#g)"/><ellipse cx="44" cy="48" rx="20" ry="12" fill="#343a40"/><rect x="34" y="32" width="30" height="22" rx="6" fill="url(#g)"/><rect x="54" y="36" width="30" height="12" rx="6" fill="#40464d"/><circle cx="82" cy="42" r="7" fill="#20252a" stroke="#f4a62f" stroke-width="3"/><rect x="27" y="67" width="20" height="3" rx="1.5" fill="#ffad35"/></svg>`,
-    refinery: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8e8e2"/><stop offset="0.5" stop-color="#718a80"/><stop offset="1" stop-color="#26372f"/></linearGradient></defs><rect x="15" y="57" width="66" height="20" rx="7" fill="#27372f"/><rect x="23" y="31" width="20" height="34" rx="6" fill="url(#g)"/><rect x="52" y="23" width="18" height="42" rx="6" fill="url(#g)"/><rect x="58" y="12" width="6" height="15" rx="3" fill="#3a5147"/><circle cx="33" cy="47" r="7" fill="#75d8a8" opacity=".7"/><circle cx="61" cy="42" r="6" fill="#8ee9bd" opacity=".8"/></svg>`
+    plasma: `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+        <defs>
+          <linearGradient id="p-base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#66849b"/><stop offset=".5" stop-color="#344a5e"/><stop offset="1" stop-color="#172431"/></linearGradient>
+          <linearGradient id="p-gun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b9d7e5"/><stop offset=".42" stop-color="#637f94"/><stop offset="1" stop-color="#263746"/></linearGradient>
+          <radialGradient id="p-core"><stop stop-color="#f4fdff"/><stop offset=".3" stop-color="#67d9ff"/><stop offset="1" stop-color="#2386bc"/></radialGradient>
+          <filter id="p-glow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <ellipse cx="48" cy="80" rx="34" ry="8" fill="#07111a" opacity=".62"/>
+        <path d="M18 53 29 41h38l11 12-5 22H23Z" fill="url(#p-base)" stroke="#7a9aab" stroke-opacity=".42" stroke-width="2"/>
+        <path d="M27 55 34 48h28l7 7-4 13H31Z" fill="#1c2b38" stroke="#5aaed0" stroke-opacity=".32"/>
+        <circle cx="48" cy="51" r="14" fill="#152331" stroke="#74bddb" stroke-opacity=".42" stroke-width="2"/>
+        <circle cx="48" cy="51" r="7" fill="url(#p-core)" filter="url(#p-glow)"/>
+        <g>
+          <rect x="31" y="18" width="12" height="36" rx="4" fill="url(#p-gun)" stroke="#8db0c3" stroke-opacity=".5"/>
+          <rect x="53" y="18" width="12" height="36" rx="4" fill="url(#p-gun)" stroke="#8db0c3" stroke-opacity=".5"/>
+          <rect x="29" y="31" width="16" height="5" rx="2.5" fill="#59cfff" opacity=".88"/>
+          <rect x="51" y="31" width="16" height="5" rx="2.5" fill="#59cfff" opacity=".88"/>
+          <circle cx="37" cy="18" r="5" fill="url(#p-core)" filter="url(#p-glow)"/>
+          <circle cx="59" cy="18" r="5" fill="url(#p-core)" filter="url(#p-glow)"/>
+        </g>
+      </svg>`,
+    frost: `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+        <defs>
+          <linearGradient id="f-base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#748fa3"/><stop offset=".52" stop-color="#354d60"/><stop offset="1" stop-color="#172632"/></linearGradient>
+          <radialGradient id="f-core"><stop stop-color="#ffffff"/><stop offset=".3" stop-color="#a9f4ff"/><stop offset=".72" stop-color="#4dcbe9"/><stop offset="1" stop-color="#257799"/></radialGradient>
+          <filter id="f-glow"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <ellipse cx="48" cy="80" rx="34" ry="8" fill="#07111a" opacity=".62"/>
+        <path d="M18 55 28 42h40l10 13-6 20H24Z" fill="url(#f-base)" stroke="#a4d5e4" stroke-opacity=".46" stroke-width="2"/>
+        <path d="m48 22 8 15 17-2-9 14 10 13-18-1-8 15-8-15-18 1 10-13-9-14 17 2Z" fill="#243d50" stroke="#80e2f5" stroke-opacity=".58" stroke-width="2"/>
+        <circle cx="48" cy="49" r="15" fill="#1a3344" stroke="#8ce9fa" stroke-opacity=".5"/>
+        <circle cx="48" cy="49" r="9" fill="url(#f-core)" filter="url(#f-glow)"/>
+        <path d="M48 33v32M34 41l28 16M62 41 34 57" stroke="#d8fbff" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="48" cy="49" r="22" fill="none" stroke="#70dff4" stroke-dasharray="3 5" opacity=".42"/>
+      </svg>`,
+    sniper: `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+        <defs>
+          <linearGradient id="s-base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#786d80"/><stop offset=".48" stop-color="#443c4c"/><stop offset="1" stop-color="#1d202a"/></linearGradient>
+          <linearGradient id="s-rail" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#3e4959"/><stop offset=".55" stop-color="#9ba9b7"/><stop offset="1" stop-color="#d7e5ec"/></linearGradient>
+          <filter id="s-glow"><feGaussianBlur stdDeviation="1.7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <ellipse cx="45" cy="80" rx="34" ry="8" fill="#07111a" opacity=".64"/>
+        <path d="M14 57 27 43h37l13 14-7 19H21Z" fill="url(#s-base)" stroke="#c59bb8" stroke-opacity=".42" stroke-width="2"/>
+        <circle cx="45" cy="52" r="15" fill="#242936" stroke="#d39cbe" stroke-opacity=".42" stroke-width="2"/>
+        <path d="m36 45 11-12 34-18 5 7-31 25-8 14Z" fill="url(#s-rail)" stroke="#bdcbd5" stroke-opacity=".55" stroke-width="2"/>
+        <path d="m55 34 26-17" stroke="#7bddff" stroke-width="3" stroke-linecap="round" filter="url(#s-glow)"/>
+        <rect x="44" y="28" width="18" height="6" rx="3" transform="rotate(-28 44 28)" fill="#1b222d" stroke="#d6a5c4" stroke-opacity=".55"/>
+        <circle cx="45" cy="52" r="6" fill="#ba7ca2"/>
+        <path d="M25 66h40" stroke="#e9bad2" stroke-opacity=".48" stroke-width="2"/>
+      </svg>`,
+    tesla: `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+        <defs>
+          <linearGradient id="t-base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6e718f"/><stop offset=".5" stop-color="#3b405e"/><stop offset="1" stop-color="#1a2234"/></linearGradient>
+          <radialGradient id="t-core"><stop stop-color="#ffffff"/><stop offset=".24" stop-color="#c4f8ff"/><stop offset=".54" stop-color="#74dfff"/><stop offset="1" stop-color="#6358d7"/></radialGradient>
+          <filter id="t-glow"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <ellipse cx="48" cy="80" rx="34" ry="8" fill="#07111a" opacity=".64"/>
+        <path d="M17 56 28 42h40l11 14-7 19H24Z" fill="url(#t-base)" stroke="#a79cff" stroke-opacity=".48" stroke-width="2"/>
+        <circle cx="48" cy="54" r="15" fill="#242c47" stroke="#9f9bff" stroke-opacity=".5" stroke-width="2"/>
+        <path d="M32 55V31m32 24V31" stroke="#8a91a8" stroke-width="6" stroke-linecap="round"/>
+        <path d="M32 48h32M35 39h26" stroke="#7fe4ff" stroke-width="2" opacity=".78"/>
+        <circle cx="48" cy="28" r="12" fill="url(#t-core)" filter="url(#t-glow)"/>
+        <circle cx="48" cy="28" r="19" fill="none" stroke="#8ce9ff" stroke-width="2" stroke-dasharray="4 5" opacity=".56"/>
+        <path d="m27 25 8-6 4 8 9-15 7 12 7-7 8 9" fill="none" stroke="#e3fbff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#t-glow)"/>
+      </svg>`,
+    cannon: `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+        <defs>
+          <linearGradient id="c-base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c7468"/><stop offset=".5" stop-color="#4b463f"/><stop offset="1" stop-color="#22242a"/></linearGradient>
+          <linearGradient id="c-gun" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#34383c"/><stop offset=".56" stop-color="#747a7e"/><stop offset="1" stop-color="#c2c7c8"/></linearGradient>
+          <radialGradient id="c-heat"><stop stop-color="#fff4bd"/><stop offset=".35" stop-color="#ffb23f"/><stop offset="1" stop-color="#9d3b18"/></radialGradient>
+          <filter id="c-glow"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <ellipse cx="45" cy="80" rx="35" ry="8" fill="#07111a" opacity=".66"/>
+        <path d="M13 58 25 43h41l14 14-8 20H21Z" fill="url(#c-base)" stroke="#d5ad72" stroke-opacity=".42" stroke-width="2"/>
+        <circle cx="43" cy="53" r="17" fill="#2a2d31" stroke="#cb985a" stroke-opacity=".4" stroke-width="2"/>
+        <path d="m34 46 13-13 35 1 2 12-37 8Z" fill="url(#c-gun)" stroke="#a7aaac" stroke-opacity=".5" stroke-width="2"/>
+        <rect x="47" y="37" width="29" height="7" rx="3.5" fill="#4f5558"/>
+        <circle cx="82" cy="40" r="8" fill="#171b1f" stroke="#e79935" stroke-width="3"/>
+        <circle cx="82" cy="40" r="4" fill="url(#c-heat)" filter="url(#c-glow)"/>
+        <circle cx="43" cy="53" r="7" fill="#9d6d3f"/>
+        <path d="M25 67h39" stroke="#ffb147" stroke-opacity=".54" stroke-width="2.5"/>
+      </svg>`,
+    refinery: `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+        <defs>
+          <linearGradient id="r-base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#789185"/><stop offset=".5" stop-color="#3e574e"/><stop offset="1" stop-color="#1d2d29"/></linearGradient>
+          <radialGradient id="r-core"><stop stop-color="#e6fff2"/><stop offset=".35" stop-color="#8ee9bd"/><stop offset="1" stop-color="#3b9d72"/></radialGradient>
+        </defs>
+        <ellipse cx="48" cy="80" rx="35" ry="8" fill="#07111a" opacity=".62"/>
+        <path d="M15 58 26 44h45l10 14-7 19H22Z" fill="url(#r-base)" stroke="#82d1aa" stroke-opacity=".4" stroke-width="2"/>
+        <rect x="25" y="29" width="18" height="37" rx="6" fill="#5f786c" stroke="#9dd7bd" stroke-opacity=".45"/>
+        <rect x="53" y="20" width="17" height="46" rx="6" fill="#6d877a" stroke="#a9dfc5" stroke-opacity=".45"/>
+        <path d="M59 20V10h5v10M31 29V19h6v10" stroke="#60796e" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="34" cy="46" r="7" fill="url(#r-core)"/>
+        <circle cx="61" cy="42" r="7" fill="url(#r-core)"/>
+        <path d="M34 56h27M43 46h10" stroke="#baf0d5" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>`
   };
   return map[towerId] || map.plasma;
 }
@@ -6871,7 +7447,8 @@ function enemyThumbSvg(type) {
     breaker: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><defs><radialGradient id="g" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#f8f0db"/><stop offset="0.35" stop-color="#6aa889"/><stop offset="1" stop-color="#15211d"/></radialGradient></defs><circle cx="40" cy="40" r="18" fill="url(#g)"/><path d="M28 36l24 8M38 26l4 28" stroke="#9bd7b6" stroke-width="4" stroke-linecap="round"/></svg>`,
     shield: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef6ff"/><stop offset="0.35" stop-color="#5aa7d8"/><stop offset="1" stop-color="#14212c"/></linearGradient></defs><rect x="24" y="18" width="32" height="40" rx="10" fill="url(#g)"/><circle cx="40" cy="40" r="24" fill="none" stroke="#9fd7ff" stroke-width="4" opacity="0.45"/></svg>`,
     burrower: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><defs><radialGradient id="g" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#f8e7f2"/><stop offset="0.35" stop-color="#a17394"/><stop offset="1" stop-color="#241720"/></radialGradient></defs><ellipse cx="40" cy="40" rx="19" ry="12" fill="url(#g)" transform="rotate(-15 40 40)"/><path d="M18 49c9 0 16 4 22 8" stroke="#e9cadd" stroke-width="4" stroke-linecap="round" opacity="0.8"/></svg>`,
-    convoy: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><defs><radialGradient id="g" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff0e1"/><stop offset="0.35" stop-color="#aa819c"/><stop offset="1" stop-color="#241920"/></radialGradient></defs><circle cx="40" cy="40" r="22" fill="url(#g)"/><circle cx="40" cy="40" r="29" fill="none" stroke="#d95f63" stroke-width="4" opacity="0.45"/><path d="M27 40h26M40 27v26" stroke="#d95f63" stroke-width="4" stroke-linecap="round"/></svg>`
+    convoy: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><defs><radialGradient id="g" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff0e1"/><stop offset="0.35" stop-color="#aa819c"/><stop offset="1" stop-color="#241920"/></radialGradient></defs><circle cx="40" cy="40" r="22" fill="url(#g)"/><circle cx="40" cy="40" r="29" fill="none" stroke="#d95f63" stroke-width="4" opacity="0.45"/><path d="M27 40h26M40 27v26" stroke="#d95f63" stroke-width="4" stroke-linecap="round"/></svg>`,
+    carrier: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><defs><radialGradient id="g" cx="35%" cy="28%" r="72%"><stop offset="0" stop-color="#ffe3cf"/><stop offset="0.38" stop-color="#81566f"/><stop offset="1" stop-color="#21131b"/></radialGradient></defs><ellipse cx="40" cy="40" rx="23" ry="17" fill="url(#g)"/><circle cx="28" cy="43" r="7" fill="#ff9a72" opacity=".62"/><circle cx="40" cy="48" r="8" fill="#ff9a72" opacity=".54"/><circle cx="52" cy="42" r="7" fill="#ff9a72" opacity=".62"/><path d="M24 31c10-9 22-9 32 0" fill="none" stroke="#ffb08b" stroke-width="4" stroke-linecap="round"/></svg>`
   };
   return map[type] || map.rush;
 }
@@ -6884,7 +7461,8 @@ function upcomingGlyph(type) {
     breaker: "SB",
     shield: "SC",
     burrower: "BW",
-    convoy: "BT"
+    convoy: "BT",
+    carrier: "BC"
   };
   return glyphs[type] || "??";
 }
@@ -6901,10 +7479,11 @@ function renderBattleLog() {
     return;
   }
   const entries = state.battleLog || [];
-  if (!entries.length) {
-    ui.battleLogList.innerHTML = ``;
-    return;
-  }
+  const signature = entries
+    .map(entry => `${entry.text}|${entry.value}|${entry.tone}`)
+    .join("||");
+  if (hudRenderCache.battleLog === signature) return;
+  hudRenderCache.battleLog = signature;
   ui.battleLogList.innerHTML = entries.map(entry => `
     <div class="log-item ${entry.tone || ""}">
       <span>${entry.text}</span>
@@ -6938,13 +7517,15 @@ function displayedWaveNumber() {
 
 function previewWaveGroups() {
   const offset = state.runningWave ? 1 : 0;
-  return waves[(state.wave + offset) % waves.length] || [];
+  const waveIndex = state.wave + offset;
+  return survivalWaveGroups(waveIndex, waves[waveIndex % waves.length] || []);
 }
 
 function wavesUntilBoss() {
   const start = state.runningWave ? state.wave + 1 : state.wave;
   for (let i = 0; i < waves.length * 2; i += 1) {
-    const groups = waves[(start + i) % waves.length] || [];
+    const waveIndex = start + i;
+    const groups = survivalWaveGroups(waveIndex, waves[waveIndex % waves.length] || []);
     if (groups.some(group => enemyDefinitions[group.type]?.boss)) {
       return i + 1;
     }
@@ -7192,13 +7773,27 @@ function syncUI() {
     ui.nextWaveTimer.textContent = nextWaveLabel();
   }
   if (ui.coreStorage) {
-    ui.coreStorage.textContent = `${state.medals}`;
+    const endless = state.runMode === "endless";
     const storagePanel = ui.coreStorage.closest(".core-card");
+    const title = storagePanel?.querySelector(":scope > span");
+    const glyph = storagePanel?.querySelector(".core-storage-glyph");
     const progress = storagePanel?.querySelector(".core-storage-progress");
-    const stored = Math.min(3, Math.max(0, Math.floor(state.medals)));
     const progressLabel = progress?.querySelector("small");
-    if (progressLabel) progressLabel.textContent = `${stored} / 3`;
-    progress?.querySelectorAll("i").forEach((pip, index) => pip.classList.toggle("filled", index < stored));
+    storagePanel?.classList.toggle("endless-score-mode", endless);
+    if (endless) {
+      if (title) title.textContent = "Survival Score";
+      if (glyph) glyph.textContent = "☠";
+      ui.coreStorage.textContent = `${Math.round(state.score)}`;
+      if (progressLabel) progressLabel.textContent = `Cores after battle: ${projectedEndlessCorePayout()}`;
+      progress?.querySelectorAll("i").forEach(pip => pip.classList.remove("filled"));
+    } else {
+      if (title) title.textContent = "Core Storage";
+      if (glyph) glyph.textContent = "◈";
+      ui.coreStorage.textContent = `${state.medals}`;
+      const stored = Math.min(3, Math.max(0, Math.floor(state.medals)));
+      if (progressLabel) progressLabel.textContent = `${stored} / 3`;
+      progress?.querySelectorAll("i").forEach((pip, index) => pip.classList.toggle("filled", index < stored));
+    }
   }
   if (ui.pauseButton) {
     ui.pauseButton.textContent = state.paused ? "▶" : "Ⅱ";
@@ -7247,7 +7842,7 @@ function startWave() {
     return;
   }
 
-  const source = waves[state.wave % waves.length];
+  const source = survivalWaveGroups(state.wave, waves[state.wave % waves.length]);
   const twinBreach = currentMap().id === "twinBreach";
   state.spawnQueue = [];
   let cursor = 0;
@@ -7336,6 +7931,8 @@ function updateEnemies(dt) {
     } else {
       enemy.slowMultiplier = 1;
     }
+    enemy.freezeTimer = Math.max(0, (enemy.freezeTimer || 0) - dt);
+    enemy.freezeCooldown = Math.max(0, (enemy.freezeCooldown || 0) - dt);
 
     if ((enemy.breachTimer || 0) > 0) {
       enemy.breachTimer -= dt;
@@ -7346,20 +7943,23 @@ function updateEnemies(dt) {
       }
     }
 
-    let movementMultiplier = enemy.slowMultiplier;
-    if ((enemy.breachTimer || 0) > 0) {
+    let movementMultiplier = (enemy.freezeTimer || 0) > 0 ? 0 : enemy.slowMultiplier;
+    if ((enemy.breachTimer || 0) > 0 && movementMultiplier > 0) {
       movementMultiplier *= enemy.breachSlow || 1;
     }
     if (enemy.burrower && Math.sin(enemy.phaseTimer * 3.4 + enemy.progress * 24) > 0.72) {
       movementMultiplier = Math.max(1.45, movementMultiplier * 2.2);
       enemy.slowMultiplier = 1;
+      enemy.freezeTimer = 0;
     }
     if (enemy.boss && enemy.hp < enemy.maxHp * 0.5) {
       movementMultiplier *= 1.18;
     }
 
-    enemy.progress += (enemy.speed * movementMultiplier * dt) / Math.max(1, currentPathLength(enemy.routeIndex || 0));
-    enemy.pos = samplePath(enemy.progress, enemy.routeIndex || 0);
+    if (!enemy.siegeOwnsMotion) {
+      enemy.progress += (enemy.speed * movementMultiplier * dt) / Math.max(1, currentPathLength(enemy.routeIndex || 0));
+      enemy.pos = samplePath(enemy.progress, enemy.routeIndex || 0);
+    }
   }
 
   for (let index = state.enemies.length - 1; index >= 0; index -= 1) {
@@ -7368,6 +7968,10 @@ function updateEnemies(dt) {
       const killingTower = enemy.lastHitTower;
       if (killingTower && state.towers.includes(killingTower)) {
         gainTowerExperience(killingTower, towerExperienceReward(enemy));
+      }
+      const supportTower = enemy.lastSlowTower;
+      if (supportTower && supportTower !== killingTower && state.towers.includes(supportTower)) {
+        gainTowerExperience(supportTower, Math.max(1, Math.round(towerExperienceReward(enemy) * 0.35)));
       }
       const biomass = Math.max(0.1, enemy.reward * state.modifiers.rewards / 10);
       state.biomass += biomass;
@@ -7412,15 +8016,17 @@ function drawBaseHitOverlay(hit) {
   if (hit <= 0.01) {
     return;
   }
+  const flashIntensity = globalThis.__bioCoreOptions139?.get("flashIntensity") ?? 0.78;
+  if (flashIntensity <= 0.01) return;
   context.save();
-  context.globalAlpha = hit * 0.18;
+  context.globalAlpha = hit * 0.18 * flashIntensity;
   const vignette = context.createRadialGradient(WORLD.width * 0.76, WORLD.height * 0.62, 60, WORLD.width * 0.76, WORLD.height * 0.62, 640);
   vignette.addColorStop(0, "rgba(255,92,72,0.02)");
   vignette.addColorStop(0.55, "rgba(255,70,55,0.08)");
   vignette.addColorStop(1, "rgba(175,20,28,0.58)");
   context.fillStyle = vignette;
   context.fillRect(0, 0, WORLD.width, WORLD.height);
-  context.globalAlpha = hit * 0.12;
+  context.globalAlpha = hit * 0.12 * flashIntensity;
   context.fillStyle = "#ffffff";
   context.fillRect(0, 0, WORLD.width, WORLD.height);
   context.restore();
@@ -7663,6 +8269,7 @@ function resetRun() {
   state.battleLog = [];
   hudRenderCache.upcoming = "";
   hudRenderCache.boss = "";
+  hudRenderCache.battleLog = "";
   state.modifiers = {
     range: 1,
     cost: 1,
@@ -7745,7 +8352,7 @@ function compareTowerTargets(definition, a, b) {
       damagePerTick: 46,
       beamWidth: 14,
       trackingSpeed: 700,
-      campaignUnlockMap: "orbitalRoad"
+      campaignUnlockMap: "orbitalHighway"
     },
     gravityWell: {
       id: "gravityWell",
@@ -7757,7 +8364,7 @@ function compareTowerTargets(definition, a, b) {
       tickInterval: 0.25,
       damagePerTick: 5,
       pullStrength: 0.055,
-      campaignUnlockMap: "bioNest"
+      campaignUnlockMap: "biomassRefinery"
     }
   };
 
@@ -7774,29 +8381,31 @@ function compareTowerTargets(definition, a, b) {
     },
     solarLance: {
       id: "solarLance",
-      name: "Solar Lance",
-      damageMultiplier: 1.58,
-      radiusMultiplier: 0.68,
-      beamWidthMultiplier: 0.72,
-      trackingSpeedMultiplier: 1.85,
-      armorPierce: true,
-      text: "Narrow, high-damage armor-piercing beam that moves faster with the cursor."
+      name: "Overcharge Matrix",
+      damageMultiplier: 1.35,
+      radiusMultiplier: 1.3,
+      beamWidthMultiplier: 1.24,
+      trackingSpeedMultiplier: 1,
+      armorPierce: false,
+      text: "Passive Orbital Laser upgrade: +35% damage, +30% radius and a wider beam."
     },
     orbitalSweep: {
       id: "orbitalSweep",
-      name: "Orbital Sweep",
-      damageMultiplier: 0.72,
-      radiusMultiplier: 1.85,
-      beamWidthMultiplier: 1.55,
-      trackingSpeedMultiplier: 0.42,
+      name: "Guidance Extension",
+      damageMultiplier: 1,
+      radiusMultiplier: 1,
+      beamWidthMultiplier: 1,
+      trackingSpeedMultiplier: 1.65,
       armorPierce: false,
-      text: "Wide crowd-control beam that follows the cursor more slowly."
+      text: "Passive Orbital Laser upgrade: faster cursor tracking and +1.2 seconds duration."
     }
   };
 
   profile.unlockedAbilities = {
     orbitalLaser: false,
     gravityWell: false,
+    plasmaWall: false,
+    bombardment: false,
     ...(profile.unlockedAbilities || {})
   };
   profile.selectedAbilityModes = {
@@ -7816,8 +8425,8 @@ function compareTowerTargets(definition, a, b) {
     }
   }
 
-  registerCampaignAbilityUnlock("orbitalRoad", "orbitalLaser", "Orbital Laser Protocol");
-  registerCampaignAbilityUnlock("bioNest", "gravityWell", "Gravity Well Protocol");
+  registerCampaignAbilityUnlock("orbitalHighway", "orbitalLaser", "Orbital Laser Protocol");
+  registerCampaignAbilityUnlock("biomassRefinery", "gravityWell", "Gravity Well Protocol");
 
   const abilityResearchNodes = [
     { id: "orbitalLaserFocus", name: "Orbital Laser Focus", branch: "Ability", type: "Ability Upgrade", cost: 8, x: 78, y: 8, parents: ["coreEfficiency"], unlockAt: 2, requiredAbilityUnlock: "orbitalLaser", text: "Orbital Laser damage +18%." },
@@ -7825,8 +8434,8 @@ function compareTowerTargets(definition, a, b) {
     { id: "orbitalLaserCooldown", name: "Fast Reposition", branch: "Ability", type: "Ability Upgrade", cost: 7, x: 78, y: 18, parents: ["orbitalLaserFocus"], unlockAt: 2, requiredAbilityUnlock: "orbitalLaser", text: "Orbital Laser cooldown -15%." },
     { id: "orbitalLaserRadius", name: "Wide Convergence", branch: "Ability", type: "Ability Upgrade", cost: 7, x: 90, y: 18, parents: ["orbitalLaserFocus"], unlockAt: 3, requiredAbilityUnlock: "orbitalLaser", text: "Orbital Laser radius +12%." },
     { id: "orbitalLaserBurn", name: "Burn Trail", branch: "Ability", type: "Ability Upgrade", cost: 9, x: 92, y: 28, parents: ["orbitalLaserDuration"], unlockAt: 3, requiredAbilityUnlock: "orbitalLaser", text: "The beam leaves a stronger burning trail that lasts longer and deals more damage." },
-    { id: "orbitalLaserSolar", name: "Solar Lance Protocol", branch: "Ability", type: "Ability Evolution", cost: 12, x: 98, y: 5, parents: ["orbitalLaserFocus"], unlockAt: 3, requiredAbilityUnlock: "orbitalLaser", text: "Unlocks Solar Lance: faster cursor tracking, narrow radius, much higher damage and armor penetration." },
-    { id: "orbitalLaserSweep", name: "Orbital Sweep Protocol", branch: "Ability", type: "Ability Evolution", cost: 12, x: 98, y: 17, parents: ["orbitalLaserRadius"], unlockAt: 3, requiredAbilityUnlock: "orbitalLaser", text: "Unlocks Orbital Sweep: much wider radius, lower damage and slower cursor tracking." },
+    { id: "orbitalLaserSolar", name: "Overcharge Matrix", branch: "Ability", type: "Laser Upgrade", cost: 12, x: 98, y: 5, parents: ["orbitalLaserFocus"], unlockAt: 3, requiredAbilityUnlock: "orbitalLaser", text: "Permanently increases the original Orbital Laser damage, impact radius and beam width. It remains the same ability and uses the same cooldown." },
+    { id: "orbitalLaserSweep", name: "Guidance Extension", branch: "Ability", type: "Laser Upgrade", cost: 12, x: 98, y: 17, parents: ["orbitalLaserRadius"], unlockAt: 3, requiredAbilityUnlock: "orbitalLaser", text: "Permanently increases cursor tracking speed and beam duration. It stacks with Overcharge Matrix on the original Orbital Laser." },
     { id: "gravityWellFocus", name: "Gravity Core Focus", branch: "Ability", type: "Ability Upgrade", cost: 8, x: 67, y: 6, parents: ["coreEfficiency"], unlockAt: 2, requiredAbilityUnlock: "gravityWell", text: "Gravity Well pull strength +20%." },
     { id: "gravityWellRadius", name: "Event Horizon", branch: "Ability", type: "Ability Upgrade", cost: 8, x: 58, y: 1, parents: ["gravityWellFocus"], unlockAt: 2, requiredAbilityUnlock: "gravityWell", text: "Gravity Well radius +15%." },
     { id: "gravityWellDuration", name: "Stable Singularity", branch: "Ability", type: "Ability Upgrade", cost: 9, x: 67, y: 1, parents: ["gravityWellFocus"], unlockAt: 3, requiredAbilityUnlock: "gravityWell", text: "Gravity Well duration +0.8 seconds." },
@@ -7903,22 +8512,22 @@ function compareTowerTargets(definition, a, b) {
       apply: () => unlockRunAbility("gravityWell")
     },
     {
-      name: "Legendary: Solar Lance",
+      name: "Legendary: Overcharge Matrix",
       category: "ability",
       endlessOnly: true,
       legendary: true,
       oncePerRun: true,
-      text: "Evolve Orbital Laser into Solar Lance: faster tracking, narrow radius, armor piercing and heavy damage.",
+      text: "Upgrade the original Orbital Laser with a larger impact radius, wider beam and 35% more damage.",
       canOffer: () => Boolean(state.runAbilities?.orbitalLaser?.unlocked) && !state.runAbilities.orbitalLaser.solarUnlocked,
       apply: () => unlockLaserEvolution("solarLance")
     },
     {
-      name: "Legendary: Orbital Sweep",
+      name: "Legendary: Guidance Extension",
       category: "ability",
       endlessOnly: true,
       legendary: true,
       oncePerRun: true,
-      text: "Evolve Orbital Laser into Orbital Sweep: wide radius and slower cursor tracking.",
+      text: "Upgrade the original Orbital Laser with 65% faster cursor tracking and 1.2 seconds more duration.",
       canOffer: () => Boolean(state.runAbilities?.orbitalLaser?.unlocked) && !state.runAbilities.orbitalLaser.sweepUnlocked,
       apply: () => unlockLaserEvolution("orbitalSweep")
     },
@@ -8017,26 +8626,24 @@ function compareTowerTargets(definition, a, b) {
 
     const campaignRun = state.runMode === "campaign";
     const casualEndless = state.runMode === "endless" && !isRankedEndless();
+    const orbitalCommandMultiplier = (campaignRun || casualEndless) && hasAbilityResearch("abilityMastery")
+      ? 0.9
+      : 1;
 
     const laserCurrent = state.runAbilities.orbitalLaser || {};
     const laserUnlocked = Boolean(laserCurrent.unlocked) || (campaignRun && campaignAbilityAvailable("orbitalLaser"));
-    const profileMode = profile.selectedAbilityModes?.orbitalLaser || "base";
-    const requestedEvolution = laserCurrent.evolution || profileMode;
     state.runAbilities.orbitalLaser = {
       unlocked: laserUnlocked,
       cooldownRemaining: laserCurrent.cooldownRemaining || 0,
       damageMultiplier: laserCurrent.damageMultiplier || ((campaignRun || casualEndless) && hasAbilityResearch("orbitalLaserFocus") ? 1.18 : 1),
       radiusMultiplier: laserCurrent.radiusMultiplier || ((campaignRun || casualEndless) && hasAbilityResearch("orbitalLaserRadius") ? 1.12 : 1),
-      cooldownMultiplier: laserCurrent.cooldownMultiplier || ((campaignRun || casualEndless) && hasAbilityResearch("orbitalLaserCooldown") ? 0.85 : 1),
+      cooldownMultiplier: laserCurrent.cooldownMultiplier || (((campaignRun || casualEndless) && hasAbilityResearch("orbitalLaserCooldown") ? 0.85 : 1) * orbitalCommandMultiplier),
       durationBonus: laserCurrent.durationBonus ?? ((campaignRun || casualEndless) && hasAbilityResearch("orbitalLaserDuration") ? 0.8 : 0),
       burnTrailPower: laserCurrent.burnTrailPower || ((campaignRun || casualEndless) && hasAbilityResearch("orbitalLaserBurn") ? 1.55 : 1),
       solarUnlocked: Boolean(laserCurrent.solarUnlocked) || ((campaignRun || casualEndless) && hasAbilityResearch("orbitalLaserSolar")),
       sweepUnlocked: Boolean(laserCurrent.sweepUnlocked) || ((campaignRun || casualEndless) && hasAbilityResearch("orbitalLaserSweep")),
-      evolution: requestedEvolution
+      evolution: "base"
     };
-    if (!isLaserEvolutionAvailableSafe(requestedEvolution, state.runAbilities.orbitalLaser)) {
-      state.runAbilities.orbitalLaser.evolution = "base";
-    }
 
     const gravityCurrent = state.runAbilities.gravityWell || {};
     const gravityUnlocked = Boolean(gravityCurrent.unlocked) || (campaignRun && campaignAbilityAvailable("gravityWell"));
@@ -8044,7 +8651,7 @@ function compareTowerTargets(definition, a, b) {
       unlocked: gravityUnlocked,
       cooldownRemaining: gravityCurrent.cooldownRemaining || 0,
       radiusMultiplier: gravityCurrent.radiusMultiplier || ((campaignRun || casualEndless) && hasAbilityResearch("gravityWellRadius") ? 1.15 : 1),
-      cooldownMultiplier: gravityCurrent.cooldownMultiplier || ((campaignRun || casualEndless) && hasAbilityResearch("gravityWellCooldown") ? 0.85 : 1),
+      cooldownMultiplier: gravityCurrent.cooldownMultiplier || (((campaignRun || casualEndless) && hasAbilityResearch("gravityWellCooldown") ? 0.85 : 1) * orbitalCommandMultiplier),
       durationBonus: gravityCurrent.durationBonus ?? ((campaignRun || casualEndless) && hasAbilityResearch("gravityWellDuration") ? 0.8 : 0),
       pullMultiplier: gravityCurrent.pullMultiplier || ((campaignRun || casualEndless) && hasAbilityResearch("gravityWellFocus") ? 1.2 : 1)
     };
@@ -8061,20 +8668,36 @@ function compareTowerTargets(definition, a, b) {
     ensureAbilityState();
     const base = abilityDefinitions.orbitalLaser;
     const runtime = state.runAbilities.orbitalLaser;
-    const evolution = laserEvolutionDefinitions[runtime.evolution] || laserEvolutionDefinitions.base;
+    const powerUpgrade = Boolean(runtime.solarUnlocked);
+    const guidanceUpgrade = Boolean(runtime.sweepUnlocked);
+    const evolution = {
+      ...laserEvolutionDefinitions.base,
+      id: powerUpgrade || guidanceUpgrade ? "upgraded" : "base",
+      name: powerUpgrade && guidanceUpgrade
+        ? "Fully Upgraded Laser"
+        : powerUpgrade
+          ? "Overcharged Laser"
+          : guidanceUpgrade
+            ? "Extended Laser"
+            : "Orbital Laser"
+    };
     return {
       ...base,
       unlocked: runtime.unlocked,
       cooldownRemaining: runtime.cooldownRemaining,
       evolution,
-      damagePerTick: base.damagePerTick * runtime.damageMultiplier * evolution.damageMultiplier,
-      radius: base.radius * runtime.radiusMultiplier * evolution.radiusMultiplier,
+      damagePerTick: base.damagePerTick * runtime.damageMultiplier * (powerUpgrade ? 1.35 : 1),
+      radius: base.radius * runtime.radiusMultiplier * (powerUpgrade ? 1.3 : 1),
       cooldown: base.cooldown * runtime.cooldownMultiplier,
-      duration: base.duration + runtime.durationBonus,
-      beamWidth: base.beamWidth * evolution.beamWidthMultiplier,
-      trackingSpeed: base.trackingSpeed * evolution.trackingSpeedMultiplier,
+      duration: base.duration + runtime.durationBonus + (guidanceUpgrade ? 1.2 : 0),
+      beamWidth: base.beamWidth * (powerUpgrade ? 1.24 : 1),
+      trackingSpeed: base.trackingSpeed * (guidanceUpgrade ? 1.65 : 1),
       burnTrailPower: runtime.burnTrailPower,
-      armorPierce: evolution.armorPierce
+      armorPierce: false,
+      passiveUpgrades: {
+        overchargeMatrix: powerUpgrade,
+        guidanceExtension: guidanceUpgrade
+      }
     };
   }
 
@@ -8163,11 +8786,8 @@ function compareTowerTargets(definition, a, b) {
     if (!isLaserEvolutionAvailable(id)) {
       return;
     }
-    state.runAbilities.orbitalLaser.evolution = id;
-    if (state.runMode !== "endless") {
-      profile.selectedAbilityModes.orbitalLaser = id;
-      saveProfile();
-    }
+    state.runAbilities.orbitalLaser.evolution = "base";
+    profile.selectedAbilityModes.orbitalLaser = "base";
     syncAbilityUI();
   }
 
@@ -8175,7 +8795,7 @@ function compareTowerTargets(definition, a, b) {
     ensureAbilityState();
     if (id === "solarLance") state.runAbilities.orbitalLaser.solarUnlocked = true;
     if (id === "orbitalSweep") state.runAbilities.orbitalLaser.sweepUnlocked = true;
-    state.runAbilities.orbitalLaser.evolution = id;
+    state.runAbilities.orbitalLaser.evolution = "base";
     pushBattleLog(`${laserEvolutionDefinitions[id].name} installed`, "LEGEND", "core");
     syncAbilityUI();
   }
@@ -8256,6 +8876,10 @@ function compareTowerTargets(definition, a, b) {
 
   function armAbility(id) {
     ensureAbilityState();
+    if (id === "orbitalLaser" && currentMap()?.id === "brokenMetro") {
+      pushBattleLog("Orbital Laser unavailable", "UNDERGROUND", "damage");
+      return;
+    }
     const runtime = getAbilityRuntime(id);
     if (!runtime.unlocked || runtime.cooldownRemaining > 0 || state.screen !== "game" || state.runEnded || state.baseOverlayOpen || isDraftOpen()) {
       return;
@@ -8292,15 +8916,29 @@ function compareTowerTargets(definition, a, b) {
     return closestRouteLocation(point);
   }
 
+  function applyOrbitalCommandCooldownLink(activatedId) {
+    if (!hasAbilityResearch("abilityMastery")) return 0;
+    const linkedId = activatedId === "orbitalLaser" ? "gravityWell" : "orbitalLaser";
+    const linkedRuntime = getAbilityRuntime(linkedId);
+    const linkedState = state.runAbilities?.[linkedId];
+    if (!linkedState?.unlocked || (linkedState.cooldownRemaining || 0) <= 0) return 0;
+    const cooldownRemoved = linkedRuntime.cooldown * 0.2;
+    const before = linkedState.cooldownRemaining;
+    linkedState.cooldownRemaining = Math.max(0, before - cooldownRemoved);
+    return before - linkedState.cooldownRemaining;
+  }
+
   function activateAbilityAt(id, point) {
     ensureAbilityState();
+    if (id === "orbitalLaser" && currentMap()?.id === "brokenMetro") return false;
     const runtime = getAbilityRuntime(id);
     if (!runtime.unlocked || runtime.cooldownRemaining > 0 || state.runEnded || state.baseOverlayOpen || state.paused || isDraftOpen()) {
       return false;
     }
 
-    const x = clamp(point.x, 28, WORLD.width - 28);
-    const y = clamp(point.y, 28, WORLD.height - 28);
+    const abilityBounds = currentBattleSceneBounds(48);
+    const x = clamp(point.x, abilityBounds.left, abilityBounds.right);
+    const y = clamp(point.y, abilityBounds.top, abilityBounds.bottom);
     if (id === "orbitalLaser") {
       state.activeEffects.push({
         type: "orbitalLaser",
@@ -8342,9 +8980,13 @@ function compareTowerTargets(definition, a, b) {
     }
 
     state.runAbilities[id].cooldownRemaining = runtime.cooldown;
+    const linkedCooldownRemoved = applyOrbitalCommandCooldownLink(id);
     state.abilityTargetingId = null;
     triggerReactorAbilityFx(id, { x, y });
     pushBattleLog(`${runtime.name} activated`, "ABILITY", "core");
+    if (linkedCooldownRemoved > 0.05) {
+      pushBattleLog("Orbital Command synchronized", `-${linkedCooldownRemoved.toFixed(1)}s`, "core");
+    }
     syncAbilityUI();
     return true;
   }
@@ -8365,9 +9007,14 @@ function compareTowerTargets(definition, a, b) {
   function abilityDamageMultiplier(enemy, options = {}) {
     let multiplier = 1;
     if (enemy.armor && !options.ignoreArmor) {
-      multiplier *= 1 - enemy.armor;
+      const armorReduction = typeof globalThis.__bioCoreEffectiveArmorReduction === "function"
+        ? globalThis.__bioCoreEffectiveArmorReduction(enemy.armor)
+        : clamp(enemy.armor, 0, 0.92);
+      multiplier *= Math.max(0.0001, 1 - armorReduction);
     }
-    const protectedByShield = state.enemies.some(other => other !== enemy && other.shieldAura && distance(other.pos, enemy.pos) <= other.shieldAura);
+    const protectedByShield = typeof enemy.shieldedByAura === "boolean"
+      ? enemy.shieldedByAura
+      : state.enemies.some(other => other !== enemy && other.shieldAura && distance(other.pos, enemy.pos) <= other.shieldAura);
     if (protectedByShield) multiplier *= 0.72;
     if ((enemy.breachTimer || 0) > 0) multiplier *= (enemy.breachFactor || 1.18) * 1.25;
     if ((enemy.slowTimer || 0) > 0) multiplier *= 1.2;
@@ -8377,6 +9024,7 @@ function compareTowerTargets(definition, a, b) {
 
   function applyLaserDamage(enemy, effect) {
     if (!enemy || enemy.hp <= 0) return;
+    if (enemy.underground && !isTunnelScannerActive()) return;
     let damage = effect.damagePerTick * abilityDamageMultiplier(enemy, { ignoreArmor: effect.armorPierce });
     if ((enemy.arcMarkTimer || 0) > 0) {
       damage *= 1.18;
@@ -8431,8 +9079,9 @@ function compareTowerTargets(definition, a, b) {
         effect.previousY = effect.y;
         const cursor = state.abilityCursor || { x: effect.x, y: effect.y };
         const moved = moveTowards(effect.x, effect.y, cursor.x, cursor.y, effect.trackingSpeed * gameDt);
-        effect.x = clamp(moved.x, 24, WORLD.width - 24);
-        effect.y = clamp(moved.y, 24, WORLD.height - 24);
+        const effectBounds = currentBattleSceneBounds(48);
+        effect.x = clamp(moved.x, effectBounds.left, effectBounds.right);
+        effect.y = clamp(moved.y, effectBounds.top, effectBounds.bottom);
         effect.trailTimer -= gameDt;
         if (effect.trailTimer <= 0) {
           effect.trailTimer += 0.085;
@@ -8451,7 +9100,7 @@ function compareTowerTargets(definition, a, b) {
         while (effect.tickTimer <= 0 && effect.timeLeft > 0) {
           effect.tickTimer += effect.tickInterval;
           state.enemies.forEach(enemy => {
-            if (distance(effect, enemy.pos) <= effect.radius) {
+            if (!enemy.underground && distance(effect, enemy.pos) <= effect.radius) {
               enemy.lastHitTower = null;
               enemy.hp -= effect.damagePerTick * abilityDamageMultiplier(enemy, { ignoreArmor: true });
             }
@@ -8467,7 +9116,7 @@ function compareTowerTargets(definition, a, b) {
       while (zone.tickTimer <= 0 && zone.timeLeft > 0) {
         zone.tickTimer += zone.tickInterval;
         state.enemies.forEach(enemy => {
-          if (distance(zone, enemy.pos) <= zone.radius + (enemy.radius || 0) * 0.25) {
+          if (!enemy.underground && distance(zone, enemy.pos) <= zone.radius + (enemy.radius || 0) * 0.25) {
             enemy.lastHitTower = null;
             enemy.hp -= zone.damagePerTick * abilityDamageMultiplier(enemy, { ignoreArmor: false });
           }
@@ -8506,25 +9155,28 @@ function compareTowerTargets(definition, a, b) {
 
     context.save();
     context.globalCompositeOperation = "screen";
-    const gradient = context.createLinearGradient(effect.x, -40, effect.x, effect.y + effect.radius);
-    gradient.addColorStop(0, "rgba(255,255,255,0)");
-    gradient.addColorStop(0.08, solar ? "rgba(255,255,224,0.99)" : "rgba(255,244,205,0.96)");
-    gradient.addColorStop(0.45, outerColor);
-    gradient.addColorStop(1, "rgba(255,92,44,0.02)");
+    const sceneBounds = currentBattleSceneBounds(120);
+    const beamTop = sceneBounds.top - 80;
+    const impactY = clamp(effect.y, beamTop + 20, sceneBounds.bottom);
+    const gradient = context.createLinearGradient(effect.x, beamTop, effect.x, impactY);
+    gradient.addColorStop(0, "rgba(255,255,255,0.02)");
+    gradient.addColorStop(0.2, solar ? "rgba(255,255,224,0.99)" : "rgba(255,244,205,0.96)");
+    gradient.addColorStop(0.72, outerColor);
+    gradient.addColorStop(1, "rgba(255,246,214,0.98)");
     context.globalAlpha = 0.22 + pulse * 0.1;
     context.strokeStyle = gradient;
     context.lineWidth = effect.beamWidth + pulse * (solar ? 4 : 8);
     context.beginPath();
-    context.moveTo(effect.x, -36);
-    context.lineTo(effect.x, effect.y + 8);
+    context.moveTo(effect.x, beamTop);
+    context.lineTo(effect.x, impactY);
     context.stroke();
 
     context.globalAlpha = 0.95;
     context.strokeStyle = "rgba(255,255,255,0.96)";
     context.lineWidth = Math.max(3.5, effect.beamWidth * 0.3);
     context.beginPath();
-    context.moveTo(effect.x, -18);
-    context.lineTo(effect.x, effect.y + 10);
+    context.moveTo(effect.x, beamTop);
+    context.lineTo(effect.x, impactY);
     context.stroke();
 
     context.globalAlpha = sweep ? 0.28 : 0.42;
@@ -8539,6 +9191,12 @@ function compareTowerTargets(definition, a, b) {
     context.beginPath();
     context.arc(effect.x, effect.y, effect.radius * (0.72 + pulse * 0.08), progress, progress + Math.PI * 1.7);
     context.stroke();
+
+    context.globalAlpha = 0.42 + pulse * 0.18;
+    context.fillStyle = "rgba(255,236,190,0.82)";
+    context.beginPath();
+    context.arc(effect.x, impactY, Math.max(5, effect.beamWidth * 0.42), 0, Math.PI * 2);
+    context.fill();
     context.restore();
   }
 
@@ -8782,11 +9440,6 @@ function compareTowerTargets(definition, a, b) {
     );
     const shuffled = items => [...items].sort(() => Math.random() - 0.5);
     const choices = [];
-    const lockedTowers = Object.values(towerDefinitions).filter(definition => definition.kind !== "infrastructure" && definition.id !== "plasma" && isTowerEligibleForDraft(definition) && !state.runUnlockedTowers[definition.id]);
-    if (lockedTowers.length) {
-      const definition = shuffled(lockedTowers)[0];
-      choices.push({ name: definition.name, category: "unlock", towerUnlockId: definition.id, text: `${definition.role}: ${definition.description}` });
-    }
 
     shuffled(["tower", "support", "economy"]).forEach(category => {
       const candidate = shuffled(availablePerks.filter(perk => perk.category === category && !choices.includes(perk)))[0];
@@ -8875,6 +9528,2428 @@ function compareTowerTargets(definition, a, b) {
   ensureAbilityState();
   buildArsenal();
   syncAbilityUI();
+
+  globalThis.__bioCoreAbilities136 = {
+    version: 136,
+    ensure: ensureAbilityState,
+    runtime: id => ({ ...getAbilityRuntime(id) }),
+    snapshot: () => ({
+      orbitalLaser: { ...getLaserRuntime() },
+      gravityWell: { ...getGravityRuntime() },
+      selectedEvolution: state.runAbilities?.orbitalLaser?.evolution || "base",
+      targeting: state.abilityTargetingId || null,
+      activeEffects: (state.activeEffects || []).map(effect => ({ ...effect }))
+    }),
+    arm: armAbility,
+    activate: (id, point) => activateAbilityAt(id, point),
+    setLaserEvolution,
+    evolutionAvailable: isLaserEvolutionAvailable,
+    applyOrbitalCommandLink: applyOrbitalCommandCooldownLink
+  };
+})();
+
+/* === Pass 83: Mother Nest story battlefield, destructible nests and Mother Beast === */
+(() => {
+  const MOTHER_MAP_ID_83 = "motherNest";
+  const MOTHER_CENTER_83 = { x: 704, y: 404 };
+
+  function cubicPoint83(p0, p1, p2, p3, t) {
+    const inverse = 1 - t;
+    const inverse2 = inverse * inverse;
+    const t2 = t * t;
+    return {
+      x: inverse2 * inverse * p0.x + 3 * inverse2 * t * p1.x + 3 * inverse * t2 * p2.x + t2 * t * p3.x,
+      y: inverse2 * inverse * p0.y + 3 * inverse2 * t * p1.y + 3 * inverse * t2 * p2.y + t2 * t * p3.y
+    };
+  }
+
+  function appendCubic83(route, p0, p1, p2, p3, steps = 9) {
+    for (let index = route.length ? 1 : 0; index <= steps; index += 1) {
+      route.push(cubicPoint83(p0, p1, p2, p3, index / steps));
+    }
+  }
+
+  const MOTHER_ROUTE_83 = [];
+  appendCubic83(
+    MOTHER_ROUTE_83,
+    { x: -390, y: 520 }, { x: -180, y: 522 }, { x: 34, y: 522 }, { x: 154, y: 496 }, 12
+  );
+  appendCubic83(
+    MOTHER_ROUTE_83,
+    { x: 154, y: 496 }, { x: 266, y: 468 }, { x: 286, y: 350 }, { x: 388, y: 286 }, 10
+  );
+  appendCubic83(
+    MOTHER_ROUTE_83,
+    { x: 388, y: 286 }, { x: 492, y: 210 }, { x: 642, y: 188 }, { x: 766, y: 224 }, 12
+  );
+  appendCubic83(
+    MOTHER_ROUTE_83,
+    { x: 766, y: 224 }, { x: 904, y: 248 }, { x: 1028, y: 316 }, { x: 1074, y: 430 }, 12
+  );
+  appendCubic83(
+    MOTHER_ROUTE_83,
+    { x: 1074, y: 430 }, { x: 1112, y: 526 }, { x: 1238, y: 552 }, { x: 1374, y: 516 }, 10
+  );
+  appendCubic83(
+    MOTHER_ROUTE_83,
+    { x: 1374, y: 516 }, { x: 1446, y: 500 }, { x: 1502, y: 500 }, { x: 1560, y: 500 }, 7
+  );
+
+  const MOTHER_NEST_TEMPLATES_83 = [
+    { id: "nest-west", code: "N-1", name: "Western Brood Nest", x: 214, y: 250, radius: 43, zoneRadius: 92, spawnProgress: 0.2, spawnBase: 14.5 },
+    { id: "nest-north", code: "N-2", name: "Crown Brood Nest", x: 610, y: 82, radius: 45, zoneRadius: 94, spawnProgress: 0.39, spawnBase: 16.5 },
+    { id: "nest-east", code: "N-3", name: "Eastern Brood Nest", x: 1142, y: 250, radius: 46, zoneRadius: 96, spawnProgress: 0.67, spawnBase: 15.5 },
+    { id: "nest-south", code: "N-4", name: "Lower Brood Nest", x: 1080, y: 600, radius: 47, zoneRadius: 98, spawnProgress: 0.83, spawnBase: 17.5 }
+  ];
+
+  const MOTHER_TISSUE_ZONES_83 = [
+    { id: "tissue-west", code: "WEST", x: 398, y: 376, width: 176, height: 132 },
+    { id: "tissue-east", code: "EAST", x: 820, y: 382, width: 184, height: 136 },
+    { id: "tissue-north", code: "NORTH", x: 650, y: 68, width: 180, height: 112 },
+    { id: "tissue-south", code: "SOUTH", x: 632, y: 558, width: 184, height: 122 }
+  ];
+
+  const motherNestMap83 = {
+    id: MOTHER_MAP_ID_83,
+    name: "Mother Nest",
+    wavesToWin: 13,
+    difficulty: 1.9,
+    medalReward: 20,
+    type: "Primary Story Boss Nest",
+    biome: "Living Biomass Cathedral",
+    battleTheme: "corrupted",
+    risk: "Catastrophic",
+    reward: "4 Technology Cores, Mother strain archive and biomass cache",
+    terrain: "A long organic artery curves around a vast central birthing chamber. Four peripheral brood nests occupy separate construction clearings near the edges.",
+    threats: "Surviving nests reinforce the main route. After the final campaign wave, the central cocoon hatches a tower-crushing colossus that walks directly to the reactor. In Endless, a cocoon left after all four nests are destroyed periodically releases scaling mixed broods.",
+    mechanicTitle: "Break The Brood Network",
+    mechanicText: "Peripheral nests are armored while sealed and can only be attacked during their spawning window. After campaign wave 13, the central cocoon hatches a huge colossus that takes a direct line to the reactor and crushes every tower it touches. In Endless, destroying all four nests activates recurring mixed broods from the central cocoon, with count and stats scaling by wave.",
+    introText: "This is the heart of the infestation. Four peripheral brood nests periodically open and release extra groups into the main artery. Their shells are invulnerable while sealed, so focus towers or abilities on the exposed core during each spawning window. In Campaign, clearing the final wave hatches the central colossus. It ignores the road, advances directly toward the reactor and destroys towers in its path. In Endless, destroying every peripheral nest activates the central cocoon as a permanent source of increasingly large and powerful mixed broods.",
+    battleCamera: { zoom: 0.64, offsetX: -34, offsetY: -10 },
+    planetX: 94,
+    planetY: 68,
+    links: ["shatteredDistrict", "orbitalHighway"]
+  };
+
+  if (!mapDefinitions.some(map => map.id === MOTHER_MAP_ID_83)) {
+    mapDefinitions.push(motherNestMap83);
+  }
+
+  ["shatteredDistrict", "orbitalHighway"].forEach(mapId => {
+    const map = mapDefinitions.find(item => item.id === mapId);
+    if (map && !map.links.includes(MOTHER_MAP_ID_83)) map.links.push(MOTHER_MAP_ID_83);
+  });
+
+  const campaignMode83 = modeDefinitions.find(mode => mode.id === "campaign");
+  if (campaignMode83) {
+    campaignMode83.text = "Finite story campaign with eight unique battlefields. Every mission has its own route layout, mechanic and tactical lesson, ending with the Mother Nest story operation.";
+  }
+
+  enemyDefinitions.motherBeast = {
+    name: "Mother Beast",
+    shape: "titan",
+    radius: 48,
+    hp: 760,
+    speed: 0,
+    reward: 110,
+    color: "#7f365f",
+    accent: "#ff7b9e",
+    damage: 0,
+    armor: 0.08,
+    boss: true,
+    large: true,
+    phases: true,
+    description: "Stationary brood sovereign whose mutation stacks are supplied by surviving nests."
+  };
+
+  function onMotherMap83() {
+    return currentMap()?.id === MOTHER_MAP_ID_83;
+  }
+
+  function createNestTarget83(template, index) {
+    const difficulty = state.runMode === "campaign" ? currentDifficulty().multiplier : 1;
+    const maxHp = Math.round((440 + index * 55) * motherNestMap83.difficulty * difficulty);
+    return {
+      type: "motherNestStructure83",
+      name: template.name,
+      shape: "nestStructure",
+      radius: template.radius,
+      hp: maxHp,
+      maxHp,
+      speed: 0,
+      damage: 0,
+      reward: 0,
+      color: "#6d294f",
+      accent: index % 2 === 0 ? "#ff799a" : "#c877ff",
+      armor: 0.04,
+      progress: template.spawnProgress,
+      slowTimer: 0,
+      slowMultiplier: 1,
+      freezeTimer: 0,
+      freezeCooldown: 0,
+      phaseTimer: index * 0.8,
+      splitDepth: 0,
+      routeIndex: 0,
+      pos: { x: template.x, y: template.y },
+      fixedPos83: { x: template.x, y: template.y },
+      motherSpecial83: true,
+      motherNestStructure83: true,
+      motherNestId83: template.id,
+      underground: false
+    };
+  }
+
+  function initializeMotherRun83() {
+    if (!onMotherMap83()) {
+      state.motherNest83 = null;
+      return null;
+    }
+    const nests = MOTHER_NEST_TEMPLATES_83.map((template, index) => ({
+      ...template,
+      destroyed: false,
+      open: false,
+      openTimer: 0,
+      releaseDelay: 0,
+      releasedThisOpening: false,
+      openCycle: 0,
+      spawnTimer: 7.5 + index * 1.8,
+      burstTimer: 0,
+      target: createNestTarget83(template, index)
+    }));
+    state.motherNest83 = {
+      nests,
+      eggs: [],
+      boss: null,
+      bossDefeated: false,
+      bossAwake: false,
+      eggSerial: 0,
+      spawnSerial: 0,
+      detachedTargets: [],
+      status: "Destroy edge nests and prepare for the central cocoon",
+      statusTimer: 4,
+      healCooldown: 8,
+      eggCooldown: 10,
+      flightCooldown: 13,
+      tissue: { active: false, timer: 0, cooldown: 14, zoneIndex: -1 },
+      tissueSerial: 0,
+      lastLivingCount: nests.length,
+      centralEggHatched85: false,
+      finalBossSpawned85: false,
+      finalBossDefeated85: false,
+      finalBoss85: null,
+      hatchFxTimer85: 0,
+      crushMarks85: [],
+      centralBrood85: {
+        active: false,
+        timer: 4.5,
+        serial: 0,
+        lastCount: 0,
+        lastScale: 1
+      }
+    };
+    syncMotherTargets83();
+    return state.motherNest83;
+  }
+
+  function ensureMotherState83() {
+    if (!onMotherMap83()) return null;
+    if (!state.motherNest83?.nests) return initializeMotherRun83();
+    return state.motherNest83;
+  }
+
+  function livingNests83() {
+    const mother = ensureMotherState83();
+    return mother ? mother.nests.filter(nest => !nest.destroyed && nest.target.hp > 0) : [];
+  }
+
+  function validMotherTargets83() {
+    const mother = ensureMotherState83();
+    if (!mother) return [];
+    return [
+      ...mother.nests.filter(nest => nest.open && !nest.destroyed && nest.target.hp > 0).map(nest => nest.target),
+      ...mother.eggs.filter(egg => !egg.hatched83 && egg.hp > 0),
+      ...(mother.boss && !mother.bossDefeated && mother.boss.hp > 0 ? [mother.boss] : [])
+    ];
+  }
+
+  function inspectableMotherTargets83() {
+    const mother = ensureMotherState83();
+    if (!mother) return [];
+    return [
+      ...mother.nests.filter(nest => !nest.destroyed && nest.target.hp > 0).map(nest => nest.target),
+      ...mother.eggs.filter(egg => !egg.hatched83 && egg.hp > 0),
+      ...(mother.boss && !mother.bossDefeated && mother.boss.hp > 0 ? [mother.boss] : [])
+    ];
+  }
+
+  function syncMotherTargets83() {
+    if (!onMotherMap83()) return;
+    const activeTargets = validMotherTargets83();
+    const activeSet = new Set(activeTargets);
+    state.enemies = state.enemies.filter(target => !target?.motherNestStructure83 || activeSet.has(target));
+    activeTargets.forEach(target => {
+      target.pos = { x: target.fixedPos83.x, y: target.fixedPos83.y };
+      if (!state.enemies.includes(target)) state.enemies.push(target);
+    });
+  }
+
+  function setMotherStatus83(textValue, duration = 3.2) {
+    const mother = ensureMotherState83();
+    if (!mother) return;
+    mother.status = textValue;
+    mother.statusTimer = duration;
+  }
+
+  function recalculateMotherBuffs83(preserveHealthRatio = true) {
+    const mother = ensureMotherState83();
+    if (!mother?.boss || mother.bossDefeated) return;
+    const boss = mother.boss;
+    const stacks = livingNests83().length;
+    const previousMax = Math.max(1, boss.maxHp || boss.motherBaseMaxHp83 || 1);
+    const previousRatio = clamp(boss.hp / previousMax, 0, 1);
+    const newMax = Math.round((boss.motherBaseMaxHp83 || previousMax) * (1 + stacks * 0.16));
+    boss.maxHp = newMax;
+    boss.hp = preserveHealthRatio ? Math.min(newMax, Math.max(1, newMax * previousRatio)) : newMax;
+    boss.motherBuffStacks83 = stacks;
+  }
+
+  function removeTargetFromEnemyList83(target) {
+    const index = state.enemies.indexOf(target);
+    if (index >= 0) state.enemies.splice(index, 1);
+  }
+
+  function destroyMotherNest83(target) {
+    const mother = ensureMotherState83();
+    const nest = mother?.nests.find(item => item.target === target || item.id === target.motherNestId83);
+    if (!mother || !nest || nest.destroyed) return false;
+    nest.destroyed = true;
+    nest.open = false;
+    nest.openTimer = 0;
+    nest.releaseDelay = 0;
+    nest.releasedThisOpening = false;
+    target.motherNestOpen83 = false;
+    nest.burstTimer = 2.2;
+    target.hp = 0;
+    removeTargetFromEnemyList83(target);
+    state.biomass += 12;
+    state.coins += 24;
+    state.score += 180;
+    mother.lastLivingCount = livingNests83().length;
+    recalculateMotherBuffs83(true);
+    setMotherStatus83(`${nest.code} destroyed - construction clearing opened`, 4.2);
+    pushBattleLog(`${nest.name} destroyed`, "+12 BIOMASS | ZONE OPEN", "core");
+    if (state.selectedMapStructure?.target83 === target) clearInspector();
+    return true;
+  }
+
+  function destroyMotherEgg83(target) {
+    const mother = ensureMotherState83();
+    if (!mother || target.hatched83 || target.destroyed83) return false;
+    target.destroyed83 = true;
+    target.hp = 0;
+    mother.eggs = mother.eggs.filter(egg => egg !== target);
+    removeTargetFromEnemyList83(target);
+    state.biomass += 0.8;
+    state.score += 35;
+    setMotherStatus83("Brood egg neutralized before hatching", 2.2);
+    return true;
+  }
+
+  function destroyMotherBeast83(target) {
+    const mother = ensureMotherState83();
+    if (!mother || mother.bossDefeated) return false;
+    mother.bossDefeated = true;
+    mother.bossAwake = false;
+    target.hp = 0;
+    removeTargetFromEnemyList83(target);
+    const coreReward = hasUpgrade("bossSalvage") ? 4 : 2;
+    state.biomass += 18;
+    state.medals += coreReward;
+    state.score += 1100;
+    setMotherStatus83("Mother Beast destroyed - brood network collapsing", 6);
+    pushBattleLog("Mother Beast defeated", `+18 BIOMASS | +${coreReward} CORE`, "core");
+    if (state.selectedMapStructure?.target83 === target) clearInspector();
+    return true;
+  }
+
+  function processMotherTargetDeaths83(targets = state.enemies) {
+    [...new Set(targets.filter(target => target?.motherSpecial83 && target.hp <= 0))].forEach(target => {
+      if (target.motherNestStructure83) destroyMotherNest83(target);
+      else if (target.motherEgg83) destroyMotherEgg83(target);
+      else if (target.motherBeast83) destroyMotherBeast83(target);
+    });
+  }
+
+  function spawnMotherEnemyAt83(type, progress, sourceNestId = null) {
+    const beforeCount = state.enemies.length;
+    spawnEnemy(type, 0);
+    const enemy = state.enemies.length > beforeCount ? state.enemies[state.enemies.length - 1] : null;
+    if (!enemy || enemy.motherSpecial83) return null;
+    enemy.progress = clamp(progress, 0.02, 0.96);
+    enemy.routeIndex = 0;
+    const sourceNest = MOTHER_NEST_TEMPLATES_83.find(
+      template => template.id === sourceNestId
+    );
+    if (sourceNest) {
+      const target = activeBasePoint();
+      const dx = target.x - sourceNest.x;
+      const dy = target.y - sourceNest.y;
+      const length = Math.hypot(dx, dy) || 1;
+      const emergenceOffset = sourceNest.radius + 30;
+      enemy.pos = {
+        x: sourceNest.x + dx / length * emergenceOffset,
+        y: sourceNest.y + dy / length * emergenceOffset
+      };
+      enemy.spawnOrigin = "visibleSplit";
+      enemy.siegeInitialDistance = Math.max(1, distance(enemy.pos, target));
+      enemy.siegeCommittedPos = { ...enemy.pos };
+      enemy.siegeMotionSamplePos = { ...enemy.pos };
+    } else {
+      enemy.pos = samplePath(enemy.progress, 0);
+    }
+    enemy.motherNestSpawn83 = sourceNestId;
+    return enemy;
+  }
+
+  function nestSpawnType83(nest, waveIndex, memberIndex) {
+    const sets = [
+      ["rush", "breaker", "rush", "skyWasp"],
+      ["skyWasp", "rush", "courier", "skyManta"],
+      ["breaker", "rush", "shield", "skyWasp"],
+      ["rush", "courier", "skyWasp", "van"]
+    ];
+    const nestIndex = MOTHER_NEST_TEMPLATES_83.findIndex(item => item.id === nest.id);
+    const source = sets[Math.max(0, nestIndex)] || sets[0];
+    return source[(waveIndex + memberIndex) % source.length];
+  }
+
+  function releaseNestGroup83(nest) {
+    const mother = ensureMotherState83();
+    if (!mother || nest.destroyed || !nest.open || !state.runningWave || state.runEnded) return 0;
+    const groupSize = Math.min(5, 2 + Math.floor(state.wave / 4));
+    for (let index = 0; index < groupSize; index += 1) {
+      const type = nestSpawnType83(nest, state.wave, index);
+      const offset = (index - (groupSize - 1) * 0.5) * 0.004;
+      spawnMotherEnemyAt83(type, nest.spawnProgress + offset, nest.id);
+    }
+    mother.spawnSerial += 1;
+    setMotherStatus83(`${nest.code} released an additional brood group`, 2.6);
+    pushBattleLog(`${nest.code} brood eruption`, `+${groupSize} HOSTILES`, "danger");
+    return groupSize;
+  }
+
+  function openMotherNest83(nest, duration = 6) {
+    const mother = ensureMotherState83();
+    if (!mother || !nest || nest.destroyed || nest.target.hp <= 0 || !state.runningWave) return false;
+    nest.open = true;
+    nest.openTimer = Math.max(3, duration);
+    nest.releaseDelay = 1.25;
+    nest.releasedThisOpening = false;
+    nest.openCycle = (nest.openCycle || 0) + 1;
+    nest.target.motherNestOpen83 = true;
+    setMotherStatus83(`${nest.code} opened - exposed core can be attacked`, 3);
+    pushBattleLog(`${nest.code} shell opening`, "ATTACK WINDOW", "danger");
+    syncMotherTargets83();
+    return true;
+  }
+
+  function sealMotherNest83(nest) {
+    if (!nest || nest.destroyed || !nest.open) return false;
+    nest.open = false;
+    nest.openTimer = 0;
+    nest.releaseDelay = 0;
+    nest.releasedThisOpening = false;
+    nest.target.motherNestOpen83 = false;
+    nest.spawnTimer = Math.max(10.5, nest.spawnBase - state.wave * 0.24 + Math.random() * 4.5);
+    removeTargetFromEnemyList83(nest.target);
+    syncMotherTargets83();
+    return true;
+  }
+
+  function spawnMotherBoss83() {
+    const mother = ensureMotherState83();
+    if (!mother || mother.boss || mother.bossDefeated) return mother?.boss || null;
+    const definition = enemyDefinitions.motherBeast;
+    const missionProgress = currentMap().wavesToWin > 1
+      ? Math.min(1, state.wave / (currentMap().wavesToWin - 1))
+      : 1;
+    const difficultyScale = state.runMode === "campaign"
+      ? currentMap().difficulty * currentDifficulty().multiplier * (1 + missionProgress * 0.34)
+      : currentMap().difficulty * (1 + state.wave * 0.09);
+    const health = Math.round(definition.hp * difficultyScale);
+    const boss = {
+      ...definition,
+      type: "motherBeast",
+      hp: health,
+      maxHp: health,
+      progress: 0.54,
+      slowTimer: 0,
+      slowMultiplier: 1,
+      freezeTimer: 0,
+      freezeCooldown: 0,
+      phaseTimer: 0,
+      splitDepth: 0,
+      routeIndex: 0,
+      pos: { ...MOTHER_CENTER_83 }
+    };
+    state.enemies.push(boss);
+    boss.motherSpecial83 = true;
+    boss.motherBeast83 = true;
+    boss.fixedPos83 = { ...MOTHER_CENTER_83 };
+    boss.pos = { ...MOTHER_CENTER_83 };
+    boss.progress = 0.54;
+    boss.speed = 0;
+    boss.damage = 0;
+    boss.underground = false;
+    boss.motherBaseMaxHp83 = boss.maxHp;
+    mother.boss = boss;
+    mother.bossAwake = true;
+    mother.healCooldown = 5.5;
+    mother.eggCooldown = 8;
+    mother.flightCooldown = 10.5;
+    mother.tissue.cooldown = 12;
+    recalculateMotherBuffs83(false);
+    setMotherStatus83(`Mother Beast awakened with ${livingNests83().length} mutation stacks`, 5);
+    pushBattleLog("Mother Beast awakened", `${livingNests83().length} NEST MUTATIONS`, "danger");
+    return boss;
+  }
+
+  function createMotherEgg83() {
+    const mother = ensureMotherState83();
+    if (!mother?.boss || mother.bossDefeated || mother.eggs.length >= 5) return null;
+    const serial = mother.eggSerial++;
+    const angle = -0.75 + (serial % 5) * 1.26 + Math.sin(serial * 1.7) * 0.18;
+    const radius = 88 + (serial % 2) * 30;
+    const x = MOTHER_CENTER_83.x + Math.cos(angle) * radius;
+    const y = MOTHER_CENTER_83.y + Math.sin(angle) * radius * 0.7;
+    const maxHp = Math.round(105 * motherNestMap83.difficulty * (state.runMode === "campaign" ? currentDifficulty().multiplier : 1));
+    const routeLocation = closestRouteLocation({ x, y });
+    const egg = {
+      type: "motherEgg83",
+      name: "Mother Egg",
+      shape: "egg",
+      radius: 20,
+      hp: maxHp,
+      maxHp,
+      speed: 0,
+      damage: 0,
+      reward: 0,
+      color: "#8d3d69",
+      accent: "#ff9bbb",
+      progress: routeLocation.progress,
+      slowTimer: 0,
+      slowMultiplier: 1,
+      freezeTimer: 0,
+      freezeCooldown: 0,
+      phaseTimer: serial * 0.4,
+      splitDepth: 0,
+      routeIndex: 0,
+      pos: { x, y },
+      fixedPos83: { x, y },
+      motherSpecial83: true,
+      motherEgg83: true,
+      hatchTimer83: 7.5,
+      hatchProgress83: routeLocation.progress,
+      underground: false
+    };
+    mother.eggs.push(egg);
+    syncMotherTargets83();
+    return egg;
+  }
+
+  function hatchMotherEgg83(egg) {
+    const mother = ensureMotherState83();
+    if (!mother || egg.hatched83 || egg.destroyed83) return;
+    egg.hatched83 = true;
+    mother.eggs = mother.eggs.filter(item => item !== egg);
+    removeTargetFromEnemyList83(egg);
+    const firstType = state.wave >= 10 ? "breaker" : "rush";
+    spawnMotherEnemyAt83(firstType, egg.hatchProgress83 - 0.003, "mother-egg");
+    spawnMotherEnemyAt83(state.wave >= 8 ? "skyWasp" : "rush", egg.hatchProgress83 + 0.003, "mother-egg");
+    setMotherStatus83("A Mother Egg hatched into a new group", 2.4);
+    pushBattleLog("Mother Egg hatched", "+2 HOSTILES", "danger");
+  }
+
+  function triggerMotherHeal83() {
+    const mother = ensureMotherState83();
+    if (!mother?.boss || mother.bossDefeated) return 0;
+    let healed = 0;
+    state.enemies.forEach(enemy => {
+      if (enemy.motherSpecial83 || enemy.hp <= 0 || distance(enemy.pos, MOTHER_CENTER_83) > 300) return;
+      const missing = Math.max(0, enemy.maxHp - enemy.hp);
+      const amount = Math.min(missing, enemy.maxHp * 0.22);
+      if (amount > 0.1) {
+        enemy.hp += amount;
+        enemy.motherHealFlash83 = 0.8;
+        healed += 1;
+      }
+    });
+    setMotherStatus83(healed ? `Mother pulse healed ${healed} nearby enemies` : "Mother pulse searched for wounded brood", 2.8);
+    if (healed) pushBattleLog("Mother healing pulse", `${healed} TARGETS`, "danger");
+    return healed;
+  }
+
+  function triggerMotherFlightBuff83() {
+    const mother = ensureMotherState83();
+    if (!mother?.boss || mother.bossDefeated) return 0;
+    const stacks = livingNests83().length;
+    const factor = 1.18 + stacks * 0.025;
+    let buffed = 0;
+    state.enemies.forEach(enemy => {
+      if (!enemy.flying || enemy.hp <= 0 || enemy.motherSpecial83) return;
+      if (!enemy.motherFlightFactor83) {
+        enemy.speed *= factor;
+        enemy.motherFlightFactor83 = factor;
+      }
+      enemy.motherFlightBuffTimer83 = Math.max(enemy.motherFlightBuffTimer83 || 0, 8.5);
+      buffed += 1;
+    });
+    setMotherStatus83(buffed ? `Mother empowered ${buffed} flying creatures` : "Mother called to the aerial brood", 2.8);
+    if (buffed) pushBattleLog("Aerial brood empowered", `${buffed} FLYERS`, "danger");
+    return buffed;
+  }
+
+  function triggerMotherTissue83(zoneIndex = null) {
+    const mother = ensureMotherState83();
+    if (!mother?.boss || mother.bossDefeated) return null;
+    const nextIndex = zoneIndex == null
+      ? (mother.tissueSerial++ % MOTHER_TISSUE_ZONES_83.length)
+      : clamp(Math.round(zoneIndex), 0, MOTHER_TISSUE_ZONES_83.length - 1);
+    mother.tissue.active = true;
+    mother.tissue.timer = 8.5;
+    mother.tissue.zoneIndex = nextIndex;
+    const zone = MOTHER_TISSUE_ZONES_83[nextIndex];
+    setMotherStatus83(`Organic tissue sealed the ${zone.code.toLowerCase()} sector`, 3.2);
+    pushBattleLog("Organic tissue spread", `${zone.code} SECTOR BLOCKED`, "danger");
+    return zone;
+  }
+
+  function activeMotherTissueZone83() {
+    const mother = state.motherNest83;
+    if (!onMotherMap83() || !mother?.tissue?.active) return null;
+    return MOTHER_TISSUE_ZONES_83[mother.tissue.zoneIndex] || null;
+  }
+
+  function pointInRect83(point, rect, padding = 0) {
+    return Boolean(point && rect && point.x >= rect.x - padding && point.x <= rect.x + rect.width + padding && point.y >= rect.y - padding && point.y <= rect.y + rect.height + padding);
+  }
+
+  function updateMotherMechanics83(dt) {
+    const mother = ensureMotherState83();
+    if (!mother || state.screen !== "game" || state.runEnded || state.paused || state.baseOverlayOpen || isDraftOpen()) return;
+    mother.statusTimer = Math.max(0, (mother.statusTimer || 0) - dt);
+    mother.nests.forEach(nest => {
+      nest.burstTimer = Math.max(0, (nest.burstTimer || 0) - dt);
+      if (nest.destroyed) return;
+      if (!state.runningWave) {
+        if (nest.open) sealMotherNest83(nest);
+        return;
+      }
+      if (!nest.open) {
+        nest.spawnTimer -= dt;
+        if (nest.spawnTimer <= 0 && state.enemies.filter(enemy => !enemy.motherSpecial83).length < 105) {
+          openMotherNest83(nest);
+        }
+        return;
+      }
+      nest.openTimer -= dt;
+      nest.releaseDelay -= dt;
+      if (!nest.releasedThisOpening && nest.releaseDelay <= 0) {
+        nest.releasedThisOpening = true;
+        releaseNestGroup83(nest);
+      }
+      if (nest.openTimer <= 0) {
+        sealMotherNest83(nest);
+      }
+    });
+
+    mother.eggs.slice().forEach(egg => {
+      if (egg.hp <= 0 || egg.destroyed83) return;
+      egg.hatchTimer83 -= dt;
+      if (egg.hatchTimer83 <= 0) hatchMotherEgg83(egg);
+    });
+
+    state.enemies.forEach(enemy => {
+      enemy.motherHealFlash83 = Math.max(0, (enemy.motherHealFlash83 || 0) - dt);
+      if ((enemy.motherFlightBuffTimer83 || 0) > 0) {
+        enemy.motherFlightBuffTimer83 = Math.max(0, enemy.motherFlightBuffTimer83 - dt);
+        if (enemy.motherFlightBuffTimer83 <= 0 && enemy.motherFlightFactor83) {
+          enemy.speed /= enemy.motherFlightFactor83;
+          enemy.motherFlightFactor83 = 0;
+        }
+      }
+    });
+
+    if (!mother.boss || mother.bossDefeated || mother.boss.hp <= 0 || !state.runningWave) return;
+    const stacks = livingNests83().length;
+    const cooldownRate = 1 + stacks * 0.1;
+    mother.healCooldown -= dt * cooldownRate;
+    mother.eggCooldown -= dt * cooldownRate;
+    mother.flightCooldown -= dt * cooldownRate;
+
+    if (mother.healCooldown <= 0) {
+      triggerMotherHeal83();
+      mother.healCooldown = 13.5;
+    }
+    if (mother.eggCooldown <= 0) {
+      createMotherEgg83();
+      mother.eggCooldown = 15.5;
+      setMotherStatus83("Mother Beast laid a volatile brood egg", 2.8);
+    }
+    if (mother.flightCooldown <= 0) {
+      triggerMotherFlightBuff83();
+      mother.flightCooldown = 17.5;
+    }
+
+    if (mother.tissue.active) {
+      mother.tissue.timer -= dt;
+      if (mother.tissue.timer <= 0) {
+        mother.tissue.active = false;
+        mother.tissue.timer = 0;
+        mother.tissue.cooldown = 17.5;
+        setMotherStatus83("Organic tissue receded - sector available again", 2.6);
+      }
+    } else {
+      mother.tissue.cooldown -= dt * cooldownRate;
+      if (mother.tissue.cooldown <= 0) triggerMotherTissue83();
+    }
+  }
+
+  const MOTHER_WAVES_83 = [
+    [{ type: "rush", count: 12, gap: 0.68, front: 0 }],
+    [
+      { type: "rush", count: 14, gap: 0.6, front: 1 },
+      { type: "skyWasp", count: 4, gap: 0.78, front: 1 }
+    ],
+    [
+      { type: "rush", count: 12, gap: 0.56, front: 2 },
+      { type: "van", count: 3, gap: 1.05, front: 2 }
+    ],
+    [
+      { type: "breaker", count: 4, gap: 0.9, front: "westAlternate" },
+      { type: "rush", count: 18, gap: 0.48, front: "westAlternate" }
+    ],
+    [
+      { type: "skyWasp", count: 8, gap: 0.44, front: "all" },
+      { type: "courier", count: 3, gap: 0.9, front: 2 },
+      { type: "rush", count: 18, gap: 0.43, front: "all" }
+    ],
+    [
+      { type: "shield", count: 4, gap: 0.94, front: "all" },
+      { type: "breaker", count: 6, gap: 0.75, front: "westAlternate" },
+      { type: "rush", count: 20, gap: 0.39, front: "all" }
+    ],
+    [
+      { type: "skyManta", count: 3, gap: 1.05, front: "all" },
+      { type: "van", count: 6, gap: 0.76, front: "all" },
+      { type: "rush", count: 22, gap: 0.35, front: "all" }
+    ],
+    [
+      { type: "shield", count: 6, gap: 0.8, front: "all" },
+      { type: "courier", count: 5, gap: 0.74, front: "all" },
+      { type: "breaker", count: 8, gap: 0.64, front: "all" }
+    ],
+    [
+      { type: "skyWasp", count: 12, gap: 0.34, front: "all" },
+      { type: "burrower", count: 7, gap: 0.69, front: "all" },
+      { type: "rush", count: 24, gap: 0.31, front: "all" }
+    ],
+    [
+      { type: "skyManta", count: 5, gap: 0.82, front: "all" },
+      { type: "shield", count: 7, gap: 0.68, front: "all" },
+      { type: "van", count: 8, gap: 0.62, front: "all" }
+    ],
+    [
+      { type: "breaker", count: 12, gap: 0.5, front: "all" },
+      { type: "skyWasp", count: 16, gap: 0.29, front: "all" },
+      { type: "burrower", count: 8, gap: 0.56, front: "all" }
+    ],
+    [
+      { type: "shield", count: 9, gap: 0.6, front: "all" },
+      { type: "skyManta", count: 7, gap: 0.7, front: "all" },
+      { type: "rush", count: 28, gap: 0.26, front: "all" }
+    ],
+    [
+      { type: "shield", count: 10, gap: 0.58, front: "all" },
+      { type: "skyWasp", count: 18, gap: 0.26, front: "all" },
+      { type: "breaker", count: 14, gap: 0.46, front: "all" },
+      { type: "van", count: 10, gap: 0.56, front: "all" }
+    ]
+  ];
+
+  function motherWaveGroups83(waveIndex) {
+    return MOTHER_WAVES_83[Math.min(Math.max(0, waveIndex), MOTHER_WAVES_83.length - 1)].map(group => ({ ...group }));
+  }
+
+  const activePathsBefore83 = activePathDefinitions;
+  activePathDefinitions = function activePathDefinitionsPass83() {
+    if (onMotherMap83()) return [MOTHER_ROUTE_83];
+    return activePathsBefore83();
+  };
+
+  const activeBuildingsBefore83 = activeBuildingDefinitions;
+  activeBuildingDefinitions = function activeBuildingDefinitionsPass83() {
+    if (onMotherMap83()) return [];
+    return activeBuildingsBefore83();
+  };
+
+  const spawnEnemyBefore83 = spawnEnemy;
+  spawnEnemy = function spawnEnemyPass83(type, routeIndex = 0) {
+    if (onMotherMap83() && type === "motherBeast") {
+      spawnMotherBoss83();
+      return;
+    }
+    spawnEnemyBefore83(type, routeIndex);
+  };
+
+  function startMotherCampaignWave83() {
+    if (state.screen !== "game" || state.runningWave || state.stability <= 0 || state.runEnded || state.paused || isDraftOpen()) return;
+    const mother = ensureMotherState83();
+    const groups = motherWaveGroups83(state.wave);
+    state.spawnQueue = [];
+    let cursor = 0;
+    groups.forEach((group, groupIndex) => {
+      for (let index = 0; index < group.count; index += 1) {
+        const routeIndex = group.front === "all"
+          ? (index + groupIndex + state.wave) % 3
+          : group.front === "westAlternate"
+            ? (index + groupIndex + state.wave) % 2
+            : Math.max(0, Math.min(2, Number(group.front) || 0));
+        state.spawnQueue.push({ time: cursor, type: group.type, routeIndex });
+        cursor += group.gap;
+      }
+      cursor += 0.78;
+    });
+    state.spawnQueue.sort((a, b) => a.time - b.time);
+    state.spawnTimer = 0;
+    state.autoStartTimer = 0;
+    state.runningWave = true;
+    mother.nests.forEach((nest, index) => {
+      if (!nest.destroyed) {
+        nest.open = false;
+        nest.openTimer = 0;
+        nest.releaseDelay = 0;
+        nest.releasedThisOpening = false;
+        nest.target.motherNestOpen83 = false;
+        nest.spawnTimer = 7.5 + index * 1.55 + Math.random() * 2.5;
+      }
+    });
+    syncMotherTargets83();
+    ui.startWave.disabled = true;
+    pushBattleLog(`Story wave ${state.wave + 1}/${currentMap().wavesToWin}`, `${livingNests83().length} ACTIVE NESTS`, "");
+    syncUI();
+  }
+
+  const startWaveBefore83 = startWave;
+  startWave = function startWavePass83() {
+    if (!onMotherMap83() || state.runMode !== "campaign") {
+      startWaveBefore83();
+      return;
+    }
+    startMotherCampaignWave83();
+  };
+
+  const previewWaveGroupsBefore83 = previewWaveGroups;
+  previewWaveGroups = function previewWaveGroupsPass83() {
+    if (onMotherMap83() && state.runMode === "campaign") {
+      const offset = state.runningWave ? 1 : 0;
+      return motherWaveGroups83(Math.min(currentMap().wavesToWin - 1, state.wave + offset));
+    }
+    return previewWaveGroupsBefore83();
+  };
+
+  const wavesUntilBossBefore83 = wavesUntilBoss;
+  wavesUntilBoss = function wavesUntilBossPass83() {
+    if (!onMotherMap83() || state.runMode !== "campaign") return wavesUntilBossBefore83();
+    const start = state.runningWave ? state.wave + 1 : state.wave;
+    return Math.max(0, currentMap().wavesToWin - start);
+  };
+
+  const isValidPlacementBefore83 = isValidPlacement;
+  isValidPlacement = function isValidPlacementPass83(point, definition = towerDefinitions[state.selectedTowerId]) {
+    if (!isValidPlacementBefore83(point, definition)) return false;
+    if (!onMotherMap83()) return true;
+    const mother = ensureMotherState83();
+    if (distance(point, MOTHER_CENTER_83) < 108) return false;
+    if (mother.nests.some(nest => !nest.destroyed && distance(point, nest) < nest.zoneRadius)) return false;
+    const tissue = activeMotherTissueZone83();
+    if (tissue && pointInRect83(point, tissue, 12)) return false;
+    return true;
+  };
+
+  const towerRangeBefore83 = towerRange;
+  towerRange = function towerRangePass83(definition, tower = null) {
+    const range = towerRangeBefore83(definition, tower);
+    if (!onMotherMap83() || !tower) return range;
+    const tissue = activeMotherTissueZone83();
+    return tissue && pointInRect83(tower, tissue, 0) ? 0 : range;
+  };
+
+  const enemyDamageMultiplierBefore83 = enemyDamageMultiplier;
+  enemyDamageMultiplier = function enemyDamageMultiplierPass83(enemy, sourceTower = null) {
+    if (onMotherMap83() && enemy?.motherNestStructure83) {
+      const nest = ensureMotherState83()?.nests.find(item => item.id === enemy.motherNestId83);
+      if (!nest?.open) return 0;
+    }
+    let multiplier = enemyDamageMultiplierBefore83(enemy, sourceTower);
+    if (onMotherMap83() && enemy?.motherBeast83) {
+      multiplier *= 1 - Math.min(0.2, (enemy.motherBuffStacks83 || 0) * 0.025);
+    }
+    return multiplier;
+  };
+
+  const canTowerTargetEnemyBefore83 = canTowerTargetEnemy;
+  canTowerTargetEnemy = function canTowerTargetEnemyPass83(definition, enemy) {
+    if (onMotherMap83() && enemy?.motherNestStructure83) {
+      const nest = ensureMotherState83()?.nests.find(item => item.id === enemy.motherNestId83);
+      if (!nest?.open) return false;
+    }
+    return canTowerTargetEnemyBefore83(definition, enemy);
+  };
+
+  const updateEnemiesBefore83 = updateEnemies;
+  updateEnemies = function updateEnemiesPass83(dt) {
+    if (!onMotherMap83()) {
+      updateEnemiesBefore83(dt);
+      return;
+    }
+    processMotherTargetDeaths83(state.enemies);
+    const specialTargets = state.enemies.filter(enemy => enemy.motherSpecial83 && enemy.hp > 0);
+    state.enemies = state.enemies.filter(enemy => !enemy.motherSpecial83);
+    updateEnemiesBefore83(dt);
+    specialTargets.forEach(target => {
+      target.pos = { x: target.fixedPos83.x, y: target.fixedPos83.y };
+      if (target.hp > 0 && !state.enemies.includes(target)) state.enemies.push(target);
+    });
+  };
+
+  const updateProjectilesBefore83 = updateProjectiles;
+  updateProjectiles = function updateProjectilesPass83(dt) {
+    updateProjectilesBefore83(dt);
+    if (!onMotherMap83()) return;
+    const mother = ensureMotherState83();
+    processMotherTargetDeaths83(state.enemies);
+    mother.detachedTargets = state.enemies.filter(enemy => enemy.motherNestStructure83 && enemy.hp > 0);
+    state.enemies = state.enemies.filter(enemy => !enemy.motherNestStructure83);
+  };
+
+  const updateBefore83 = update;
+  update = function updatePass83(delta) {
+    if (onMotherMap83()) {
+      const mother = ensureMotherState83();
+      mother.detachedTargets = [];
+      syncMotherTargets83();
+    }
+    updateBefore83(delta);
+    if (!onMotherMap83()) return;
+    const mother = ensureMotherState83();
+    processMotherTargetDeaths83([...(mother.detachedTargets || []), ...state.enemies]);
+    const gameDt = delta * Math.max(1, state.speed || 1);
+    updateMotherMechanics83(gameDt);
+    syncMotherTargets83();
+    if (state.selectedMapStructure?.id === "motherTarget83") buildMotherTargetInspector83(state.selectedMapStructure.target83);
+  };
+
+  const resetRunBefore83 = resetRun;
+  resetRun = function resetRunPass83() {
+    resetRunBefore83();
+    initializeMotherRun83();
+  };
+
+  function drawOrganicVein83(from, to, width, color, bend = 0) {
+    const middleX = (from.x + to.x) * 0.5;
+    const middleY = (from.y + to.y) * 0.5 + bend;
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.lineCap = "round";
+    context.beginPath();
+    context.moveTo(from.x, from.y);
+    context.quadraticCurveTo(middleX, middleY, to.x, to.y);
+    context.stroke();
+  }
+
+  function drawMotherBackdrop83() {
+    const bounds = currentBattleSceneBounds(180);
+    const background = context.createRadialGradient(MOTHER_CENTER_83.x, MOTHER_CENTER_83.y, 80, MOTHER_CENTER_83.x, MOTHER_CENTER_83.y, 980);
+    background.addColorStop(0, "#2d1529");
+    background.addColorStop(0.45, "#1d1523");
+    background.addColorStop(1, "#080d13");
+    context.fillStyle = background;
+    context.fillRect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
+
+    context.save();
+    context.strokeStyle = "rgba(177,72,129,0.08)";
+    context.lineWidth = 1.2;
+    context.setLineDash([8, 18]);
+    for (let y = bounds.top; y <= bounds.bottom; y += 72) {
+      context.beginPath();
+      context.moveTo(bounds.left, y);
+      context.bezierCurveTo(280, y - 22, 980, y + 26, bounds.right, y - 8);
+      context.stroke();
+    }
+    context.setLineDash([]);
+
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.0035);
+    const chamber = context.createRadialGradient(MOTHER_CENTER_83.x - 40, MOTHER_CENTER_83.y - 44, 16, MOTHER_CENTER_83.x, MOTHER_CENTER_83.y, 284);
+    chamber.addColorStop(0, `rgba(157,64,112,${0.25 + pulse * 0.08})`);
+    chamber.addColorStop(0.56, "rgba(74,31,62,0.54)");
+    chamber.addColorStop(1, "rgba(24,16,27,0)");
+    context.fillStyle = chamber;
+    context.beginPath();
+    context.ellipse(MOTHER_CENTER_83.x, MOTHER_CENTER_83.y, 286, 214, -0.04, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = "rgba(221,91,148,0.2)";
+    context.lineWidth = 4;
+    context.stroke();
+
+    for (let index = 0; index < 18; index += 1) {
+      const angle = index * 2.399;
+      const radius = 250 + (index % 5) * 74;
+      const x = MOTHER_CENTER_83.x + Math.cos(angle) * radius;
+      const y = MOTHER_CENTER_83.y + Math.sin(angle) * radius * 0.72;
+      context.fillStyle = index % 3 === 0 ? "rgba(161,56,102,0.24)" : "rgba(94,43,78,0.28)";
+      context.beginPath();
+      context.ellipse(x, y, 16 + index % 4 * 5, 8 + index % 3 * 4, angle, 0, Math.PI * 2);
+      context.fill();
+    }
+
+    MOTHER_NEST_TEMPLATES_83.forEach((nest, index) => {
+      drawOrganicVein83(MOTHER_CENTER_83, nest, 18, "rgba(55,20,46,0.76)", (index % 2 ? -1 : 1) * 42);
+      drawOrganicVein83(MOTHER_CENTER_83, nest, 5, "rgba(213,76,135,0.2)", (index % 2 ? -1 : 1) * 42);
+    });
+    context.restore();
+  }
+
+  function drawNestClearing83(nest) {
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.005 + nest.spawnProgress * 12);
+    context.save();
+    const open = nest.destroyed;
+    const glow = context.createRadialGradient(nest.x, nest.y, 10, nest.x, nest.y, nest.zoneRadius);
+    glow.addColorStop(0, open ? "rgba(92,232,185,0.18)" : "rgba(189,54,113,0.2)");
+    glow.addColorStop(0.72, open ? "rgba(61,142,122,0.12)" : "rgba(93,28,73,0.18)");
+    glow.addColorStop(1, "rgba(8,12,18,0)");
+    context.fillStyle = glow;
+    context.beginPath();
+    context.arc(nest.x, nest.y, nest.zoneRadius, 0, Math.PI * 2);
+    context.fill();
+    context.setLineDash(open ? [8, 7] : [4, 8]);
+    context.strokeStyle = open ? `rgba(102,239,194,${0.48 + pulse * 0.22})` : `rgba(235,92,148,${0.3 + pulse * 0.16})`;
+    context.lineWidth = open ? 3 : 2;
+    context.beginPath();
+    context.arc(nest.x, nest.y, nest.zoneRadius - 8, 0, Math.PI * 2);
+    context.stroke();
+    context.setLineDash([]);
+    if (open) {
+      context.strokeStyle = "rgba(113,230,195,0.2)";
+      context.lineWidth = 1;
+      for (let offset = -48; offset <= 48; offset += 24) {
+        context.beginPath();
+        context.moveTo(nest.x - 58, nest.y + offset);
+        context.lineTo(nest.x + 58, nest.y + offset);
+        context.moveTo(nest.x + offset, nest.y - 58);
+        context.lineTo(nest.x + offset, nest.y + 58);
+        context.stroke();
+      }
+      context.fillStyle = "rgba(8,23,21,0.9)";
+      context.beginPath();
+      context.roundRect(nest.x - 46, nest.y + nest.zoneRadius - 20, 92, 22, 7);
+      context.fill();
+      context.fillStyle = "rgba(136,244,209,0.96)";
+      context.font = "800 9px Inter, system-ui, sans-serif";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(`${nest.code} ZONE OPEN`, nest.x, nest.y + nest.zoneRadius - 9);
+    }
+    context.restore();
+  }
+
+  function strokeMotherRoute83(width, color) {
+    traceRoute(MOTHER_ROUTE_83);
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    context.stroke();
+  }
+
+  function drawMotherRoute83() {
+    strokeMotherRoute83(92, "rgba(8,5,12,0.98)");
+    strokeMotherRoute83(76, "rgba(48,24,43,0.98)");
+    strokeMotherRoute83(60, "#3a2738");
+    strokeMotherRoute83(48, "rgba(28,25,34,0.96)");
+    context.setLineDash([15, 18]);
+    strokeMotherRoute83(3.5, "rgba(244,132,165,0.52)");
+    context.setLineDash([]);
+
+    const entry = MOTHER_ROUTE_83[2];
+    context.fillStyle = "rgba(10,7,13,0.96)";
+    context.beginPath();
+    context.roundRect(entry.x - 34, entry.y - 58, 68, 116, 18);
+    context.fill();
+    context.strokeStyle = "rgba(231,92,145,0.4)";
+    context.lineWidth = 3;
+    context.stroke();
+  }
+
+  function drawDormantMother83() {
+    const mother = ensureMotherState83();
+    if (!mother || mother.boss || mother.bossDefeated || mother.centralEggHatched85) return;
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.003);
+    context.save();
+    context.translate(MOTHER_CENTER_83.x, MOTHER_CENTER_83.y);
+    context.fillStyle = "rgba(5,5,9,0.5)";
+    context.beginPath();
+    context.ellipse(0, 36, 112, 38, 0, 0, Math.PI * 2);
+    context.fill();
+    const cocoon = context.createRadialGradient(-20, -36, 8, 0, 0, 104);
+    cocoon.addColorStop(0, `rgba(189,79,132,${0.58 + pulse * 0.12})`);
+    cocoon.addColorStop(0.55, "rgba(91,34,71,0.92)");
+    cocoon.addColorStop(1, "rgba(32,17,32,0.98)");
+    context.fillStyle = cocoon;
+    context.beginPath();
+    context.ellipse(0, 0, 92 + pulse * 3, 68 + pulse * 2, 0, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = `rgba(241,107,158,${0.28 + pulse * 0.2})`;
+    context.lineWidth = 3;
+    context.stroke();
+    for (let index = -3; index <= 3; index += 1) {
+      context.strokeStyle = "rgba(255,149,183,0.18)";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(index * 19, -50);
+      context.quadraticCurveTo(index * 13, 0, index * 21, 48);
+      context.stroke();
+    }
+    context.fillStyle = "rgba(8,8,13,0.9)";
+    context.beginPath();
+    context.roundRect(-86, 88, 172, 25, 8);
+    context.fill();
+    context.fillStyle = "rgba(244,158,187,0.9)";
+    context.font = "800 10px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    let cocoonLabel = "CENTRAL COCOON - FINAL PHASE";
+    if (state.runMode === "endless") {
+      const remaining = livingNests83().length;
+      cocoonLabel = remaining > 0
+        ? `CENTRAL COCOON - ${remaining} NESTS REMAIN`
+        : mother.centralBrood85?.active
+          ? `BROOD ERUPTION - ${Math.max(0, mother.centralBrood85.timer || 0).toFixed(1)}s`
+          : "CENTRAL COCOON - AWAKENING";
+    }
+    context.fillText(cocoonLabel, 0, 101);
+    context.restore();
+  }
+
+  function drawMotherTissueZone83(zone, foreground = false) {
+    if (!zone) return;
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.009);
+    context.save();
+    context.globalAlpha = foreground ? 0.42 : 0.88;
+    const tissue = context.createRadialGradient(zone.x + zone.width * 0.45, zone.y + zone.height * 0.4, 10, zone.x + zone.width * 0.5, zone.y + zone.height * 0.5, zone.width * 0.7);
+    tissue.addColorStop(0, `rgba(218,76,129,${0.34 + pulse * 0.1})`);
+    tissue.addColorStop(0.55, "rgba(105,34,79,0.54)");
+    tissue.addColorStop(1, "rgba(42,16,39,0.2)");
+    context.fillStyle = tissue;
+    context.beginPath();
+    context.roundRect(zone.x, zone.y, zone.width, zone.height, 28);
+    context.fill();
+    context.strokeStyle = `rgba(255,119,163,${0.48 + pulse * 0.25})`;
+    context.lineWidth = foreground ? 4 : 2;
+    context.stroke();
+    for (let index = 0; index < 6; index += 1) {
+      const y = zone.y + 16 + index * (zone.height - 32) / 5;
+      context.strokeStyle = "rgba(255,166,190,0.18)";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(zone.x + 8, y);
+      context.bezierCurveTo(zone.x + zone.width * 0.3, y - 24, zone.x + zone.width * 0.68, y + 24, zone.x + zone.width - 8, y - 3);
+      context.stroke();
+    }
+    if (!foreground) {
+      context.fillStyle = "rgba(16,7,14,0.92)";
+      context.beginPath();
+      context.roundRect(zone.x + zone.width * 0.5 - 66, zone.y + zone.height * 0.5 - 13, 132, 26, 8);
+      context.fill();
+      context.fillStyle = "rgba(255,174,199,0.96)";
+      context.font = "800 9px Inter, system-ui, sans-serif";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(`${zone.code} SECTOR SEALED`, zone.x + zone.width * 0.5, zone.y + zone.height * 0.5 + 1);
+    }
+    context.restore();
+  }
+
+  function drawMotherStatusPanel83() {
+    const mother = ensureMotherState83();
+    if (!mother) return;
+    const living = livingNests83().length;
+    const bossStacks = mother.boss ? mother.boss.motherBuffStacks83 || 0 : living;
+    const tissue = activeMotherTissueZone83();
+    context.save();
+    context.fillStyle = "rgba(7,8,13,0.94)";
+    context.beginPath();
+    context.roundRect(506, -104, 404, 68, 12);
+    context.fill();
+    context.strokeStyle = living ? "rgba(235,93,146,0.52)" : "rgba(101,233,190,0.58)";
+    context.lineWidth = 2;
+    context.stroke();
+    context.fillStyle = "rgba(238,224,232,0.96)";
+    context.font = "800 11px Inter, system-ui, sans-serif";
+    context.textAlign = "left";
+    context.textBaseline = "middle";
+    context.fillText(`PERIPHERAL NESTS  ${living}/4`, 524, -82);
+    context.fillStyle = "rgba(255,142,178,0.94)";
+    context.fillText(`MOTHER MUTATIONS  +${bossStacks}`, 716, -82);
+    context.fillStyle = "rgba(197,205,215,0.9)";
+    context.font = "700 9px Inter, system-ui, sans-serif";
+    const statusText = mother.statusTimer > 0
+      ? mother.status
+      : tissue
+        ? `${tissue.code} sector sealed for ${mother.tissue.timer.toFixed(0)}s`
+        : mother.bossAwake
+          ? `Next tissue spread in ${Math.max(0, mother.tissue.cooldown).toFixed(0)}s`
+          : "Each destroyed nest stops one reinforcement source and opens construction ground";
+    context.fillText(statusText, 524, -55);
+    context.restore();
+  }
+
+  const drawMapBefore83 = drawMap;
+  drawMap = function drawMapPass83() {
+    if (!onMotherMap83()) {
+      drawMapBefore83();
+      return;
+    }
+    drawMotherBackdrop83();
+  };
+
+  const drawPathBefore83 = drawPath;
+  drawPath = function drawPathPass83() {
+    if (!onMotherMap83()) {
+      drawPathBefore83();
+      return;
+    }
+    drawMotherRoute83();
+    const mother = ensureMotherState83();
+    mother.nests.forEach(drawNestClearing83);
+    mother.nests.forEach(nest => {
+      if (!nest.destroyed && !nest.open && nest.target.hp > 0) drawMotherNestTarget83(nest.target);
+    });
+    drawDormantMother83();
+    drawMotherTissueZone83(activeMotherTissueZone83(), false);
+  };
+
+  function drawMotherNestTarget83(target) {
+    const nest = ensureMotherState83()?.nests.find(item => item.id === target.motherNestId83);
+    const isOpen = Boolean(nest?.open);
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.006 + target.progress * 18);
+    context.save();
+    context.translate(target.pos.x, target.pos.y);
+    context.fillStyle = "rgba(4,4,8,0.62)";
+    context.beginPath();
+    context.ellipse(0, 29, target.radius * 1.45, target.radius * 0.55, 0, 0, Math.PI * 2);
+    context.fill();
+    for (let index = 0; index < 7; index += 1) {
+      const angle = index / 7 * Math.PI * 2;
+      const x = Math.cos(angle) * target.radius * 0.72;
+      const y = Math.sin(angle) * target.radius * 0.48;
+      context.fillStyle = isOpen
+        ? (index % 2 ? "#5c2047" : "#7b2d57")
+        : (index % 2 ? "#291a2a" : "#3a2036");
+      context.beginPath();
+      context.ellipse(x, y, target.radius * 0.52, target.radius * 0.34, angle, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = isOpen ? "rgba(255,137,174,0.28)" : "rgba(157,131,153,0.18)";
+      context.lineWidth = 1.5;
+      context.stroke();
+    }
+    const core = context.createRadialGradient(-8, -12, 3, 0, 0, target.radius * 0.82);
+    core.addColorStop(0, isOpen ? "rgba(255,232,235,0.98)" : "rgba(122,92,116,0.82)");
+    core.addColorStop(0.22, isOpen ? `rgba(255,103,150,${0.82 + pulse * 0.16})` : "rgba(94,57,86,0.86)");
+    core.addColorStop(0.68, isOpen ? "rgba(146,42,94,0.7)" : "rgba(48,31,48,0.92)");
+    core.addColorStop(1, "rgba(30,18,31,0.16)");
+    context.fillStyle = core;
+    context.beginPath();
+    context.ellipse(0, -4, target.radius * 0.62, target.radius * 0.5, 0, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = isOpen ? `rgba(255,135,169,${0.56 + pulse * 0.3})` : "rgba(151,126,149,0.28)";
+    context.lineWidth = 3;
+    context.stroke();
+    if (!isOpen) {
+      for (let index = 0; index < 6; index += 1) {
+        const angle = index / 6 * Math.PI * 2 + Math.PI / 6;
+        context.save();
+        context.rotate(angle);
+        const armor = context.createLinearGradient(0, -18, target.radius * 0.7, 16);
+        armor.addColorStop(0, "#70536a");
+        armor.addColorStop(0.42, "#3d2d3f");
+        armor.addColorStop(1, "#17141c");
+        context.fillStyle = armor;
+        context.beginPath();
+        context.moveTo(2, -15);
+        context.quadraticCurveTo(target.radius * 0.5, -20, target.radius * 0.72, 0);
+        context.quadraticCurveTo(target.radius * 0.45, 19, 2, 14);
+        context.closePath();
+        context.fill();
+        context.strokeStyle = "rgba(193,168,190,0.22)";
+        context.lineWidth = 1.5;
+        context.stroke();
+        context.restore();
+      }
+      context.fillStyle = "rgba(18,15,22,0.96)";
+      context.beginPath();
+      context.arc(0, -4, 11, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = "rgba(205,151,181,0.42)";
+      context.lineWidth = 2;
+      context.stroke();
+    }
+    context.restore();
+    const labelBelow = target.pos.y < 150;
+    if (isOpen) {
+      const phase = nest.releasedThisOpening ? "SPAWNING" : "OPENING";
+      const label = `${nest.code} ${phase} - FIRE ${Math.max(0, nest.openTimer).toFixed(1)}s`;
+      drawMotherHealthBar83(target, label, 142, labelBelow ? target.radius + 20 : -target.radius - 24, "#ff759c");
+    } else {
+      const countdown = state.runningWave ? `${Math.max(0, Math.ceil(nest.spawnTimer))}s` : "WAVE IDLE";
+      const labelY = target.pos.y + target.radius + 20;
+      context.fillStyle = "rgba(8,8,13,0.92)";
+      context.beginPath();
+      context.roundRect(target.pos.x - 66, labelY - 10, 132, 21, 7);
+      context.fill();
+      context.strokeStyle = "rgba(167,143,164,0.32)";
+      context.lineWidth = 1;
+      context.stroke();
+      context.fillStyle = "rgba(221,205,217,0.92)";
+      context.font = "800 8px Inter, system-ui, sans-serif";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(`${nest.code} SEALED - ${countdown}`, target.pos.x, labelY + 1);
+    }
+  }
+
+  function drawMotherEggTarget83(target) {
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.01 + target.phaseTimer);
+    context.save();
+    context.translate(target.pos.x, target.pos.y);
+    context.fillStyle = "rgba(4,4,8,0.48)";
+    context.beginPath();
+    context.ellipse(0, 15, 25, 10, 0, 0, Math.PI * 2);
+    context.fill();
+    const shell = context.createRadialGradient(-6, -11, 2, 0, 0, 28);
+    shell.addColorStop(0, "rgba(255,221,229,0.94)");
+    shell.addColorStop(0.35, `rgba(220,98,143,${0.7 + pulse * 0.18})`);
+    shell.addColorStop(1, "rgba(73,24,59,0.98)");
+    context.fillStyle = shell;
+    context.beginPath();
+    context.ellipse(0, 0, 17 + pulse * 1.2, 24 + pulse * 1.5, 0.12, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = "rgba(255,161,190,0.58)";
+    context.lineWidth = 2;
+    context.stroke();
+    context.strokeStyle = "rgba(71,20,54,0.74)";
+    context.beginPath();
+    context.moveTo(-8, -19);
+    context.lineTo(4, -6);
+    context.lineTo(-3, 4);
+    context.lineTo(8, 18);
+    context.stroke();
+    context.fillStyle = "rgba(8,7,12,0.9)";
+    context.beginPath();
+    context.roundRect(-30, 30, 60, 18, 6);
+    context.fill();
+    context.fillStyle = "rgba(255,185,205,0.95)";
+    context.font = "800 8px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(`HATCH ${Math.max(0, target.hatchTimer83).toFixed(1)}s`, 0, 39);
+    context.restore();
+    drawMotherHealthBar83(target, "EGG", 54, -35, "#ff9bbb");
+  }
+
+  function drawMotherHealthBar83(target, label, width, yOffset, accent) {
+    const ratio = clamp(target.hp / Math.max(1, target.maxHp), 0, 1);
+    const x = target.pos.x - width * 0.5;
+    const y = target.pos.y + yOffset;
+    context.fillStyle = "rgba(4,5,9,0.86)";
+    context.fillRect(x, y, width, 7);
+    context.fillStyle = accent;
+    context.fillRect(x + 1, y + 1, Math.max(0, width - 2) * ratio, 5);
+    context.fillStyle = "rgba(242,226,235,0.94)";
+    context.font = "800 8px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "bottom";
+    context.fillText(label.toUpperCase(), target.pos.x, y - 3);
+  }
+
+  function drawMotherBeastTarget83(target) {
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.005);
+    context.save();
+    context.translate(target.pos.x, target.pos.y);
+    for (let index = 0; index < 8; index += 1) {
+      const angle = index / 8 * Math.PI * 2 + pulse * 0.08;
+      context.strokeStyle = index % 2 ? "rgba(99,35,78,0.94)" : "rgba(126,42,89,0.94)";
+      context.lineWidth = 14 - index % 3;
+      context.lineCap = "round";
+      context.beginPath();
+      context.moveTo(Math.cos(angle) * 34, Math.sin(angle) * 25);
+      context.quadraticCurveTo(Math.cos(angle + 0.35) * 78, Math.sin(angle + 0.35) * 56, Math.cos(angle) * (104 + pulse * 8), Math.sin(angle) * (76 + pulse * 5));
+      context.stroke();
+    }
+    const aura = context.createRadialGradient(0, 0, 18, 0, 0, 112);
+    aura.addColorStop(0, `rgba(255,92,145,${0.24 + pulse * 0.13})`);
+    aura.addColorStop(1, "rgba(133,42,90,0)");
+    context.fillStyle = aura;
+    context.beginPath();
+    context.arc(0, 0, 112, 0, Math.PI * 2);
+    context.fill();
+    const body = context.createRadialGradient(-24, -32, 5, 0, 0, 78);
+    body.addColorStop(0, "rgba(255,191,204,0.96)");
+    body.addColorStop(0.2, `rgba(192,63,117,${0.9 + pulse * 0.08})`);
+    body.addColorStop(0.68, "rgba(102,31,78,0.98)");
+    body.addColorStop(1, "rgba(37,15,35,1)");
+    context.fillStyle = body;
+    context.beginPath();
+    context.ellipse(0, -6, 68 + pulse * 3, 56 + pulse * 2, 0, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = "rgba(255,146,180,0.45)";
+    context.lineWidth = 4;
+    context.stroke();
+    for (let index = -2; index <= 2; index += 1) {
+      context.fillStyle = "rgba(245,212,221,0.9)";
+      context.beginPath();
+      context.moveTo(index * 17 - 6, -53);
+      context.lineTo(index * 17, -80 - Math.abs(index) * 5);
+      context.lineTo(index * 17 + 8, -51);
+      context.closePath();
+      context.fill();
+    }
+    context.fillStyle = "rgba(255,222,229,0.96)";
+    context.beginPath();
+    context.ellipse(-22, -17, 7, 4, -0.15, 0, Math.PI * 2);
+    context.ellipse(22, -17, 7, 4, 0.15, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "rgba(29,5,22,0.96)";
+    context.beginPath();
+    context.arc(-22, -17, 2.5, 0, Math.PI * 2);
+    context.arc(22, -17, 2.5, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+    drawMotherHealthBar83(target, `MOTHER BEAST  +${target.motherBuffStacks83 || 0} MUTATIONS`, 230, -102, "#ff759c");
+  }
+
+  const drawEnemiesBefore83 = drawEnemies;
+  drawEnemies = function drawEnemiesPass83() {
+    if (!onMotherMap83()) {
+      drawEnemiesBefore83();
+      return;
+    }
+    const originalEnemies = state.enemies;
+    const specials = originalEnemies.filter(enemy => enemy.motherSpecial83 && enemy.hp > 0);
+    state.enemies = originalEnemies.filter(enemy => !enemy.motherSpecial83);
+    try {
+      drawEnemiesBefore83();
+    } finally {
+      state.enemies = originalEnemies;
+    }
+    originalEnemies.forEach(enemy => {
+      if ((enemy.motherHealFlash83 || 0) > 0) {
+        context.strokeStyle = `rgba(115,255,183,${Math.min(0.8, enemy.motherHealFlash83)})`;
+        context.lineWidth = 3;
+        context.beginPath();
+        context.arc(enemy.pos.x, enemy.pos.y, (enemy.radius || 10) * 1.7, 0, Math.PI * 2);
+        context.stroke();
+      }
+      if ((enemy.motherFlightBuffTimer83 || 0) > 0) {
+        context.strokeStyle = "rgba(255,115,178,0.56)";
+        context.lineWidth = 2;
+        context.setLineDash([5, 4]);
+        context.beginPath();
+        context.arc(enemy.pos.x, enemy.pos.y - 10, (enemy.radius || 10) * 1.75, 0, Math.PI * 2);
+        context.stroke();
+        context.setLineDash([]);
+      }
+    });
+    specials.forEach(target => {
+      if (target.motherNestStructure83) drawMotherNestTarget83(target);
+      else if (target.motherEgg83) drawMotherEggTarget83(target);
+      else if (target.motherBeast83) drawMotherBeastTarget83(target);
+    });
+  };
+
+  const drawBefore83 = draw;
+  draw = function drawPass83() {
+    drawBefore83();
+    if (!onMotherMap83() || state.screen !== "game") return;
+    const zone = activeMotherTissueZone83();
+    if (!zone) return;
+    context.save();
+    applyBattleCameraTransform();
+    drawMotherTissueZone83(zone, true);
+    context.restore();
+  };
+
+  function buildMotherTargetInspector83(target) {
+    if (!onMotherMap83() || !target || target.hp <= 0 || !ui.towerInspector) return;
+    const mother = ensureMotherState83();
+    const ratio = Math.round(clamp(target.hp / Math.max(1, target.maxHp), 0, 1) * 100);
+    let title = target.name || "Mother Organism";
+    let type = "MAP TARGET";
+    let effect = "Destroy this organism with towers or active abilities.";
+    let detail = `${Math.ceil(target.hp)} / ${target.maxHp}`;
+    if (target.motherNestStructure83) {
+      const nest = mother.nests.find(item => item.id === target.motherNestId83);
+      type = nest?.open ? "OPEN NEST - VULNERABLE" : "SEALED NEST - INVULNERABLE";
+      detail = nest?.open ? `${Math.ceil(target.hp)} / ${target.maxHp}` : "SHELL LOCKED";
+      effect = nest?.open
+        ? `The core is exposed for ${Math.max(0, nest.openTimer).toFixed(1)}s. Damage it now with towers or active abilities.`
+        : `Wait ${state.runningWave ? `${Math.max(0, Math.ceil(nest?.spawnTimer || 0))}s` : "for the wave to begin"}. This nest can only be damaged while it opens to release a brood group.`;
+      title = `${nest?.code || "NEST"} - ${title}`;
+    } else if (target.motherEgg83) {
+      type = "VOLATILE EGG";
+      detail = `${Math.ceil(target.hp)} HP | ${Math.max(0, target.hatchTimer83).toFixed(1)}s to hatch`;
+      effect = "Destroy the egg before it hatches into two additional creatures.";
+    } else if (target.motherBeast83) {
+      type = `STORY BOSS | ${target.motherBuffStacks83 || 0} MUTATIONS`;
+      effect = "Mother Beast remains in the central chamber. Surviving nests increase her health, damage resistance and ability frequency.";
+    }
+    const nestState = target.motherNestStructure83
+      ? mother.nests.find(item => item.id === target.motherNestId83)
+      : null;
+    const signature = `${target.type}|${Math.round(target.hp)}|${Math.round(target.hatchTimer83 || 0)}|${target.motherBuffStacks83 || 0}|${nestState?.open ? 1 : 0}|${Math.ceil(nestState?.open ? nestState.openTimer : nestState?.spawnTimer || 0)}`;
+    if (ui.towerInspector.dataset.motherSignature === signature) return;
+    ui.towerInspector.dataset.motherSignature = signature;
+    ui.towerInspector.classList.remove("evolution-open");
+    ui.towerInspector.innerHTML = `
+      <section class="reference-tower-summary">
+        <div class="reference-tower-data">
+          <div class="reference-tower-name">${title}</div>
+          <div class="reference-tower-level">${type}</div>
+          <div class="reference-stat-list">
+            <div><span>INTEGRITY</span><strong>${detail}</strong></div>
+            <div><span>REMAINING</span><strong>${ratio}%</strong></div>
+            <div><span>ACTIVE NESTS</span><strong>${livingNests83().length} / 4</strong></div>
+          </div>
+        </div>
+      </section>
+      <section class="reference-tower-action">
+        <div class="reference-evolution-header"><b>Story Objective</b><span>DESTRUCTIBLE TARGET</span></div>
+        <div class="reference-status-copy">${effect}</div>
+      </section>
+    `;
+    state.inspectorTimer = 999;
+    ui.towerInspector.classList.remove("hidden");
+  }
+
+  const placeTowerBefore83 = placeTower;
+  placeTower = function placeTowerPass83(world, options = {}) {
+    if (onMotherMap83() && !state.abilityTargetingId && !state.deleteMode) {
+      const target = inspectableMotherTargets83()
+        .filter(item => distance(item.pos, world) <= (item.radius || 20) + 12)
+        .sort((a, b) => distance(a.pos, world) - distance(b.pos, world))[0];
+      if (target) {
+        state.selectedPlacedTower = null;
+        state.selectedMapStructure = { id: "motherTarget83", target83: target, name: target.name };
+        state.placementGhost.visible = false;
+        buildTowerBar();
+        buildMotherTargetInspector83(target);
+        return;
+      }
+    }
+    return placeTowerBefore83(world, options);
+  };
+
+  const buildCampaignMapBefore83 = buildCampaignMapV2;
+  buildCampaignMapV2 = function buildCampaignMapV2Pass83() {
+    buildCampaignMapBefore83();
+    if (!state.campaignBriefingOpen || currentMap()?.id !== MOTHER_MAP_ID_83) return;
+    const map = currentMap();
+    const difficulty = currentDifficulty();
+    const missionNumber = Math.max(1, mapDefinitions.findIndex(item => item.id === MOTHER_MAP_ID_83) + 1);
+    ui.campaignKicker.textContent = `Final Chapter - The Brood Heart | Mission ${missionNumber}/${mapDefinitions.length}`;
+    ui.campaignMapText.innerHTML = `
+      <span><b>Mission length:</b> ${map.wavesToWin} waves plus the Colossus phase | approximately 26-31 min</span>
+      <span><b>Difficulty:</b> fixed sector rating x${(map.difficulty * difficulty.multiplier).toFixed(2)}</span>
+      <span><b>Biome:</b> ${map.biome}</span>
+      <span><b>Route:</b> ${map.terrain}</span>
+      <span><b>Threats:</b> ${map.threats}</span>
+      <span class="campaign-mechanic"><b>Primary objective:</b> ${map.mechanicText}</span>
+      <span class="campaign-mechanic"><b>Final boss:</b> After wave ${map.wavesToWin}, the central cocoon hatches a Colossus that ignores the road, crushes towers in its direct corridor and causes immediate defeat if it reaches the reactor.</span>
+      <span><b>Recommended systems:</b> Area damage, Sniper boss pressure, anti-air coverage and saved active abilities.</span>
+      <span><b>Mission reward:</b> ${map.reward}.</span>
+    `;
+  };
+
+  const buildMapListBefore83 = buildMapList;
+  buildMapList = function buildMapListPass83() {
+    buildMapListBefore83();
+    if (state.runMode === "campaign") {
+      ui.selectedMapKicker.textContent = "Story Campaign";
+      ui.selectedMapName.textContent = "Planetary Liberation";
+      ui.selectedMapReward.textContent = `${mapDefinitions.length} unique story missions. Mother Nest combines spawning-window objectives, a final direct-path Colossus and a scaling Endless cocoon.`;
+    }
+  };
+
+  globalThis.__bioCorePass83 = {
+    mapId: MOTHER_MAP_ID_83,
+    mapDefinition: motherNestMap83,
+    route: MOTHER_ROUTE_83,
+    nestTemplates: MOTHER_NEST_TEMPLATES_83,
+    tissueZones: MOTHER_TISSUE_ZONES_83,
+    waves: MOTHER_WAVES_83,
+    groupsForWave: motherWaveGroups83,
+    startCampaignWave: startMotherCampaignWave83,
+    ensureState: ensureMotherState83,
+    livingNests: livingNests83,
+    destroyNest(id) {
+      const nest = ensureMotherState83()?.nests.find(item => item.id === id);
+      return nest ? destroyMotherNest83(nest.target) : false;
+    },
+    spawnBoss: spawnMotherBoss83,
+    triggerHeal: triggerMotherHeal83,
+    layEgg: createMotherEgg83,
+    buffFlyers: triggerMotherFlightBuff83,
+    triggerTissue: triggerMotherTissue83,
+    releaseNest(id) {
+      const nest = ensureMotherState83()?.nests.find(item => item.id === id);
+      return nest ? releaseNestGroup83(nest) : 0;
+    },
+    openNest(id, duration = 6) {
+      const nest = ensureMotherState83()?.nests.find(item => item.id === id);
+      return nest ? openMotherNest83(nest, duration) : false;
+    },
+    sealNest(id) {
+      const nest = ensureMotherState83()?.nests.find(item => item.id === id);
+      return nest ? sealMotherNest83(nest) : false;
+    },
+    validTargets: validMotherTargets83,
+    inspectableTargets: inspectableMotherTargets83,
+    activeTissueZone: activeMotherTissueZone83,
+    syncTargets: syncMotherTargets83,
+    drawNestClearing: drawNestClearing83,
+    drawNestTarget: drawMotherNestTarget83,
+    drawDormant: drawDormantMother83
+  };
+
+  state.campaignCamera.fitted = false;
+  if (state.screen === "campaign") buildCampaignMapV2();
+  else if (state.screen === "menu") {
+    buildModeList();
+    buildDifficultyList();
+    buildMapList();
+  }
+})();
+
+/* === Pass 82: Cryo Canyon thermal grid, warm pads and readable weather cycle === */
+(() => {
+  const CRYO_VENT_82 = { x: 680, y: 132 };
+  const CRYO_STORM_RANGE_FACTOR_82 = 0.9 * 1.033;
+  const CRYO_WARM_PADS_82 = [
+    { id: "cryo-warm-pad-west", code: "H-1", x: 310, y: 270, width: 126, height: 72, levels: 1, rangeBonus: 1, variant: "cryoWarmPad", buildable: true, corner: "se", sideColor: "#5d5144", topColor: "#9b7950" },
+    { id: "cryo-warm-pad-core", code: "H-2", x: 604, y: 286, width: 132, height: 72, levels: 1, rangeBonus: 1, variant: "cryoWarmPad", buildable: true, corner: "sw", sideColor: "#5d5144", topColor: "#9b7950" },
+    { id: "cryo-warm-pad-east", code: "H-3", x: 900, y: 270, width: 132, height: 72, levels: 1, rangeBonus: 1, variant: "cryoWarmPad", buildable: true, corner: "sw", sideColor: "#5d5144", topColor: "#9b7950" },
+    { id: "cryo-warm-pad-south", code: "H-4", x: 700, y: 640, width: 136, height: 68, levels: 1, rangeBonus: 1, variant: "cryoWarmPad", buildable: true, corner: "ne", sideColor: "#5d5144", topColor: "#9b7950" }
+  ];
+  const CRYO_WARM_PAD_IDS_82 = new Set(CRYO_WARM_PADS_82.map(pad => pad.id));
+  const CRYO_PIPE_ROUTES_82 = [
+    [{ x: 680, y: 184 }, { x: 680, y: 228 }, { x: 373, y: 228 }, { x: 373, y: 270 }],
+    [{ x: 680, y: 184 }, { x: 680, y: 286 }],
+    [{ x: 680, y: 228 }, { x: 966, y: 228 }, { x: 966, y: 270 }],
+    [{ x: -220, y: 686 }, { x: 700, y: 686 }, { x: 700, y: 674 }]
+  ];
+
+  function cryoStormActive82() {
+    const storm = state.cryoCanyon || {};
+    return currentMap()?.id === "cryoCanyon" && Boolean(storm.active) && (storm.clearTimer || 0) <= 0;
+  }
+
+  function cryoVentHeat82() {
+    const cooldown = Math.max(0, state.cryoCanyon?.ventCooldown || 0);
+    return clamp(1 - cooldown / 20, 0, 1);
+  }
+
+  function towerOnWarmPad82(tower) {
+    if (!tower) return false;
+    if (CRYO_WARM_PAD_IDS_82.has(tower.buildingId)) return true;
+    if (!Number.isFinite(tower.x) || !Number.isFinite(tower.y)) return false;
+    return CRYO_WARM_PADS_82.some(pad =>
+      tower.x >= pad.x && tower.x <= pad.x + pad.width
+      && tower.y >= pad.y && tower.y <= pad.y + pad.height
+    );
+  }
+
+  function traceCryoPolyline82(points) {
+    context.beginPath();
+    points.forEach((point, index) => {
+      if (index === 0) context.moveTo(point.x, point.y);
+      else context.lineTo(point.x, point.y);
+    });
+  }
+
+  function drawCryoIceWall82(points, topColor, bottomColor) {
+    const minY = Math.min(...points.map(point => point.y));
+    const maxY = Math.max(...points.map(point => point.y));
+    const ice = context.createLinearGradient(0, minY, 0, maxY);
+    ice.addColorStop(0, topColor);
+    ice.addColorStop(0.48, "#8bb8cb");
+    ice.addColorStop(1, bottomColor);
+    context.fillStyle = ice;
+    context.beginPath();
+    points.forEach((point, index) => {
+      if (index === 0) context.moveTo(point.x, point.y);
+      else context.lineTo(point.x, point.y);
+    });
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "rgba(232,251,255,0.62)";
+    context.lineWidth = 2.5;
+    context.stroke();
+  }
+
+  function drawCryoIceWalls82() {
+    context.save();
+    drawCryoIceWall82([
+      { x: -380, y: -150 }, { x: 1510, y: -150 }, { x: 1510, y: 4 },
+      { x: 1324, y: 34 }, { x: 1172, y: 10 }, { x: 1036, y: 42 },
+      { x: 870, y: 16 }, { x: 748, y: 48 }, { x: 598, y: 18 },
+      { x: 454, y: 46 }, { x: 292, y: 17 }, { x: 132, y: 44 },
+      { x: -34, y: 14 }, { x: -210, y: 42 }, { x: -380, y: 6 }
+    ], "#eefaff", "#476b80");
+    drawCryoIceWall82([
+      { x: -380, y: 866 }, { x: 1510, y: 866 }, { x: 1510, y: 740 },
+      { x: 1330, y: 710 }, { x: 1168, y: 736 }, { x: 1010, y: 706 },
+      { x: 858, y: 732 }, { x: 688, y: 714 }, { x: 532, y: 740 },
+      { x: 378, y: 710 }, { x: 208, y: 738 }, { x: 42, y: 708 },
+      { x: -126, y: 734 }, { x: -270, y: 704 }, { x: -380, y: 728 }
+    ], "#587b8e", "#dff5fb");
+    drawCryoIceWall82([
+      { x: -380, y: -150 }, { x: -76, y: -150 }, { x: -42, y: 78 },
+      { x: -70, y: 234 }, { x: -38, y: 386 }, { x: -72, y: 560 },
+      { x: -40, y: 724 }, { x: -380, y: 866 }
+    ], "#e8f9fd", "#416579");
+    drawCryoIceWall82([
+      { x: 1510, y: -150 }, { x: 1328, y: -150 }, { x: 1302, y: 72 },
+      { x: 1336, y: 226 }, { x: 1304, y: 388 }, { x: 1338, y: 544 },
+      { x: 1308, y: 724 }, { x: 1510, y: 866 }
+    ], "#dff5fb", "#3d6176");
+
+    context.strokeStyle = "rgba(39,92,117,0.4)";
+    context.lineWidth = 2;
+    [110, 286, 474, 876, 1084, 1246].forEach((x, index) => {
+      context.beginPath();
+      context.moveTo(x, 18 + (index % 2) * 8);
+      context.lineTo(x + 18, 35 + (index % 3) * 6);
+      context.lineTo(x + 8, 54 + (index % 2) * 6);
+      context.stroke();
+    });
+    [74, 258, 452, 918, 1114, 1270].forEach((x, index) => {
+      context.beginPath();
+      context.moveTo(x, 724 - (index % 2) * 6);
+      context.lineTo(x + 20, 706 - (index % 3) * 4);
+      context.lineTo(x + 9, 692 - (index % 2) * 5);
+      context.stroke();
+    });
+    context.restore();
+  }
+
+  function drawCryoPipe82(points, index) {
+    context.save();
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    traceCryoPolyline82(points);
+    context.strokeStyle = "rgba(16,25,31,0.72)";
+    context.lineWidth = 18;
+    context.stroke();
+    traceCryoPolyline82(points);
+    context.strokeStyle = index === 3 ? "#6c7377" : "#7a7065";
+    context.lineWidth = 12;
+    context.stroke();
+    traceCryoPolyline82(points);
+    context.strokeStyle = "rgba(255,215,148,0.56)";
+    context.lineWidth = 3;
+    context.stroke();
+
+    points.forEach((point, pointIndex) => {
+      if (pointIndex === 0 || pointIndex === points.length - 1) return;
+      context.fillStyle = "#202b31";
+      context.beginPath();
+      context.arc(point.x, point.y, 10, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = "rgba(255,214,143,0.48)";
+      context.lineWidth = 2;
+      context.stroke();
+    });
+    context.restore();
+  }
+
+  function drawCryoWarmPad82(pad, index) {
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.0048 + index * 0.9);
+    context.save();
+    context.fillStyle = "rgba(24,15,10,0.4)";
+    context.beginPath();
+    context.roundRect(pad.x + 8, pad.y + 10, pad.width, pad.height, 12);
+    context.fill();
+
+    const deck = context.createLinearGradient(pad.x, pad.y, pad.x, pad.y + pad.height);
+    deck.addColorStop(0, "#9d8058");
+    deck.addColorStop(0.42, "#625345");
+    deck.addColorStop(1, "#282b2c");
+    context.fillStyle = deck;
+    context.beginPath();
+    context.roundRect(pad.x, pad.y, pad.width, pad.height, 12);
+    context.fill();
+    context.strokeStyle = `rgba(255,184,91,${0.58 + pulse * 0.28})`;
+    context.lineWidth = 3;
+    context.stroke();
+
+    context.strokeStyle = "rgba(255,229,183,0.28)";
+    context.lineWidth = 1.4;
+    context.beginPath();
+    context.roundRect(pad.x + 9, pad.y + 9, pad.width - 18, pad.height - 18, 8);
+    context.stroke();
+
+    context.strokeStyle = `rgba(255,166,75,${0.28 + pulse * 0.22})`;
+    context.lineWidth = 3;
+    for (let coil = 0; coil < 3; coil += 1) {
+      const coilX = pad.x + pad.width * (0.34 + coil * 0.16);
+      context.beginPath();
+      context.arc(coilX, pad.y + pad.height * 0.58, 10 + coil % 2 * 2, 0, Math.PI * 2);
+      context.stroke();
+    }
+
+    context.fillStyle = "rgba(19,18,17,0.9)";
+    context.beginPath();
+    context.roundRect(pad.x + 8, pad.y + 7, 38, 19, 5);
+    context.fill();
+    context.fillStyle = "rgba(255,211,144,0.98)";
+    context.font = "800 9px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(pad.code, pad.x + 27, pad.y + 16.5);
+
+    context.fillStyle = "rgba(20,18,16,0.9)";
+    context.beginPath();
+    context.roundRect(pad.x + pad.width - 71, pad.y + 7, 63, 19, 5);
+    context.fill();
+    context.fillStyle = "rgba(255,211,144,0.96)";
+    context.font = "800 8px Inter, system-ui, sans-serif";
+    context.fillText("STORM SAFE", pad.x + pad.width - 39.5, pad.y + 16.5);
+    context.restore();
+  }
+
+  function drawCryoWind82() {
+    const stormActive = cryoStormActive82();
+    const clearWindow = (state.cryoCanyon?.clearTimer || 0) > 0;
+    const time = performance.now();
+    const alpha = clearWindow ? 0.08 : stormActive ? 0.28 : 0.16;
+    context.save();
+    context.strokeStyle = `rgba(228,249,255,${alpha})`;
+    context.fillStyle = `rgba(228,249,255,${Math.min(0.7, alpha + 0.18)})`;
+    context.lineWidth = stormActive ? 2.2 : 1.5;
+    for (let index = 0; index < 9; index += 1) {
+      const x = ((index * 196 + time * (stormActive ? 0.08 : 0.035)) % 1700) - 250;
+      const y = 372 + (index % 3) * 44;
+      const length = stormActive ? 76 : 52;
+      context.beginPath();
+      context.moveTo(x, y);
+      context.lineTo(x + length, y + 22);
+      context.stroke();
+      context.beginPath();
+      context.moveTo(x + length, y + 22);
+      context.lineTo(x + length - 12, y + 10);
+      context.lineTo(x + length - 15, y + 26);
+      context.closePath();
+      context.fill();
+    }
+
+    context.fillStyle = "rgba(10,27,38,0.86)";
+    context.beginPath();
+    context.roundRect(42, 356, 112, 27, 8);
+    context.fill();
+    context.strokeStyle = "rgba(204,243,255,0.42)";
+    context.lineWidth = 1.3;
+    context.stroke();
+    context.fillStyle = "rgba(229,249,255,0.94)";
+    context.font = "800 9px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText("WIND  ESE  >>", 98, 369.5);
+    context.restore();
+  }
+
+  function drawCryoThermalClear82() {
+    const clearTimer = Math.max(0, state.cryoCanyon?.clearTimer || 0);
+    if (clearTimer <= 0) return;
+    const progress = clamp(1 - clearTimer / 12, 0, 1);
+    const radius = 170 + progress * 940;
+    const bounds = currentBattleSceneBounds(190);
+    context.save();
+    context.globalCompositeOperation = "screen";
+    const purge = context.createRadialGradient(CRYO_VENT_82.x, CRYO_VENT_82.y, 28, CRYO_VENT_82.x, CRYO_VENT_82.y, radius);
+    purge.addColorStop(0, "rgba(255,221,164,0.22)");
+    purge.addColorStop(0.62, "rgba(255,183,96,0.1)");
+    purge.addColorStop(0.92, "rgba(255,204,132,0.035)");
+    purge.addColorStop(1, "rgba(255,204,132,0)");
+    context.fillStyle = purge;
+    context.fillRect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
+    context.strokeStyle = `rgba(255,216,151,${0.42 - progress * 0.18})`;
+    context.lineWidth = 4;
+    context.beginPath();
+    context.arc(CRYO_VENT_82.x, CRYO_VENT_82.y, radius * 0.72, 0, Math.PI * 2);
+    context.stroke();
+    context.restore();
+  }
+
+  function drawCryoVentGauge82() {
+    const storm = state.cryoCanyon || {};
+    const heat = cryoVentHeat82();
+    const clearWindow = (storm.clearTimer || 0) > 0;
+    const stormActive = cryoStormActive82();
+    const ready = heat >= 0.995;
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.006);
+    const status = clearWindow
+      ? `CLEARING ${Math.ceil(storm.clearTimer || 0)}s`
+      : stormActive
+        ? ready ? "PURGE READY" : "HEATING"
+        : `NEXT STORM ${Math.ceil(storm.timer || 0)}s`;
+
+    context.save();
+    context.fillStyle = "rgba(8,20,27,0.94)";
+    context.beginPath();
+    context.roundRect(580, 214, 200, 56, 10);
+    context.fill();
+    context.strokeStyle = clearWindow
+      ? `rgba(255,200,120,${0.58 + pulse * 0.25})`
+      : ready && stormActive
+        ? `rgba(255,167,78,${0.58 + pulse * 0.3})`
+        : "rgba(125,213,238,0.48)";
+    context.lineWidth = 2;
+    context.stroke();
+
+    context.fillStyle = "rgba(225,244,250,0.9)";
+    context.font = "800 8px Inter, system-ui, sans-serif";
+    context.textAlign = "left";
+    context.textBaseline = "middle";
+    context.fillText(`HEAT ${Math.round(heat * 100)}%`, 592, 228);
+    context.textAlign = "right";
+    context.fillStyle = clearWindow || ready ? "rgba(255,214,151,0.98)" : "rgba(177,225,240,0.92)";
+    context.fillText(status, 768, 228);
+
+    context.fillStyle = "rgba(255,255,255,0.09)";
+    context.beginPath();
+    context.roundRect(592, 239, 176, 10, 5);
+    context.fill();
+    if (heat > 0) {
+      const bar = context.createLinearGradient(592, 0, 768, 0);
+      bar.addColorStop(0, "#62cbe7");
+      bar.addColorStop(0.58, "#f2c16b");
+      bar.addColorStop(1, "#ff8451");
+      context.fillStyle = bar;
+      context.beginPath();
+      context.roundRect(592, 239, 176 * heat, 10, 5);
+      context.fill();
+    }
+    context.fillStyle = "rgba(179,215,226,0.78)";
+    context.font = "700 7px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.fillText("THERMAL VENT CHARGE", 680, 260);
+    context.restore();
+  }
+
+  const activeBuildingsBefore82 = activeBuildingDefinitions;
+  activeBuildingDefinitions = function activeBuildingDefinitionsPass82() {
+    const buildings = activeBuildingsBefore82();
+    if (currentMap()?.id !== "cryoCanyon") return buildings;
+    return [
+      ...buildings.filter(building => !CRYO_WARM_PAD_IDS_82.has(building.id)),
+      ...CRYO_WARM_PADS_82
+    ];
+  };
+
+  const towerRangeBefore82 = towerRange;
+  towerRange = function towerRangePass82(definition, tower = null) {
+    let range = towerRangeBefore82(definition, tower);
+    if (
+      cryoStormActive82()
+      && definition?.kind !== "infrastructure"
+      && definition?.id !== "frost"
+      && towerOnWarmPad82(tower)
+    ) {
+      range /= CRYO_STORM_RANGE_FACTOR_82;
+    }
+    return range;
+  };
+
+  const drawMapBefore82 = drawMap;
+  drawMap = function drawMapPass82() {
+    drawMapBefore82();
+    if (currentMap()?.id === "cryoCanyon") drawCryoIceWalls82();
+  };
+
+  const drawPathBefore82 = drawPath;
+  drawPath = function drawPathPass82() {
+    drawPathBefore82();
+    if (currentMap()?.id !== "cryoCanyon") return;
+    drawCryoThermalClear82();
+    drawCryoWind82();
+    CRYO_PIPE_ROUTES_82.forEach(drawCryoPipe82);
+    CRYO_WARM_PADS_82.forEach(drawCryoWarmPad82);
+    drawCryoVentGauge82();
+  };
+
+  const updateBefore82 = update;
+  update = function updatePass82(delta) {
+    updateBefore82(delta);
+    if (currentMap()?.id !== "cryoCanyon" || !state.cryoCanyon) return;
+    state.cryoCanyon.heat = cryoVentHeat82();
+    state.cryoCanyon.nextStormTimer = (state.cryoCanyon.clearTimer || 0) > 0
+      ? state.cryoCanyon.clearTimer
+      : state.cryoCanyon.active
+        ? 0
+        : Math.max(0, state.cryoCanyon.timer || 0);
+  };
+
+  const cryoMap82 = mapDefinitions.find(map => map.id === "cryoCanyon");
+  if (cryoMap82) {
+    cryoMap82.type = "Thermal Glacier Defense";
+    cryoMap82.biome = "Cryogenic Pipe Canyon";
+    cryoMap82.terrain = "A frozen canyon enclosed by ice walls and cliff faces. Heated pipes feed four protected construction pads around the winding route.";
+    cryoMap82.threats = "Long ESE blizzard fronts reduce normal tower range, slow ground enemies and obscure the battlefield until the Thermal Vent clears the air.";
+    cryoMap82.mechanicTitle = "Blizzard and Thermal Grid";
+    cryoMap82.mechanicText = "Snowstorms reduce normal tower range. Towers placed on the four warm pads beside orange pipes ignore that range penalty. Watch the Thermal Vent heat gauge, purge an active storm and use the countdown to prepare for the next front.";
+    cryoMap82.introText = "Wind crosses the canyon from west to east. Build freely on open ground, or use H-1 through H-4 to keep full range during a blizzard. The Thermal Vent heat bar shows when a purge is ready, and its expanding warm front visibly clears the map for 12 seconds.";
+  }
+
+  globalThis.__bioCorePass82 = {
+    warmPads: CRYO_WARM_PADS_82,
+    pipeRoutes: CRYO_PIPE_ROUTES_82,
+    vent: CRYO_VENT_82,
+    stormRangeFactor: CRYO_STORM_RANGE_FACTOR_82,
+    ventHeat: cryoVentHeat82,
+    stormActive: cryoStormActive82,
+    towerOnWarmPad: towerOnWarmPad82,
+    drawIceWalls: drawCryoIceWalls82
+  };
+
+  if (state.screen === "campaign") buildCampaignMapV2();
+  else if (state.screen === "menu") {
+    buildModeList();
+    buildDifficultyList();
+    buildMapList();
+  }
+})();
+
+/* === Pass 74: underground Broken Metro and runtime Shattered routing === */
+(() => {
+  const METRO_ROUTE_74 = [[
+    { x: -360, y: 520 },
+    { x: -80, y: 520 },
+    { x: 80, y: 520 },
+    { x: 360, y: 520 },
+    { x: 450, y: 420 },
+    { x: 520, y: 260 },
+    { x: 520, y: 200 },
+    { x: 780, y: 200 },
+    { x: 870, y: 290 },
+    { x: 820, y: 420 },
+    { x: 800, y: 560 },
+    { x: 1080, y: 560 },
+    { x: 1180, y: 500 },
+    { x: 1220, y: 400 },
+    { x: 1240, y: 340 },
+    { x: 1480, y: 340 }
+  ]];
+
+  const METRO_STATIONS_74 = [
+    { code: "A1", name: "WEST PLATFORM", x: 220, y: 520, width: 380 },
+    { code: "B4", name: "NORTH EXCHANGE", x: 650, y: 200, width: 380 },
+    { code: "C7", name: "CENTRAL JUNCTION", x: 940, y: 560, width: 380 },
+    { code: "R0", name: "BIOCORE TERMINAL", x: 1370, y: 340, width: 430, final: true }
+  ];
+
+  const METRO_PLATFORMS_74 = [
+    { id: "metro-platform-a-north", stationCode: "A1", x: 80, y: 395, width: 260, height: 68, levels: 2, rangeBonus: 1.14, variant: "metroPlatform", corner: "se", sideColor: "#344451", topColor: "#60798a" },
+    { id: "metro-platform-a-south", stationCode: "A1", x: 80, y: 578, width: 260, height: 68, levels: 2, rangeBonus: 1.14, variant: "metroPlatform", corner: "ne", sideColor: "#344451", topColor: "#60798a" },
+    { id: "metro-platform-b-north", stationCode: "B4", x: 580, y: 72, width: 180, height: 68, levels: 2, rangeBonus: 1.16, variant: "metroPlatform", corner: "sw", sideColor: "#384956", topColor: "#668397" },
+    { id: "metro-platform-b-south", stationCode: "B4", x: 580, y: 260, width: 180, height: 68, levels: 2, rangeBonus: 1.16, variant: "metroPlatform", corner: "nw", sideColor: "#384956", topColor: "#668397" },
+    { id: "metro-platform-c-north", stationCode: "C7", x: 880, y: 432, width: 180, height: 68, levels: 2, rangeBonus: 1.16, variant: "metroPlatform", corner: "se", sideColor: "#394754", topColor: "#688094" },
+    { id: "metro-platform-c-south", stationCode: "C7", x: 840, y: 620, width: 220, height: 68, levels: 2, rangeBonus: 1.16, variant: "metroPlatform", corner: "ne", sideColor: "#394754", topColor: "#688094" },
+    { id: "metro-platform-r-north", stationCode: "R0", x: 1270, y: 212, width: 170, height: 68, levels: 3, rangeBonus: 1.2, variant: "metroPlatform", corner: "sw", sideColor: "#405363", topColor: "#7594aa" },
+    { id: "metro-platform-r-south", stationCode: "R0", x: 1270, y: 400, width: 170, height: 68, levels: 3, rangeBonus: 1.2, variant: "metroPlatform", corner: "nw", sideColor: "#405363", topColor: "#7594aa" }
+  ];
+
+  const brokenMetro = mapDefinitions.find(map => map.id === "brokenMetro");
+  if (brokenMetro) {
+    brokenMetro.type = "Underground Station Defense";
+    brokenMetro.biome = "Abandoned Metro Interior";
+    brokenMetro.reward = "3 Technology Cores, reinforced station platforms";
+    brokenMetro.terrain = "The entire battle takes place below ground along a curved rail line connecting four abandoned stations. The reactor stands inside the final terminal.";
+    brokenMetro.threats = "Enemy groups use long rail bends and rush through the open station halls toward the terminal base.";
+    brokenMetro.mechanicTitle = "Station Platforms";
+    brokenMetro.mechanicText = "Each side of every station contains eight fixed full-size 80x80 tower sockets arranged as two rows by four columns. Every station therefore supports sixteen towers while preserving its range bonus.";
+    brokenMetro.introText = "You are defending the metro from inside the network. Use the 2x4 socket deck on the north side and the matching 2x4 deck on the south side of each station. Towers snap to the socket centers at full 1:1 scale. The reactor is installed at the end of the final station, and every enemy remains visible along the full route.";
+    brokenMetro.battleCamera = { zoom: 0.68, offsetX: -18, offsetY: -10 };
+  }
+
+  function drawUndergroundBackdrop74() {
+    const bounds = currentBattleSceneBounds(190);
+    const centerX = (bounds.left + bounds.right) * 0.5;
+    const centerY = (bounds.top + bounds.bottom) * 0.5;
+    const background = context.createRadialGradient(centerX, centerY, 120, centerX, centerY, 1180);
+    background.addColorStop(0, "#152432");
+    background.addColorStop(0.52, "#0b151f");
+    background.addColorStop(1, "#02070c");
+    context.fillStyle = background;
+    context.fillRect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
+
+    context.strokeStyle = "rgba(121,159,181,0.08)";
+    context.lineWidth = 1.5;
+    const gridStartX = Math.floor(bounds.left / 120) * 120;
+    const gridStartY = Math.floor(bounds.top / 96) * 96;
+    for (let x = gridStartX; x <= bounds.right; x += 120) {
+      context.beginPath();
+      context.moveTo(x, bounds.top);
+      context.lineTo(x, bounds.bottom);
+      context.stroke();
+    }
+    for (let y = gridStartY; y <= bounds.bottom; y += 96) {
+      context.beginPath();
+      context.moveTo(bounds.left, y);
+      context.lineTo(bounds.right, y);
+      context.stroke();
+    }
+
+    context.fillStyle = "rgba(2,5,9,0.88)";
+    context.beginPath();
+    context.moveTo(bounds.left, bounds.top);
+    for (let x = bounds.left; x <= bounds.right + 90; x += 90) {
+      context.lineTo(x, bounds.top + 74 + Math.sin(x * 0.017) * 26 + Math.cos(x * 0.031) * 14);
+    }
+    context.lineTo(bounds.right, bounds.top);
+    context.closePath();
+    context.fill();
+
+    context.beginPath();
+    context.moveTo(bounds.left, bounds.bottom);
+    for (let x = bounds.left; x <= bounds.right + 90; x += 90) {
+      context.lineTo(x, bounds.bottom - 72 - Math.sin(x * 0.015 + 1.4) * 24 - Math.cos(x * 0.026) * 12);
+    }
+    context.lineTo(bounds.right, bounds.bottom);
+    context.closePath();
+    context.fill();
+
+    const supportStart = Math.floor(bounds.left / 230) * 230;
+    for (let x = supportStart; x <= bounds.right + 230; x += 230) {
+      context.strokeStyle = "rgba(71,94,111,0.18)";
+      context.lineWidth = 17;
+      context.beginPath();
+      context.moveTo(x - 72, bounds.bottom - 42);
+      context.lineTo(x - 72, bounds.top + 170);
+      context.quadraticCurveTo(x, bounds.top + 92, x + 72, bounds.top + 170);
+      context.lineTo(x + 72, bounds.bottom - 42);
+      context.stroke();
+      context.strokeStyle = "rgba(154,191,211,0.08)";
+      context.lineWidth = 2;
+      context.stroke();
+    }
+
+    [bounds.top + 130, bounds.top + 154, bounds.bottom - 128].forEach((y, index) => {
+      context.strokeStyle = index === 1 ? "rgba(104,210,238,0.11)" : "rgba(116,139,153,0.2)";
+      context.lineWidth = index === 1 ? 5 : 10;
+      context.beginPath();
+      context.moveTo(bounds.left, y);
+      context.lineTo(bounds.right, y);
+      context.stroke();
+    });
+
+    const width = Math.max(1, bounds.right - bounds.left);
+    const height = Math.max(1, bounds.bottom - bounds.top);
+    for (let index = 0; index < 58; index += 1) {
+      const x = bounds.left + ((index * 173 + 47) % width);
+      const y = bounds.top + ((index * 109 + 31) % height);
+      context.fillStyle = index % 5 === 0 ? "rgba(126,219,242,0.18)" : "rgba(191,207,216,0.09)";
+      context.beginPath();
+      context.arc(x, y, index % 3 === 0 ? 2 : 1.2, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
+
+  function strokeMetroRoute74(route, width, color) {
+    traceRoute(route);
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    context.stroke();
+  }
+
+  function drawMetroTunnel74(route) {
+    [
+      [228, "rgba(2,5,9,0.9)"],
+      [202, "rgba(42,55,66,0.96)"],
+      [174, "rgba(17,27,37,0.99)"],
+      [124, "rgba(51,63,73,0.98)"],
+      [94, "rgba(12,18,25,0.99)"]
+    ].forEach(([width, color]) => strokeMetroRoute74(route, width, color));
+  }
+
+  function drawMetroStationHall74(station, index) {
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.004 + index * 1.3);
+    const half = station.width * 0.5;
+    context.save();
+    context.translate(station.x, station.y);
+
+    context.fillStyle = "rgba(1,4,8,0.78)";
+    context.beginPath();
+    context.roundRect(-half - 12, -232, station.width + 24, 464, 30);
+    context.fill();
+
+    const hall = context.createLinearGradient(-half, -220, half, 220);
+    hall.addColorStop(0, station.final ? "#344d60" : "#293b49");
+    hall.addColorStop(0.48, "#172630");
+    hall.addColorStop(1, "#0b141c");
+    context.fillStyle = hall;
+    context.beginPath();
+    context.roundRect(-half, -220, station.width, 440, 24);
+    context.fill();
+    context.strokeStyle = station.final ? "rgba(112,230,255,0.42)" : "rgba(118,169,197,0.22)";
+    context.lineWidth = station.final ? 3 : 2;
+    context.stroke();
+
+    context.fillStyle = "rgba(5,11,17,0.94)";
+    context.beginPath();
+    context.roundRect(-half + 18, -54, station.width - 36, 108, 16);
+    context.fill();
+
+    for (let x = -half + 34; x <= half - 34; x += 58) {
+      context.strokeStyle = "rgba(148,179,196,0.14)";
+      context.lineWidth = 5;
+      context.beginPath();
+      context.moveTo(x, -210);
+      context.lineTo(x, -64);
+      context.moveTo(x, 64);
+      context.lineTo(x, 210);
+      context.stroke();
+
+      context.fillStyle = station.final
+        ? `rgba(108,230,255,${0.36 + pulse * 0.32})`
+        : `rgba(241,188,101,${0.24 + pulse * 0.18})`;
+      context.beginPath();
+      context.roundRect(x - 13, -202, 26, 5, 2);
+      context.roundRect(x - 13, 197, 26, 5, 2);
+      context.fill();
+    }
+
+    context.strokeStyle = station.final ? "rgba(112,231,255,0.5)" : "rgba(217,176,105,0.36)";
+    context.lineWidth = 4;
+    [-56, 56].forEach(y => {
+      context.beginPath();
+      context.moveTo(-half + 22, y);
+      context.lineTo(half - 22, y);
+      context.stroke();
+    });
+    context.restore();
+  }
+
+  function drawMetroBuildPlatform74(platform, index) {
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.005 + index * 0.9);
+    const slotColumns = 4;
+    const slotRows = 2;
+    const slots = Array.from({ length: slotColumns * slotRows }, (_value, slotIndex) => ({
+      id: `${platform.id}:slot-${slotIndex + 1}`,
+      x: platform.x + 40 + slotIndex % slotColumns * 80,
+      y: platform.y + 40 + Math.floor(slotIndex / slotColumns) * 80
+    }));
+    context.save();
+    context.fillStyle = "rgba(1,5,9,0.74)";
+    context.beginPath();
+    context.roundRect(platform.x + 7, platform.y + 9, platform.width, platform.height, 12);
+    context.fill();
+
+    const pad = context.createLinearGradient(platform.x, platform.y, platform.x + platform.width, platform.y + platform.height);
+    pad.addColorStop(0, "#607789");
+    pad.addColorStop(0.42, "#3b4e5d");
+    pad.addColorStop(1, "#1c2832");
+    context.fillStyle = pad;
+    context.beginPath();
+    context.roundRect(platform.x, platform.y, platform.width, platform.height, 12);
+    context.fill();
+    context.strokeStyle = `rgba(108,224,255,${0.32 + pulse * 0.2})`;
+    context.lineWidth = 2;
+    context.stroke();
+
+    slots.forEach((slot, slotIndex) => {
+      const occupied = state.towers.some(tower =>
+        tower.metroSlotId75 === slot.id
+        || tower.buildingSlotId === slot.id
+      );
+      const deck = {
+        x: slot.x - 36,
+        y: slot.y - 36,
+        width: 72,
+        height: 72
+      };
+      context.fillStyle = occupied
+        ? "rgba(20,31,38,0.62)"
+        : "rgba(30,55,64,0.72)";
+      context.beginPath();
+      context.roundRect(deck.x, deck.y, deck.width, deck.height, 8);
+      context.fill();
+      context.strokeStyle = occupied
+        ? "rgba(129,153,163,0.34)"
+        : `rgba(126,229,255,${0.42 + pulse * 0.28})`;
+      context.lineWidth = 2;
+      context.stroke();
+      context.strokeStyle = occupied
+        ? "rgba(179,197,202,0.12)"
+        : "rgba(192,246,255,0.24)";
+      context.lineWidth = 1;
+      context.beginPath();
+      context.moveTo(slot.x - 21, slot.y);
+      context.lineTo(slot.x + 21, slot.y);
+      context.moveTo(slot.x, slot.y - 21);
+      context.lineTo(slot.x, slot.y + 21);
+      context.stroke();
+      if (!occupied) {
+        context.fillStyle = "rgba(213,249,255,0.7)";
+        context.font = "800 8px Inter, sans-serif";
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText(String(slotIndex + 1), slot.x, slot.y);
+      }
+    });
+
+    context.fillStyle = "rgba(6,14,21,0.94)";
+    context.beginPath();
+    context.roundRect(platform.x + 13, platform.y - 13, platform.width - 26, 20, 6);
+    context.fill();
+    context.fillStyle = "rgba(218,239,247,0.9)";
+    context.font = "800 8px Inter, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(
+      `${platform.stationCode} ${platform.id.includes("north") ? "NORTH" : "SOUTH"} - 2x4 TOWER DECK`,
+      platform.x + platform.width * 0.5,
+      platform.y - 3
+    );
+    context.restore();
+  }
+
+  function drawMetroStationSign74(station) {
+    const half = station.width * 0.5;
+    context.save();
+    context.translate(station.x, station.y);
+    context.fillStyle = "rgba(4,11,18,0.98)";
+    context.beginPath();
+    context.roundRect(-half + 18, -216, Math.min(190, station.width - 36), 32, 9);
+    context.fill();
+    context.strokeStyle = station.final ? "rgba(111,231,255,0.58)" : "rgba(111,181,217,0.36)";
+    context.lineWidth = 1.5;
+    context.stroke();
+    context.fillStyle = station.final ? "rgba(141,240,255,0.98)" : "rgba(231,240,245,0.94)";
+    context.font = "800 12px Inter, sans-serif";
+    context.textAlign = "left";
+    context.textBaseline = "middle";
+    context.fillText(`${station.code}  ${station.name}`, -half + 30, -199);
+    if (station.final) {
+      context.fillStyle = "rgba(106,228,255,0.18)";
+      context.beginPath();
+      context.arc(half - 42, 0, 66, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = "rgba(113,232,255,0.38)";
+      context.lineWidth = 2;
+      context.stroke();
+    }
+    context.restore();
+  }
+
+  function traceMetroOffset74(route, offset) {
+    context.beginPath();
+    route.forEach((point, index) => {
+      const previous = route[Math.max(0, index - 1)];
+      const next = route[Math.min(route.length - 1, index + 1)];
+      const dx = next.x - previous.x;
+      const dy = next.y - previous.y;
+      const length = Math.max(1, Math.hypot(dx, dy));
+      const x = point.x - dy / length * offset;
+      const y = point.y + dx / length * offset;
+      if (index === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    });
+  }
+
+  function drawMetroTracks74(route) {
+    context.save();
+    context.lineCap = "round";
+    context.lineJoin = "round";
+
+    for (let progress = 0.008; progress < 0.995; progress += 0.014) {
+      const before = samplePath(Math.max(0, progress - 0.0025), 0);
+      const point = samplePath(progress, 0);
+      const after = samplePath(Math.min(1, progress + 0.0025), 0);
+      const dx = after.x - before.x;
+      const dy = after.y - before.y;
+      const length = Math.max(1, Math.hypot(dx, dy));
+      const nx = -dy / length;
+      const ny = dx / length;
+      context.strokeStyle = "rgba(111,89,70,0.92)";
+      context.lineWidth = 5;
+      context.beginPath();
+      context.moveTo(point.x - nx * 27, point.y - ny * 27);
+      context.lineTo(point.x + nx * 27, point.y + ny * 27);
+      context.stroke();
+    }
+
+    [-14, 14].forEach(offset => {
+      traceMetroOffset74(route, offset);
+      context.strokeStyle = "rgba(7,10,14,0.94)";
+      context.lineWidth = 8;
+      context.stroke();
+      traceMetroOffset74(route, offset);
+      context.strokeStyle = "rgba(173,194,205,0.9)";
+      context.lineWidth = 4;
+      context.stroke();
+      traceMetroOffset74(route, offset - 1.2);
+      context.strokeStyle = "rgba(239,247,250,0.28)";
+      context.lineWidth = 1.2;
+      context.stroke();
+    });
+
+    traceMetroOffset74(route, 0);
+    context.setLineDash([8, 18]);
+    context.strokeStyle = "rgba(105,220,249,0.18)";
+    context.lineWidth = 2;
+    context.stroke();
+    context.setLineDash([]);
+    context.restore();
+  }
+
+  function randomShatteredRoute74() {
+    if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+      try {
+        const value = new Uint32Array(1);
+        crypto.getRandomValues(value);
+        return value[0] % 3;
+      } catch {
+        // Math.random remains available in browsers without secure random access.
+      }
+    }
+    return Math.floor(Math.random() * 3);
+  }
+
+  globalThis.__bioCorePass74 = {
+    route: METRO_ROUTE_74,
+    stations: METRO_STATIONS_74,
+    platforms: METRO_PLATFORMS_74,
+    drawUndergroundBackdrop: drawUndergroundBackdrop74,
+    drawMetroTunnel: drawMetroTunnel74,
+    drawStationHall: drawMetroStationHall74,
+    drawBuildPlatform: drawMetroBuildPlatform74,
+    drawStationSign: drawMetroStationSign74,
+    drawTracks: drawMetroTracks74,
+    randomShatteredRoute: randomShatteredRoute74
+  };
+
 })();
 
 
@@ -8977,6 +12052,12 @@ function markTowerHit(enemy, tower) {
     return;
   }
   enemy.lastHitTower = tower;
+  // A direct Plasma hit must remain distinct from damage caused by the
+  // secondary death explosion. Research v133 uses this marker to stop a
+  // dense crowd from turning one legitimate kill into an unlimited chain.
+  if (tower.id === "plasma") {
+    enemy.researchLastPlasmaDamageKind124 = "direct";
+  }
 }
 
 function gainTowerExperience(tower, amount) {
@@ -9015,7 +12096,7 @@ function gainTowerExperience(tower, amount) {
       tower.chargeDuration = tower.pendingChargeDuration;
     }
     if (typeof pushBattleLog === "function") {
-      pushBattleLog(`${definition.name} reached level ${tower.level}`, tower.level >= TOWER_MAX_LEVEL ? "EVOLUTION READY" : "+COMBAT POWER", tower.level >= TOWER_MAX_LEVEL ? "core" : "");
+      pushBattleLog(`${definition.name} reached level ${tower.level}`, tower.level >= TOWER_MAX_LEVEL ? "APEX PROTOCOL" : "+COMBAT POWER", tower.level >= TOWER_MAX_LEVEL ? "core" : "");
     }
   }
 }
@@ -9106,7 +12187,11 @@ function gainTowerExperience(tower, amount) {
       });
       actionZone.appendChild(upgradeButton);
     } else if (choosingEvolution) {
-      let selectedEvolutionId = evolutionOptions[0].id;
+      const rememberedEvolutionId = tower.pendingEvolutionId && evolutionOptions.some(option => option.id === tower.pendingEvolutionId)
+        ? tower.pendingEvolutionId
+        : evolutionOptions[0].id;
+      let selectedEvolutionId = rememberedEvolutionId;
+      tower.pendingEvolutionId = selectedEvolutionId;
       actionZone.innerHTML = `
         <div class="reference-evolution-header">
           <b>Evolution Available</b>
@@ -9119,7 +12204,7 @@ function gainTowerExperience(tower, amount) {
       evolutionOptions.forEach((option, index) => {
         const card = document.createElement("button");
         card.type = "button";
-        card.className = `reference-evolution-card ${index === 0 ? "selected" : ""}`;
+        card.className = `reference-evolution-card ${option.id === selectedEvolutionId ? "selected" : ""}`;
         card.innerHTML = `
           <img alt="${option.name}" src="${svgData(evolutionThumbSvg(tower.id, option.id))}">
           <b>${option.name}</b>
@@ -9129,6 +12214,7 @@ function gainTowerExperience(tower, amount) {
           event.preventDefault();
           event.stopPropagation();
           selectedEvolutionId = option.id;
+          tower.pendingEvolutionId = option.id;
           cards.forEach(item => item.classList.remove("selected"));
           card.classList.add("selected");
         });
@@ -9142,6 +12228,7 @@ function gainTowerExperience(tower, amount) {
       chooseButton.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
+        tower.pendingEvolutionId = selectedEvolutionId;
         applyTowerEvolution(tower, selectedEvolutionId);
       });
       actionZone.appendChild(chooseButton);
@@ -9215,10 +12302,8 @@ function gainTowerExperience(tower, amount) {
   ];
 
   const antennaPosition = { x: 606, y: 136 };
-  const antennaRestoreCost = 90;
-  const antennaActivationCost = 40;
-  const antennaActiveDuration = 12;
-  const antennaCooldownDuration = 18;
+  const antennaRestoreCost = 35;
+  const antennaDrainPerSecond = 1;
 
   const orbitalHighwayMap = {
     id: "orbitalHighway",
@@ -9230,12 +12315,12 @@ function gainTowerExperience(tower, amount) {
     biome: "Orbital Transit Causeway",
     battleTheme: "orbital",
     risk: "High",
-    reward: "12 Technology Cores, anti-air relay access route",
+    reward: "2 Technology Cores, anti-air relay access route",
     terrain: "A long elevated highway with combat rooftops on both sides of the main road.",
     threats: "Heavy Sky Wasp swarms and armored Sky Mantas use a separate aerial corridor above the ground route.",
     mechanicTitle: "Air Superiority",
-    mechanicText: "Ground enemies use the highway while flying monsters enter through a separate aerial corridor. Restore and activate the old anti-air antenna to improve tracking against airborne targets.",
-    introText: "The highway carries ground packs in a nearly straight line, but the infected air corridor is active above it. Restore the anti-air antenna for 90 materials. Each activation costs 40 materials and temporarily marks flying enemies, reduces Plasma misses and increases tower damage against airborne targets.",
+    mechanicText: "Ground enemies use the highway while flying monsters enter through a separate aerial corridor. Restore the old anti-air antenna, then switch it on or off from its information panel. While enabled it consumes 1 material each second and improves tracking against airborne targets.",
+    introText: "The highway carries ground packs in a nearly straight line, but the infected air corridor is active above it. Restore the anti-air antenna for 35 materials. After repair, switch it on from the information panel. It consumes 1 material per second while enabled, marks flying enemies, reduces Plasma misses and increases tower damage against airborne targets.",
     battleCamera: { zoom: 0.78, offsetX: 0, offsetY: -48 },
     planetX: 48,
     planetY: 25,
@@ -9258,8 +12343,8 @@ function gainTowerExperience(tower, amount) {
     if (!state.orbitalHighwayAntenna) {
       state.orbitalHighwayAntenna = {
         restored: false,
-        activeTimer: 0,
-        cooldown: 0,
+        enabled: false,
+        drainAccumulator: 0,
         hover: false
       };
     }
@@ -9276,17 +12361,8 @@ function gainTowerExperience(tower, amount) {
     }
 
     const antenna = ensureOrbitalAntennaState();
-    const active = antenna.activeTimer > 0;
-    const ready = antenna.restored && antenna.cooldown <= 0;
-    const activeBucket = Math.ceil(antenna.activeTimer * 4) / 4;
-    const cooldownBucket = Math.ceil(antenna.cooldown * 4) / 4;
-    const signature = [
-      antenna.restored ? 1 : 0,
-      activeBucket.toFixed(2),
-      cooldownBucket.toFixed(2),
-      state.coins
-    ].join("|");
-
+    const active = Boolean(antenna.restored && antenna.enabled && state.coins > 0);
+    const signature = [antenna.restored ? 1 : 0, antenna.enabled ? 1 : 0, Math.floor(state.coins)].join("|");
     if (!force && signature === antennaInspectorSignature) {
       return;
     }
@@ -9295,10 +12371,8 @@ function gainTowerExperience(tower, amount) {
     const stateLine = !antenna.restored
       ? `RESTORE - ${antennaRestoreCost}`
       : active
-        ? `ACTIVE ${antenna.activeTimer.toFixed(1)}s`
-        : antenna.cooldown > 0
-          ? `COOLDOWN ${antenna.cooldown.toFixed(1)}s`
-          : `ACTIVATE - ${antennaActivationCost}`;
+        ? `ENABLED - ${antennaDrainPerSecond} MATERIAL / SEC`
+        : `DISABLED - NO MATERIAL DRAIN`;
 
     ui.towerInspector.classList.remove("evolution-open");
     ui.towerInspector.innerHTML = `
@@ -9310,10 +12384,10 @@ function gainTowerExperience(tower, amount) {
           <div class="reference-tower-name">Anti-Air Relay</div>
           <div class="reference-tower-level">MAP STRUCTURE <span class="tower-level-pips"><i class="filled"></i><i class="filled"></i><i></i></span></div>
           <div class="reference-stat-list">
-            <div><span>STATUS</span><strong>${!antenna.restored ? 'OFFLINE' : active ? 'ONLINE' : antenna.cooldown > 0 ? 'COOLING' : 'READY'}</strong></div>
-            <div><span>AIR LOCK</span><strong>+25%</strong></div>
+            <div><span>STATUS</span><strong>${!antenna.restored ? 'OFFLINE' : active ? 'ENABLED' : 'DISABLED'}</strong></div>
+            <div><span>AIR DAMAGE</span><strong>${active ? '+25%' : 'OFF'}</strong></div>
             <div><span>PLASMA MISS</span><strong>${active ? '5%' : '32%'}</strong></div>
-            <div><span>UPTIME</span><strong>${antennaActiveDuration}s</strong></div>
+            <div><span>DRAIN</span><strong>${active ? '1 / SEC' : '0 / SEC'}</strong></div>
           </div>
         </div>
       </section>
@@ -9322,7 +12396,7 @@ function gainTowerExperience(tower, amount) {
           <b>Orbital Highway Utility</b>
           <span>${stateLine}</span>
         </div>
-        <div class="reference-status-copy">Restore the relay, then activate it with materials. While active it highlights flying enemies, reduces Plasma misses against them, prioritizes airborne targets and increases tower damage to air units.</div>
+        <div class="reference-status-copy">While enabled, the relay highlights flying enemies, reduces Plasma misses, prioritizes air targets and increases tower damage against airborne enemies. It automatically switches off when materials reach zero.</div>
       </section>
     `;
 
@@ -9333,16 +12407,15 @@ function gainTowerExperience(tower, amount) {
     actionButton.textContent = !antenna.restored
       ? `Restore ${antennaRestoreCost}`
       : active
-        ? 'Relay Active'
-        : antenna.cooldown > 0
-          ? `Cooldown ${antenna.cooldown.toFixed(1)}s`
-          : `Activate ${antennaActivationCost}`;
-    actionButton.disabled = active || (antenna.restored && antenna.cooldown > 0);
+        ? 'Switch Off'
+        : 'Switch On';
+    actionButton.disabled = !antenna.restored ? state.coins < antennaRestoreCost : (!active && state.coins < 1);
     actionButton.addEventListener('click', event => {
       event.preventDefault();
       event.stopPropagation();
       interactWithOrbitalAntenna();
       antennaInspectorSignature = "";
+      syncUI();
       buildMapStructureInspector(true);
     });
     actionZone.appendChild(actionButton);
@@ -9352,7 +12425,8 @@ function gainTowerExperience(tower, amount) {
   }
 
   function orbitalAntennaActive() {
-    return currentMap().id === "orbitalHighway" && (ensureOrbitalAntennaState().activeTimer || 0) > 0;
+    const antenna = ensureOrbitalAntennaState();
+    return currentMap().id === "orbitalHighway" && antenna.restored && antenna.enabled && state.coins > 0;
   }
 
   function orbitalHighwayWaveGroups(waveIndex) {
@@ -9379,7 +12453,8 @@ function gainTowerExperience(tower, amount) {
       });
     }
 
-    return [...base, ...airGroups];
+    const groups = [...base, ...airGroups];
+    return survivalWaveGroups(waveIndex, groups);
   }
 
   const previousActivePathDefinitions = activePathDefinitions;
@@ -9505,8 +12580,8 @@ function gainTowerExperience(tower, amount) {
     }
 
     const antenna = ensureOrbitalAntennaState();
-    const active = antenna.activeTimer > 0;
-    const ready = antenna.restored && antenna.cooldown <= 0;
+    const active = Boolean(antenna.restored && antenna.enabled && state.coins > 0);
+    const ready = antenna.restored && !active;
     const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.006);
 
     context.save();
@@ -9773,29 +12848,29 @@ function gainTowerExperience(tower, amount) {
       }
       state.coins -= antennaRestoreCost;
       antenna.restored = true;
-      antenna.cooldown = 0;
-      pushBattleLog("Anti-air relay restored", "ONLINE", "core");
+      antenna.enabled = false;
+      antenna.drainAccumulator = 0;
+      pushBattleLog("Anti-air relay restored", "READY", "core");
       syncUI();
       return;
     }
 
-    if (antenna.activeTimer > 0) {
-      pushBattleLog("Anti-air relay", `${antenna.activeTimer.toFixed(1)}s active`, "core");
-      return;
-    }
-    if (antenna.cooldown > 0) {
-      pushBattleLog("Anti-air relay cooling", `${antenna.cooldown.toFixed(1)}s`, "");
-      return;
-    }
-    if (state.coins < antennaActivationCost) {
-      pushBattleLog("Anti-air relay", `Need ${antennaActivationCost} materials`, "danger");
+    if (antenna.enabled) {
+      antenna.enabled = false;
+      antenna.drainAccumulator = 0;
+      pushBattleLog("Anti-air relay", "SWITCHED OFF", "");
+      syncUI();
       return;
     }
 
-    state.coins -= antennaActivationCost;
-    antenna.activeTimer = antennaActiveDuration;
-    antenna.cooldown = antennaCooldownDuration;
-    pushBattleLog("Air targets illuminated", "+25% DAMAGE", "core");
+    if (state.coins < 1) {
+      pushBattleLog("Anti-air relay", "Need at least 1 material", "danger");
+      return;
+    }
+
+    antenna.enabled = true;
+    antenna.drainAccumulator = 0;
+    pushBattleLog("Air targets illuminated", "RELAY ENABLED", "core");
     syncUI();
   }
 
@@ -9843,8 +12918,25 @@ function gainTowerExperience(tower, amount) {
     }
     const antenna = ensureOrbitalAntennaState();
     const dt = delta * state.speed;
-    antenna.activeTimer = Math.max(0, antenna.activeTimer - dt);
-    antenna.cooldown = Math.max(0, antenna.cooldown - dt);
+    if (antenna.restored && antenna.enabled) {
+      antenna.drainAccumulator = (antenna.drainAccumulator || 0) + dt;
+      while (antenna.drainAccumulator >= 1 && antenna.enabled) {
+        antenna.drainAccumulator -= 1;
+        if (state.coins >= antennaDrainPerSecond) {
+          state.coins = Math.max(0, state.coins - antennaDrainPerSecond);
+        } else {
+          antenna.enabled = false;
+          antenna.drainAccumulator = 0;
+          pushBattleLog("Anti-air relay", "DISABLED - NO MATERIALS", "danger");
+        }
+      }
+      if (state.coins <= 0 && antenna.enabled) {
+        antenna.enabled = false;
+        antenna.drainAccumulator = 0;
+        pushBattleLog("Anti-air relay", "DISABLED - NO MATERIALS", "danger");
+      }
+      syncUI();
+    }
     if (state.selectedMapStructure?.id === "orbitalAntenna") {
       buildMapStructureInspector(false);
     }
@@ -9856,8 +12948,8 @@ function gainTowerExperience(tower, amount) {
     state.selectedMapStructure = null;
     state.orbitalHighwayAntenna = {
       restored: false,
-      activeTimer: 0,
-      cooldown: 0,
+      enabled: false,
+      drainAccumulator: 0,
       hover: false
     };
   };
@@ -9870,6 +12962,142 @@ function gainTowerExperience(tower, amount) {
     buildMapList();
   }
 })();
+
+/* === Pass 74 final activation after all legacy map passes === */
+globalThis.__activateBioCorePass74 = function activateBioCorePass74() {
+  const pass74 = globalThis.__bioCorePass74;
+  if (!pass74) return;
+
+  const brokenMetro = mapDefinitions.find(map => map.id === "brokenMetro");
+  if (brokenMetro) {
+    brokenMetro.type = "Underground Station Defense";
+    brokenMetro.biome = "Abandoned Metro Interior";
+    brokenMetro.reward = "3 Technology Cores, reinforced station platforms";
+    brokenMetro.terrain = "The entire battle takes place below ground along a curved rail line connecting four abandoned stations. The reactor stands inside the final terminal.";
+    brokenMetro.threats = "Enemy groups use long rail bends and rush through the open station halls toward the terminal base.";
+    brokenMetro.mechanicTitle = "Station Platforms";
+    brokenMetro.mechanicText = "Each side of every station contains eight fixed full-size 80x80 tower sockets arranged as two rows by four columns. Every station therefore supports sixteen towers while preserving its range bonus.";
+    brokenMetro.introText = "You are defending the metro from inside the network. Use the 2x4 socket deck on the north side and the matching 2x4 deck on the south side of each station. Towers snap to the socket centers at full 1:1 scale. The reactor is installed at the end of the final station, and every enemy remains visible along the full route.";
+    brokenMetro.battleCamera = { zoom: 0.68, offsetX: -18, offsetY: -10 };
+  }
+
+  const activePathsBefore74Final = activePathDefinitions;
+  activePathDefinitions = function activePathDefinitionsPass74Final() {
+    if (currentMap()?.id === "brokenMetro") return pass74.route;
+    return activePathsBefore74Final();
+  };
+
+  const activeBuildingsBefore74Final = activeBuildingDefinitions;
+  activeBuildingDefinitions = function activeBuildingDefinitionsPass74Final() {
+    if (currentMap()?.id === "brokenMetro") return pass74.platforms;
+    return activeBuildingsBefore74Final();
+  };
+
+  const drawMapBefore74Final = drawMap;
+  drawMap = function drawMapPass74Final() {
+    if (currentMap()?.id !== "brokenMetro") {
+      drawMapBefore74Final();
+      return;
+    }
+    pass74.drawUndergroundBackdrop();
+    pass74.drawMetroTunnel(pass74.route[0]);
+    pass74.stations.forEach(pass74.drawStationHall);
+    pass74.platforms.forEach(pass74.drawBuildPlatform);
+    pass74.stations.forEach(pass74.drawStationSign);
+  };
+
+  const drawPathBefore74Final = drawPath;
+  drawPath = function drawPathPass74Final() {
+    if (currentMap()?.id !== "brokenMetro") {
+      drawPathBefore74Final();
+      return;
+    }
+    pass74.drawTracks(pass74.route[0]);
+  };
+
+  const updateEnemiesBefore74Final = updateEnemies;
+  updateEnemies = function updateEnemiesPass74Final(dt) {
+    if (currentMap()?.id === "brokenMetro") {
+      state.enemies.forEach(enemy => { enemy.underground = false; });
+    }
+    updateEnemiesBefore74Final(dt);
+    if (currentMap()?.id === "brokenMetro") {
+      state.enemies.forEach(enemy => { enemy.underground = false; });
+    }
+  };
+
+  const drawEnemiesBefore74Final = drawEnemies;
+  drawEnemies = function drawEnemiesPass74Final() {
+    if (currentMap()?.id === "brokenMetro") {
+      state.enemies.forEach(enemy => { enemy.underground = false; });
+    }
+    drawEnemiesBefore74Final();
+  };
+
+  const spawnEnemyBefore74Final = spawnEnemy;
+  spawnEnemy = function spawnEnemyPass74Final(type, routeIndex = 0) {
+    if (currentMap()?.id !== "shatteredDistrict") {
+      spawnEnemyBefore74Final(type, routeIndex);
+      return;
+    }
+
+    const actualRoute = pass74.randomShatteredRoute();
+    const enemyCountBefore = state.enemies.length;
+    spawnEnemyBefore74Final(type, actualRoute);
+    if (state.enemies.length > enemyCountBefore) {
+      const enemy = state.enemies[state.enemies.length - 1];
+      enemy.routeIndex = actualRoute;
+      enemy.pos = samplePath(enemy.progress || 0, actualRoute);
+      enemy.shatteredRouteLocked = actualRoute;
+      const district = state.shatteredDistrict || (state.shatteredDistrict = {});
+      if (!Array.isArray(district.actualRouteCounts)) district.actualRouteCounts = [0, 0, 0];
+      district.actualRouteCounts[actualRoute] += 1;
+    }
+  };
+
+  const startWaveBefore74Final = startWave;
+  startWave = function startWavePass74Final() {
+    const isShattered = currentMap()?.id === "shatteredDistrict";
+    const wasRunning = state.runningWave;
+    if (isShattered) {
+      const district = state.shatteredDistrict || (state.shatteredDistrict = {});
+      district.actualRouteCounts = [0, 0, 0];
+    }
+    startWaveBefore74Final();
+    if (isShattered && !wasRunning && state.runningWave && state.runMode !== "campaign") {
+      pushBattleLog(`Wave ${state.wave + 1}`, "INDEPENDENT RANDOM ROUTES", "");
+    }
+  };
+
+  const buildCampaignMapBefore74Final = buildCampaignMapV2;
+  buildCampaignMapV2 = function buildCampaignMapV2Pass74Final() {
+    buildCampaignMapBefore74Final();
+    if (!state.campaignBriefingOpen || currentMap()?.id !== "brokenMetro") return;
+    const difficulty = currentDifficulty();
+    const missionNumber = Math.max(1, mapDefinitions.findIndex(map => map.id === "brokenMetro") + 1);
+    ui.campaignKicker.textContent = `Chapter III - Underground Defense · Mission ${missionNumber}/${mapDefinitions.length}`;
+    ui.campaignMapText.innerHTML = `
+      <span><b>Mission length:</b> ${currentMap().wavesToWin} waves · approximately 18-22 min</span>
+      <span><b>Difficulty:</b> fixed sector rating x${(currentMap().difficulty * difficulty.multiplier).toFixed(2)}</span>
+      <span><b>Location:</b> the entire battle takes place inside an abandoned underground metro network.</span>
+      <span><b>Route:</b> ${currentMap().terrain}</span>
+      <span><b>Threats:</b> ${currentMap().threats}</span>
+      <span class="campaign-mechanic"><b>Map mechanic:</b> ${currentMap().mechanicText}</span>
+      <span class="campaign-mechanic"><b>Training focus:</b> use the eight fixed sockets in each 2x4 station deck for overlapping fire across the long rail bends.</span>
+      <span><b>Recommended systems:</b> Sniper on elevated terminal platforms, Frost at station entrances and Cannon along the central bends.</span>
+      <span><b>Base:</b> the BioCore reactor is installed inside the final station at the end of the line.</span>
+      <span><b>Mission reward:</b> ${currentMap().reward}.</span>
+    `;
+  };
+
+  if (state.selectedMapStructure?.id === "tunnelScanner") state.selectedMapStructure = null;
+  if (state.screen === "campaign") buildCampaignMapV2();
+  else if (state.screen === "menu") {
+    buildModeList();
+    buildDifficultyList();
+    buildMapList();
+  }
+};
 
 (() => {
   const previousDistanceToPath = distanceToPath;
@@ -9918,9 +13146,12 @@ function gainTowerExperience(tower, amount) {
       : [];
     const hasLockedEvolutions = tower.level >= TOWER_MAX_LEVEL && !tower.evolution && allEvolutionOptions.length > 0 && evolutionOptions.length === 0;
     const choosingEvolution = evolutionOptions.length > 0;
+    const frostControl = definition.id === "frost" ? Math.round((1 - frostSlowMultiplierForTower(tower, { flying: false })) * 100) : 0;
     const damage = definition.kind === "infrastructure"
       ? refineryConversionRatePerSecond().toFixed(1)
-      : Math.round(damageForTower(definition, tower));
+      : definition.id === "frost"
+        ? `${frostControl}%`
+        : Math.round(damageForTower(definition, tower));
     const range = definition.kind === "infrastructure"
       ? maxRefineryCount()
       : Math.round(towerRange(definition, tower));
@@ -9944,7 +13175,7 @@ function gainTowerExperience(tower, amount) {
           <div class="reference-tower-name">${definition.name}</div>
           <div class="reference-tower-level">${definition.kind === "infrastructure" ? "ENGINEERING" : `LVL ${tower.level} / ${TOWER_MAX_LEVEL}`} ${levelPips}</div>
           <div class="reference-stat-list">
-            <div><span>${definition.kind === "infrastructure" ? "CONVERT" : "DAMAGE"}</span><strong>${damage}</strong></div>
+            <div><span>${definition.kind === "infrastructure" ? "CONVERT" : definition.id === "frost" ? "SLOW" : "DAMAGE"}</span><strong>${damage}</strong></div>
             <div><span>${definition.kind === "infrastructure" ? "SLOTS" : "RANGE"}</span><strong>${range}</strong></div>
             <div><span>${definition.kind === "infrastructure" ? "YIELD" : "FIRE RATE"}</span><strong>${fireRate}</strong></div>
             <div><span>TARGET</span><strong>${target}</strong></div>
@@ -9971,10 +13202,14 @@ function gainTowerExperience(tower, amount) {
           <span>${tower.xp.toFixed(0)} / ${nextXp} XP</span>
         </div>
         <div class="tower-xp-track"><i style="width:${xpRatio * 100}%"></i></div>
-        <div class="reference-status-copy">This tower gains experience when it delivers the killing blow. Damage, range and firing speed improve automatically with each level.</div>
+        <div class="reference-status-copy">Combat towers gain experience from kills. Frost also gains support experience from enemies defeated while slowed. Frost levels improve control strength instead of damage, and slow cannot exceed its fixed cap.</div>
       `;
     } else if (choosingEvolution) {
-      let selectedEvolutionId = evolutionOptions[0].id;
+      const rememberedEvolutionId = tower.pendingEvolutionId && evolutionOptions.some(option => option.id === tower.pendingEvolutionId)
+        ? tower.pendingEvolutionId
+        : evolutionOptions[0].id;
+      let selectedEvolutionId = rememberedEvolutionId;
+      tower.pendingEvolutionId = selectedEvolutionId;
       actionZone.innerHTML = `
         <div class="reference-evolution-header">
           <b>Evolution Available</b>
@@ -9987,7 +13222,7 @@ function gainTowerExperience(tower, amount) {
       evolutionOptions.forEach((option, index) => {
         const card = document.createElement("button");
         card.type = "button";
-        card.className = `reference-evolution-card ${index === 0 ? "selected" : ""}`;
+        card.className = `reference-evolution-card ${option.id === selectedEvolutionId ? "selected" : ""}`;
         card.innerHTML = `
           <img alt="${option.name}" src="${svgData(evolutionThumbSvg(tower.id, option.id))}">
           <b>${option.name}</b>
@@ -9997,6 +13232,7 @@ function gainTowerExperience(tower, amount) {
           event.preventDefault();
           event.stopPropagation();
           selectedEvolutionId = option.id;
+          tower.pendingEvolutionId = option.id;
           cards.forEach(item => item.classList.remove("selected"));
           card.classList.add("selected");
         });
@@ -10010,6 +13246,7 @@ function gainTowerExperience(tower, amount) {
       chooseButton.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
+        tower.pendingEvolutionId = selectedEvolutionId;
         applyTowerEvolution(tower, selectedEvolutionId);
       });
       actionZone.appendChild(chooseButton);
@@ -10044,5 +13281,12313 @@ function gainTowerExperience(tower, amount) {
 
     state.inspectorTimer = 999;
     ui.towerInspector.classList.remove("hidden");
+  };
+})();
+
+
+/* === Pass 60: survival curve, frost control, full-map laser and score payout === */
+(() => {
+  const previousResetRunPass60 = resetRun;
+  resetRun = function resetRunPass60() {
+    previousResetRunPass60();
+    state.modifiers.frostSlowPower = state.modifiers.frostSlowPower || 1;
+    // Campaign and Endless now share the same 170-material starting economy.
+    state.coins += 30;
+  };
+})();
+
+/* === Pass 61: sustained antenna, campaign milestones, survival swarms and full arena selector === */
+(() => {
+  survivalWaveGroups = function survivalWaveGroupsPass61(waveIndex, sourceGroups) {
+    const source = (sourceGroups || []).map(group => ({ ...group }));
+    if (state.runMode !== "endless") {
+      return source;
+    }
+
+    if (waveIndex < 5) {
+      const earlyScale = 0.68 + waveIndex * 0.07;
+      return source.map(group => {
+        const boss = Boolean(enemyDefinitions[group.type]?.boss);
+        return {
+          ...group,
+          count: boss ? Math.max(1, Math.round(group.count * Math.min(1, earlyScale))) : Math.max(1, Math.round(group.count * earlyScale)),
+          gap: Math.max(0.2, group.gap / Math.min(1.18, Math.sqrt(Math.max(0.7, earlyScale))))
+        };
+      });
+    }
+
+    const assaultIndex = waveIndex - 5;
+    const countScale = Math.min(4.6, 1.35 * Math.pow(1.095, assaultIndex));
+    const gapCompression = Math.min(2.25, 1.15 + assaultIndex * 0.045);
+    const groups = source.map(group => {
+      const boss = Boolean(enemyDefinitions[group.type]?.boss);
+      return {
+        ...group,
+        count: boss
+          ? Math.max(1, Math.min(3, Math.round(group.count * Math.min(1.7, countScale))))
+          : Math.max(1, Math.round(group.count * countScale)),
+        gap: Math.max(0.11, group.gap / gapCompression)
+      };
+    });
+
+    groups.push({
+      type: "rush",
+      count: Math.min(72, 18 + assaultIndex * 4),
+      gap: Math.max(0.11, 0.22 - assaultIndex * 0.004)
+    });
+    if (waveIndex >= 7) {
+      groups.push({
+        type: "courier",
+        count: Math.min(38, 6 + (waveIndex - 7) * 2),
+        gap: Math.max(0.16, 0.36 - (waveIndex - 7) * 0.006)
+      });
+    }
+    if (waveIndex >= 9) {
+      groups.push({
+        type: "breaker",
+        count: Math.min(30, 4 + Math.floor((waveIndex - 9) * 1.5)),
+        gap: Math.max(0.24, 0.55 - (waveIndex - 9) * 0.009)
+      });
+    }
+    if (waveIndex >= 11) {
+      groups.push({
+        type: "shield",
+        count: Math.min(20, 2 + Math.floor((waveIndex - 11) * 0.8)),
+        gap: Math.max(0.34, 0.78 - (waveIndex - 11) * 0.012)
+      });
+    }
+    if (waveIndex >= 14) {
+      groups.push({
+        type: "van",
+        count: Math.min(18, 3 + Math.floor((waveIndex - 14) * 0.65)),
+        gap: Math.max(0.3, 0.68 - (waveIndex - 14) * 0.01)
+      });
+    }
+    return groups;
+  };
+
+  spawnEnemy = function spawnEnemyPass61(type, routeIndex = 0) {
+    const definition = enemyDefinitions[type];
+    const campaignDifficulty = state.runMode === "campaign" ? currentDifficulty().multiplier : 1;
+    const waveIndex = Math.max(0, state.wave);
+    const endless = state.runMode === "endless";
+    const healthGrowth = endless
+      ? waveIndex < 5
+        ? 0.78 + waveIndex * 0.055
+        : 1.08 * Math.pow(1.075, waveIndex - 5)
+      : 1 + waveIndex * 0.12;
+    const speedGrowth = endless
+      ? waveIndex < 5
+        ? 0.9 + waveIndex * 0.02
+        : Math.min(1.58, 1.02 + (waveIndex - 5) * 0.016)
+      : Math.min(1.28, 1 + waveIndex * 0.006);
+    const damageGrowth = endless
+      ? waveIndex < 5
+        ? 0.82 + waveIndex * 0.035
+        : 1.04 + (waveIndex - 5) * 0.06
+      : 1 + waveIndex * 0.018;
+    const armorGrowth = endless
+      ? Math.min(0.28, Math.max(0, waveIndex - 7) * 0.007)
+      : Math.min(0.12, Math.max(0, waveIndex - 10) * 0.003);
+    const waveScale = healthGrowth * currentMap().difficulty * campaignDifficulty;
+    state.enemies.push({
+      ...definition,
+      type,
+      hp: Math.round(definition.hp * waveScale),
+      maxHp: Math.round(definition.hp * waveScale),
+      speed: definition.speed * speedGrowth,
+      damage: Math.max(1, Math.round(definition.damage * damageGrowth)),
+      armor: definition.armor ? Math.min(0.5, definition.armor + armorGrowth) : definition.armor,
+      progress: 0,
+      slowTimer: 0,
+      slowMultiplier: 1,
+      freezeTimer: 0,
+      freezeCooldown: 0,
+      phaseTimer: 0,
+      splitDepth: 0,
+      routeIndex,
+      pos: samplePath(0, routeIndex)
+    });
+  };
+
+  nextWaveDraft = function nextWaveDraftPass61() {
+    if (state.runMode !== "endless") {
+      return null;
+    }
+    if (state.wave > 0 && state.wave % 5 === 0) {
+      return { type: "randomTower", title: "Emergency Tower Drop" };
+    }
+    if (state.wave % 10 === 0 && state.wave > 0) {
+      return { type: "perks", title: "Commander Perk" };
+    }
+    return { type: "perks", title: "Wave Upgrade" };
+  };
+
+  function showRandomTowerReward() {
+    ui.perkModal.dataset.draftType = "random-tower";
+    ui.towerInspector.classList.add("hidden");
+    const eligible = Object.values(towerDefinitions).filter(definition =>
+      definition.kind !== "infrastructure" &&
+      definition.id !== "plasma" &&
+      isTowerEligibleForDraft(definition) &&
+      !state.runUnlockedTowers[definition.id]
+    );
+
+    if (!eligible.length) {
+      showPerks(state.wave % 10 === 0 ? "Commander Perk" : "All Towers Acquired - Choose Upgrade");
+      return;
+    }
+
+    const definition = eligible[Math.floor(Math.random() * eligible.length)];
+    ui.perkTitle.textContent = "Random Tower Reinforcement";
+    ui.perkChoices.classList.remove("four-choice");
+    ui.perkChoices.innerHTML = "";
+
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "perk perk-unlock random-tower-drop";
+    card.innerHTML = `
+      <small>WAVE ${state.wave} REINFORCEMENT</small>
+      <img alt="${definition.name}" src="${svgData(towerThumbSvg(definition.id))}">
+      <b>${definition.name}</b>
+      <span>${definition.role}: ${definition.description}</span>
+      <em>Click to add this tower to the current survival run.</em>
+    `;
+    card.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      state.runUnlockedTowers[definition.id] = true;
+      pushBattleLog(`${definition.name} reinforcement received`, "NEW TOWER", "core");
+      ui.perkModal.classList.add("hidden");
+      ui.perkModal.dataset.draftType = "";
+      buildTowerBar();
+      if (state.wave % 10 === 0) {
+        showPerks("Commander Perk");
+      } else {
+        queueNextWave();
+      }
+      syncUI();
+    });
+    ui.perkChoices.appendChild(card);
+    ui.perkModal.classList.remove("hidden");
+  }
+
+  function registerCampaignMilestone() {
+    const map = currentMap();
+    const mapIndex = mapDefinitions.findIndex(item => item.id === map.id);
+    const difficultyIndex = difficultyDefinitions.findIndex(item => item.id === state.selectedDifficultyId);
+    profile.completedDifficultyMaps = profile.completedDifficultyMaps || {};
+    const previousCompleted = completedMapsForCurrentDifficulty();
+    const isFirstClear = mapIndex + 1 > previousCompleted;
+
+    if (!isFirstClear) {
+      pushBattleLog(`${map.name} milestone`, `WAVE ${map.wavesToWin}`, "core");
+      return;
+    }
+
+    profile.completedDifficultyMaps[state.selectedDifficultyId] = Math.max(previousCompleted, mapIndex + 1);
+    profile.completedMaps = Math.max(profile.completedMaps || 0, mapIndex + 1);
+    if (profile.completedDifficultyMaps[state.selectedDifficultyId] >= mapDefinitions.length) {
+      profile.completedDifficulties = Math.max(profile.completedDifficulties || 0, difficultyIndex + 1);
+    }
+    state.currentCampaignNodeId = map.id;
+    profile.currentCampaignNodeId = map.id;
+
+    let abilityText = "";
+    if (map.abilityUnlock && !profile.unlockedAbilities?.[map.abilityUnlock]) {
+      profile.unlockedAbilities = profile.unlockedAbilities || {};
+      profile.unlockedAbilities[map.abilityUnlock] = true;
+      abilityText = abilityDefinitions[map.abilityUnlock]?.name || "Ability Protocol";
+    }
+
+    const milestoneCores = Math.max(1, reducedCorePayout(map.medalReward, true));
+    profile.medals += milestoneCores;
+    saveProfile();
+    pushBattleLog("Campaign route unlocked", `+${milestoneCores} CORE`, "core");
+    if (abilityText) {
+      pushBattleLog("Protocol unlocked", abilityText, "core");
+    }
+  }
+
+  completeWave = function completeWavePass61() {
+    const completedWave = state.wave + 1;
+    const biomassReward = (10 + completedWave * 2) / 10;
+    state.runningWave = false;
+    state.wave = completedWave;
+    state.biomass += biomassReward;
+    state.medals += state.wave % 5 === 0 ? 3 : 1;
+    ui.startWave.disabled = false;
+    pushBattleLog(`Wave ${completedWave} cleared`, `+${biomassReward}`, "");
+
+    if (state.runMode === "campaign" && state.wave === currentMap().wavesToWin) {
+      registerCampaignMilestone();
+      pushBattleLog("Defense continues", "UNLIMITED WAVES", "");
+    }
+    if (state.selectedPlacedTower) {
+      buildTowerInspector();
+    }
+
+    const nextDraft = nextWaveDraft();
+    if (state.runMode === "campaign") {
+      state.pendingTechCore = null;
+      state.pendingDraftAfterCore = null;
+    }
+    if (state.pendingTechCore) {
+      state.pendingDraftAfterCore = nextDraft;
+      showTechCoreDraft(state.pendingTechCore);
+      state.pendingTechCore = null;
+      return;
+    }
+
+    if (nextDraft) {
+      if (nextDraft.type === "randomTower") {
+        showRandomTowerReward();
+      } else if (nextDraft.type === "towerUnlock") {
+        showTowerUnlockChoices();
+      } else {
+        showPerks(nextDraft.title);
+      }
+    } else {
+      queueNextWave();
+    }
+    syncUI();
+  };
+
+  const previousResetRunPass61 = resetRun;
+  resetRun = function resetRunPass61() {
+    previousResetRunPass61();
+    state.campaignMilestoneAwarded = false;
+  };
+
+  buildEndlessMapCards = function buildEndlessMapCardsPass61(endlessVariant) {
+    return mapDefinitions.map((map, index) => {
+      const scoreKey = `${endlessVariant.scoreKey}_${map.id}`;
+      const score = profile[scoreKey] || 0;
+      const active = state.selectedMapId === map.id;
+      const glyphs = ["◎", "⇆", "⌁", "✦", "⬡", "⌬"];
+      const glyph = glyphs[index % glyphs.length];
+      return `
+        <button class="endless-map-card ${active ? "active" : ""}" data-map-id="${map.id}" type="button">
+          <i class="endless-map-card-glyph" aria-hidden="true">${glyph}</i>
+          <span class="endless-map-card-copy">
+            <small>${map.type || "SURVIVAL SECTOR"} · ${map.risk || "UNKNOWN"}</small>
+            <b>${map.name}</b>
+            <em>${map.mechanicTitle || map.biome || "Standard Defense"}</em>
+          </span>
+          <strong><span>BEST</span>${Math.round(score)}</strong>
+        </button>
+      `;
+    }).join("");
+  };
+
+  bindEndlessMapCards = function bindEndlessMapCardsPass61() {
+    ui.selectedMapReward.querySelectorAll(".endless-map-card").forEach(button => {
+      button.addEventListener("click", () => {
+        state.selectedMapId = button.dataset.mapId;
+        buildMapList();
+      });
+    });
+  };
+
+  buildMapList = function buildMapListPass61() {
+    const map = currentMap();
+    const difficulty = currentDifficulty();
+    const endlessVariant = endlessVariantDefinitions.find(item => item.id === state.endlessVariantId) || endlessVariantDefinitions[0];
+    ui.mainMenu?.classList.toggle("survival-map-menu", state.runMode === "endless");
+
+    if (state.runMode === "endless") {
+      const scoreKey = `${endlessVariant.scoreKey}_${map.id}`;
+      const bestScore = profile[scoreKey] || 0;
+      ui.selectedMapKicker.textContent = "Survival Map Selection";
+      ui.selectedMapName.textContent = map.name;
+      ui.selectedMapReward.innerHTML = `
+        <div class="survival-map-selector">
+          <div class="survival-map-selector-head">
+            <span>${endlessVariant.name} Survival</span>
+            <b>Choose a battlefield</b>
+            <p>${endlessVariant.text}</p>
+          </div>
+          <div class="endless-map-list">${buildEndlessMapCards(endlessVariant)}</div>
+          <article class="survival-map-briefing">
+            <div>
+              <small>${map.type || "SURVIVAL SECTOR"}</small>
+              <strong>${map.name}</strong>
+              <span>${map.biome || "Unknown region"}</span>
+            </div>
+            <dl>
+              <div><dt>Risk</dt><dd>${map.risk || "Unknown"}</dd></div>
+              <div><dt>Best score</dt><dd>☠ ${Math.round(bestScore)}</dd></div>
+              <div><dt>Map mechanic</dt><dd>${map.mechanicTitle || "Standard Defense"}</dd></div>
+            </dl>
+            <p>${map.mechanicText || map.terrain || "Hold the route for as long as possible."}</p>
+          </article>
+        </div>
+      `;
+      bindEndlessMapCards();
+    } else {
+      ui.selectedMapKicker.textContent = "Campaign Command";
+      ui.selectedMapName.textContent = `${difficulty.name} Campaign`;
+      ui.selectedMapReward.textContent = `Finite story missions. Clear the required waves, return to the planetary map and use recovered Technology Cores to prepare the arsenal for the next sector.`;
+    }
+  };
+
+  const previousSyncUIPass61 = syncUI;
+  syncUI = function syncUIPass61() {
+    previousSyncUIPass61();
+    if (ui.waveTotal && state.runMode === "campaign") {
+      ui.waveTotal.textContent = "∞";
+    }
+  };
+})();
+
+/* === Pass 62: finite story campaign, mission curriculum and map-led difficulty === */
+(() => {
+  const campaignMode = modeDefinitions.find(mode => mode.id === "campaign");
+  if (campaignMode) {
+    campaignMode.text = "Finite 4-5 hour story campaign. Each mission has a fixed number of handcrafted waves, its own difficulty, lesson and battlefield mechanic. Complete the mission to return to the planetary map, spend Technology Cores and prepare the arsenal for the next sector.";
+  }
+
+  const campaignMissionCurriculum = {
+    harbor: {
+      chapter: "Chapter I - First Contact",
+      lesson: "Basic placement, Plasma coverage, materials and reactor defense.",
+      recommended: "Plasma Cannon",
+      minutes: "12-15 min",
+      primary: "rush",
+      secondary: "van",
+      specialist: "courier",
+      finalBosses: 1
+    },
+    twinBreach: {
+      chapter: "Chapter I - Split Pressure",
+      lesson: "Two-lane coverage, shared kill zones and repositioning priorities.",
+      recommended: "Plasma + balanced lane coverage",
+      minutes: "14-17 min",
+      primary: "rush",
+      secondary: "van",
+      specialist: "courier",
+      finalBosses: 0
+    },
+    refinerySite: {
+      chapter: "Chapter I - Biomass Economy",
+      lesson: "Biomass collection, refinery timing and defending an economy investment.",
+      recommended: "Plasma + Bio Refinery",
+      minutes: "13-16 min",
+      primary: "rush",
+      secondary: "courier",
+      specialist: "breaker",
+      finalBosses: 0
+    },
+    midtown: {
+      chapter: "Chapter II - Target Priority",
+      lesson: "Long sightlines, priority targets and early Sniper preparation.",
+      recommended: "Plasma + Sniper research",
+      minutes: "16-19 min",
+      primary: "courier",
+      secondary: "van",
+      specialist: "breaker",
+      finalBosses: 0
+    },
+    frozenUnderpass: {
+      chapter: "Chapter II - Control",
+      lesson: "Slow fields, anti-rush control and enemies that partially resist slowing.",
+      recommended: "Frost + direct damage",
+      minutes: "15-18 min",
+      primary: "rush",
+      secondary: "burrower",
+      specialist: "shield",
+      finalBosses: 0
+    },
+    factoryPermit: {
+      chapter: "Chapter II - Investment",
+      lesson: "Balancing tower spending against long-term refinery output.",
+      recommended: "Refinery + mixed towers",
+      minutes: "16-19 min",
+      primary: "breaker",
+      secondary: "van",
+      specialist: "courier",
+      finalBosses: 0
+    },
+    convoyBoss: {
+      chapter: "Chapter III - Boss Pressure",
+      lesson: "Boss focus, escort clearing and saving burst damage for the Bio-Titan.",
+      recommended: "Sniper + Frost support",
+      minutes: "18-21 min",
+      primary: "van",
+      secondary: "rush",
+      specialist: "shield",
+      finalBosses: 1
+    },
+    sniperRuins: {
+      chapter: "Chapter III - Precision",
+      lesson: "Heavy-target priority, critical damage and protected firing positions.",
+      recommended: "Sniper + Plasma",
+      minutes: "17-20 min",
+      primary: "van",
+      secondary: "shield",
+      specialist: "courier",
+      finalBosses: 1
+    },
+    teslaSubstation: {
+      chapter: "Chapter III - Chain Combos",
+      lesson: "Grouping enemies, chaining damage and combining Frost with Electro.",
+      recommended: "Frost + Electro",
+      minutes: "18-21 min",
+      primary: "rush",
+      secondary: "breaker",
+      specialist: "courier",
+      finalBosses: 0
+    },
+    brokenDistrict: {
+      chapter: "Chapter IV - Limited Space",
+      lesson: "Build-space discipline, Burrower response and layered defense.",
+      recommended: "Mixed arsenal",
+      minutes: "19-22 min",
+      primary: "burrower",
+      secondary: "shield",
+      specialist: "van",
+      finalBosses: 0
+    },
+    nightline: {
+      chapter: "Chapter IV - Swarm Management",
+      lesson: "Sustained crowd clearing without the runaway scaling of survival mode.",
+      recommended: "Electro or Cannon + Frost",
+      minutes: "19-22 min",
+      primary: "rush",
+      secondary: "courier",
+      specialist: "breaker",
+      finalBosses: 0
+    },
+    bioNest: {
+      chapter: "Chapter IV - Mutation Chains",
+      lesson: "Splitter fragments, biomass economy and boss escort control.",
+      recommended: "Area damage + Sniper",
+      minutes: "21-24 min",
+      primary: "breaker",
+      secondary: "van",
+      specialist: "shield",
+      finalBosses: 1
+    },
+    orbitalHighway: {
+      chapter: "Chapter V - Air Superiority",
+      lesson: "Separate air and ground corridors, Plasma accuracy and powered map structures.",
+      recommended: "Plasma + Sniper + Anti-Air Relay",
+      minutes: "19-22 min"
+    },
+    orbitalRoad: {
+      chapter: "Chapter V - Combined Arms",
+      lesson: "Elite armor, long firing windows and complete tower combinations.",
+      recommended: "Full researched arsenal",
+      minutes: "22-25 min",
+      primary: "van",
+      secondary: "shield",
+      specialist: "burrower",
+      finalBosses: 1
+    },
+    finalGate: {
+      chapter: "Final Chapter - Mastery Test",
+      lesson: "All mechanics, perk synergies, evolutions, economy and boss sequencing.",
+      recommended: "Complete arsenal and planned evolutions",
+      minutes: "25-30 min",
+      primary: "shield",
+      secondary: "van",
+      specialist: "breaker",
+      finalBosses: 3
+    }
+  };
+
+  function currentCampaignLesson() {
+    return campaignMissionCurriculum[currentMap()?.id] || {
+      chapter: "Campaign Mission",
+      lesson: "Apply the mechanics introduced in previous sectors.",
+      recommended: "Balanced arsenal",
+      minutes: "15-20 min",
+      primary: "rush",
+      secondary: "van",
+      specialist: "courier",
+      finalBosses: 0
+    };
+  }
+
+  function campaignWaveGroups(waveIndex) {
+    const map = currentMap();
+    const profile = currentCampaignLesson();
+    const finalWaveIndex = Math.max(0, map.wavesToWin - 1);
+    const progress = finalWaveIndex > 0 ? Math.min(1, waveIndex / finalWaveIndex) : 1;
+    const groups = [];
+
+    const primaryCount = Math.round(9 + waveIndex * 1.7 + progress * 5);
+    groups.push({
+      type: profile.primary || "rush",
+      count: primaryCount,
+      gap: Math.max(0.24, 0.52 - waveIndex * 0.018)
+    });
+
+    if (waveIndex >= 2 && profile.secondary) {
+      groups.push({
+        type: profile.secondary,
+        count: Math.max(2, Math.round(2 + waveIndex * 0.62)),
+        gap: Math.max(0.46, 0.9 - waveIndex * 0.025)
+      });
+    }
+
+    if (waveIndex >= 4 && profile.specialist) {
+      groups.push({
+        type: profile.specialist,
+        count: Math.max(2, Math.round(1 + (waveIndex - 2) * 0.48)),
+        gap: Math.max(0.5, 0.98 - waveIndex * 0.02)
+      });
+    }
+
+    if (waveIndex === finalWaveIndex && profile.finalBosses > 0) {
+      groups.push({
+        type: "convoy",
+        count: profile.finalBosses,
+        gap: profile.finalBosses > 1 ? 2.8 : 1.2
+      });
+    }
+
+    return groups;
+  }
+
+  const previousStartWavePass62 = startWave;
+  startWave = function startWavePass62() {
+    if (state.runMode !== "campaign" || currentMap().id === "orbitalHighway") {
+      previousStartWavePass62();
+      return;
+    }
+    if (state.screen !== "game" || state.runningWave || state.stability <= 0 || state.runEnded || state.paused || isDraftOpen()) {
+      return;
+    }
+
+    const source = campaignWaveGroups(state.wave);
+    const twinBreach = currentMap().id === "twinBreach";
+    state.spawnQueue = [];
+    let cursor = 0;
+    let lane = state.wave % 2;
+
+    source.forEach(group => {
+      for (let index = 0; index < group.count; index += 1) {
+        if (twinBreach && state.wave >= 3 && index % 7 === 4) {
+          state.spawnQueue.push({ time: cursor, type: group.type, routeIndex: 0 });
+          state.spawnQueue.push({ time: cursor, type: group.type, routeIndex: 1 });
+          cursor += group.gap * 0.9;
+        } else {
+          state.spawnQueue.push({ time: cursor, type: group.type, routeIndex: twinBreach ? lane : 0 });
+          if (twinBreach) lane = 1 - lane;
+          cursor += group.gap;
+        }
+      }
+      cursor += 0.9;
+    });
+
+    state.spawnQueue.sort((a, b) => a.time - b.time);
+    state.spawnTimer = 0;
+    state.autoStartTimer = 0;
+    state.runningWave = true;
+    ui.startWave.disabled = true;
+    pushBattleLog(`Mission wave ${state.wave + 1}/${currentMap().wavesToWin}`, currentCampaignLesson().chapter, "");
+    syncUI();
+  };
+
+  const previousPreviewWaveGroupsPass62 = previewWaveGroups;
+  previewWaveGroups = function previewWaveGroupsPass62() {
+    if (state.runMode === "campaign" && currentMap().id !== "orbitalHighway") {
+      const offset = state.runningWave ? 1 : 0;
+      return campaignWaveGroups(Math.min(currentMap().wavesToWin - 1, state.wave + offset));
+    }
+    return previousPreviewWaveGroupsPass62();
+  };
+
+  const previousWavesUntilBossPass62 = wavesUntilBoss;
+  wavesUntilBoss = function wavesUntilBossPass62() {
+    if (state.runMode !== "campaign" || currentMap().id === "orbitalHighway") {
+      return previousWavesUntilBossPass62();
+    }
+    const start = state.runningWave ? state.wave + 1 : state.wave;
+    for (let waveIndex = start; waveIndex < currentMap().wavesToWin; waveIndex += 1) {
+      if (campaignWaveGroups(waveIndex).some(group => enemyDefinitions[group.type]?.boss)) {
+        return waveIndex - start + 1;
+      }
+    }
+    return "-";
+  };
+
+  const previousSpawnEnemyPass62 = spawnEnemy;
+  spawnEnemy = function spawnEnemyPass62(type, routeIndex = 0) {
+    if (state.runMode !== "campaign") {
+      previousSpawnEnemyPass62(type, routeIndex);
+      return;
+    }
+
+    const definition = enemyDefinitions[type];
+    const map = currentMap();
+    const waveIndex = Math.max(0, state.wave);
+    const missionProgress = map.wavesToWin > 1 ? Math.min(1, waveIndex / (map.wavesToWin - 1)) : 1;
+    const difficultyScale = map.difficulty * currentDifficulty().multiplier;
+    const healthGrowth = 1 + missionProgress * 0.34;
+    const speedGrowth = 1 + missionProgress * 0.065;
+    const damageGrowth = 1 + missionProgress * 0.2;
+    const armorGrowth = Math.min(0.08, missionProgress * 0.045);
+    const health = Math.round(definition.hp * difficultyScale * healthGrowth);
+
+    state.enemies.push({
+      ...definition,
+      type,
+      hp: health,
+      maxHp: health,
+      speed: definition.speed * speedGrowth,
+      damage: Math.max(1, Math.round(definition.damage * damageGrowth)),
+      armor: definition.armor ? Math.min(0.5, definition.armor + armorGrowth) : definition.armor,
+      progress: 0,
+      slowTimer: 0,
+      slowMultiplier: 1,
+      freezeTimer: 0,
+      freezeCooldown: 0,
+      phaseTimer: 0,
+      splitDepth: 0,
+      routeIndex,
+      pos: samplePath(0, routeIndex)
+    });
+  };
+
+  const previousCompleteWavePass62 = completeWave;
+  completeWave = function completeWavePass62() {
+    if (state.runMode !== "campaign") {
+      previousCompleteWavePass62();
+      return;
+    }
+
+    const completedWave = state.wave + 1;
+    const biomassReward = (10 + completedWave * 2) / 10;
+    state.runningWave = false;
+    state.wave = completedWave;
+    state.biomass += biomassReward;
+    state.medals += state.wave % 5 === 0 ? 3 : 1;
+    ui.startWave.disabled = false;
+    pushBattleLog(`Wave ${completedWave} cleared`, `+${biomassReward}`, "");
+
+    state.pendingTechCore = null;
+    state.pendingDraftAfterCore = null;
+
+    if (state.wave >= currentMap().wavesToWin) {
+      completeRun(true);
+      return;
+    }
+
+    if (state.selectedPlacedTower) {
+      buildTowerInspector();
+    }
+
+    queueNextWave();
+    syncUI();
+  };
+
+  const previousBuildCampaignMapV2Pass62 = buildCampaignMapV2;
+  buildCampaignMapV2 = function buildCampaignMapV2Pass62() {
+    previousBuildCampaignMapV2Pass62();
+    if (!state.campaignBriefingOpen) {
+      return;
+    }
+
+    const map = currentMap();
+    const difficulty = currentDifficulty();
+    const profile = currentCampaignLesson();
+    const mapIndex = mapDefinitions.findIndex(item => item.id === map.id);
+    const missionNumber = Math.max(1, mapIndex + 1);
+    ui.campaignKicker.textContent = `${profile.chapter} · Mission ${missionNumber}/${mapDefinitions.length}`;
+    ui.campaignMapText.innerHTML = `
+      <span><b>Mission length:</b> ${map.wavesToWin} waves · approximately ${profile.minutes}</span>
+      <span><b>Difficulty:</b> fixed sector rating x${(map.difficulty * difficulty.multiplier).toFixed(2)}</span>
+      <span><b>Biome:</b> ${map.biome}</span>
+      <span><b>Route:</b> ${map.terrain}</span>
+      <span><b>Threats:</b> ${map.threats}</span>
+      ${map.mechanicText ? `<span class="campaign-mechanic"><b>Map mechanic:</b> ${map.mechanicText}</span>` : ""}
+      <span class="campaign-mechanic"><b>Training focus:</b> ${profile.lesson}</span>
+      <span><b>Recommended systems:</b> ${profile.recommended}</span>
+      <span><b>Mission reward:</b> ${map.reward}. Technology Cores are awarded after the mission.</span>
+      <span><b>Completion:</b> clear wave ${map.wavesToWin}, return to the planetary map and prepare the Research Lab before the next story sector.</span>
+    `;
+  };
+
+  const previousBuildMapListPass62 = buildMapList;
+  buildMapList = function buildMapListPass62() {
+    previousBuildMapListPass62();
+    if (state.runMode === "campaign") {
+      ui.selectedMapKicker.textContent = "Story Campaign";
+      ui.selectedMapName.textContent = "Planetary Liberation";
+      ui.selectedMapReward.textContent = `${mapDefinitions.length} finite missions, approximately 4-5 hours. Every map introduces or tests a mechanic, tower role, combo, evolution, economy choice or active ability. Complete a mission to return to the campaign map and improve the arsenal.`;
+    }
+  };
+
+  const previousSyncUIPass62 = syncUI;
+  syncUI = function syncUIPass62() {
+    previousSyncUIPass62();
+    if (ui.waveTotal && state.runMode === "campaign") {
+      ui.waveTotal.textContent = `${currentMap().wavesToWin}`;
+    }
+  };
+
+  if (state.screen === "menu") {
+    buildModeList();
+    buildDifficultyList();
+    buildMapList();
+  }
+})();
+
+/* === Pass 63: Cryo Canyon, blizzard mechanic, Thermal Vent and structure toggle slider === */
+(() => {
+  const cryoCanyonRoutes = [[
+    { x: -280, y: 520 },
+    { x: 56, y: 520 },
+    { x: 184, y: 452 },
+    { x: 326, y: 452 },
+    { x: 470, y: 576 },
+    { x: 642, y: 576 },
+    { x: 798, y: 414 },
+    { x: 942, y: 414 },
+    { x: 1088, y: 500 },
+    { x: 1180, y: 500 }
+  ]];
+
+  const cryoCanyonBuildings = [
+    { id: "cryo-cliff-01", x: 76, y: 98, width: 104, height: 80, levels: 3, rangeBonus: 1.32, variant: "relay", corner: "se", sideColor: "#43586a", topColor: "#92bed6" },
+    { id: "cryo-cliff-02", x: 256, y: 74, width: 96, height: 72, levels: 3, rangeBonus: 1.36, variant: "tower", corner: "sw", sideColor: "#495464", topColor: "#a7d8ea" },
+    { id: "cryo-cliff-03", x: 430, y: 116, width: 110, height: 82, levels: 2, rangeBonus: 1.28, variant: "bastion", corner: "se", sideColor: "#4b5b70", topColor: "#9dcde1" },
+    { id: "cryo-vent-platform", x: 596, y: 72, width: 166, height: 118, levels: 3, rangeBonus: 1.24, variant: "tower", corner: "se", sideColor: "#405165", topColor: "#8bb6cf" },
+    { id: "cryo-cliff-04", x: 804, y: 62, width: 98, height: 78, levels: 3, rangeBonus: 1.34, variant: "relay", corner: "sw", sideColor: "#49586b", topColor: "#aad8ea" },
+    { id: "cryo-cliff-05", x: 980, y: 108, width: 106, height: 84, levels: 2, rangeBonus: 1.26, variant: "green", corner: "se", sideColor: "#4d5968", topColor: "#98c4db" },
+    { id: "cryo-low-01", x: 202, y: 632, width: 94, height: 60, levels: 1, rangeBonus: 1.08, variant: "ruin", corner: "ne", sideColor: "#46505f", topColor: "#7ea7bd" },
+    { id: "cryo-low-02", x: 440, y: 646, width: 100, height: 56, levels: 1, rangeBonus: 1.08, variant: "ruin", corner: "nw", sideColor: "#48505e", topColor: "#7eaac4" },
+    { id: "cryo-low-03", x: 860, y: 632, width: 90, height: 58, levels: 1, rangeBonus: 1.08, variant: "ruin", corner: "nw", sideColor: "#485463", topColor: "#7ba8c2" }
+  ];
+
+  const thermalVentPosition = { x: 680, y: 132 };
+  const cryoMap = {
+    id: "cryoCanyon",
+    name: "Cryo Canyon",
+    wavesToWin: 10,
+    difficulty: 1.3,
+    medalReward: 10,
+    type: "Frozen Canyon",
+    biome: "Glacial Rift",
+    battleTheme: "frozen",
+    risk: "Medium",
+    reward: "2 Technology Cores, Thermal Vent route",
+    terrain: "A narrow frozen canyon with a winding route and several elevated ice platforms.",
+    threats: "Mixed ground pressure through the canyon, occasional flying support and weather interference.",
+    mechanicTitle: "Snowstorm Front",
+    mechanicText: "Periodic snowstorms reduce tower range, slow ground enemies, barely affect flying enemies, extend Sniper aiming time and increase Frost radius. Thermal Vent can temporarily clear the storm.",
+    introText: "Cryo Canyon is unstable. During snowstorms, tower range drops, Sniper takes longer to aim and Frost expands its radius. High ice platforms grant major range bonuses but leave very little space. Activate the Thermal Vent to clear the storm for a few seconds.",
+    battleCamera: { zoom: 0.78, offsetX: 0, offsetY: -42 },
+    planetX: 40,
+    planetY: 82,
+    links: ["frozenUnderpass", "factoryPermit", "bioNest"]
+  };
+
+  if (!mapDefinitions.some(map => map.id === cryoMap.id)) {
+    const frozenIndex = mapDefinitions.findIndex(map => map.id === "frozenUnderpass");
+    mapDefinitions.splice(frozenIndex >= 0 ? frozenIndex + 1 : mapDefinitions.length, 0, cryoMap);
+  }
+  ["frozenUnderpass", "factoryPermit", "bioNest"].forEach(mapId => {
+    const map = mapDefinitions.find(item => item.id === mapId);
+    if (map && !map.links.includes("cryoCanyon")) {
+      map.links.push("cryoCanyon");
+    }
+  });
+
+  function ensureCryoState() {
+    if (!state.cryoCanyon) {
+      state.cryoCanyon = {
+        active: false,
+        timer: 10,
+        clearTimer: 0,
+        ventCooldown: 0,
+        hover: false
+      };
+    }
+    return state.cryoCanyon;
+  }
+
+  function cryoStormActive() {
+    const storm = ensureCryoState();
+    return currentMap().id === "cryoCanyon" && storm.active && storm.clearTimer <= 0;
+  }
+
+  function styleStructureToggle() {
+    if (!ui.towerInspector || state.selectedMapStructure?.id !== "orbitalAntenna") {
+      return;
+    }
+    const actionButton = ui.towerInspector.querySelector('.reference-primary-action');
+    if (!actionButton || actionButton.dataset.toggleStyled === '1') {
+      return;
+    }
+    if (!/Switch/i.test(actionButton.textContent || '')) {
+      return;
+    }
+    actionButton.dataset.toggleStyled = '1';
+    actionButton.style.display = 'none';
+
+    const row = document.createElement('div');
+    row.className = 'reference-toggle-row';
+    row.innerHTML = `
+      <span class="reference-toggle-label">Off</span>
+      <button type="button" class="reference-slide-switch ${/Off/i.test(actionButton.textContent || '') ? 'active' : ''}">
+        <span class="off">Off</span>
+        <span class="on">On</span>
+      </button>
+      <span class="reference-toggle-label">On</span>
+    `;
+    const slider = row.querySelector('.reference-slide-switch');
+    slider.disabled = actionButton.disabled;
+    slider.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      actionButton.click();
+    });
+    actionButton.insertAdjacentElement('afterend', row);
+  }
+
+  const structureObserver = new MutationObserver(() => {
+    styleStructureToggle();
+  });
+  if (ui.towerInspector) {
+    structureObserver.observe(ui.towerInspector, { childList: true, subtree: true });
+  }
+
+  function buildCryoStructureInspector(force = false) {
+    ensureHudRefs();
+    const structure = state.selectedMapStructure;
+    if (state.screen !== 'game' || !structure || structure.id !== 'thermalVent') {
+      return;
+    }
+    const storm = ensureCryoState();
+    const stormActive = cryoStormActive();
+    const cooldown = Math.max(0, storm.ventCooldown || 0);
+    const heat = clamp(1 - cooldown / 20, 0, 1);
+    const signature = `${stormActive ? 1 : 0}|${Math.ceil(cooldown)}|${Math.ceil(storm.clearTimer || 0)}|${Math.round(heat * 100)}`;
+    if (!force && ui.towerInspector.dataset.cryoSignature === signature) {
+      return;
+    }
+    ui.towerInspector.dataset.cryoSignature = signature;
+
+    const status = stormActive ? 'BLIZZARD ACTIVE' : storm.clearTimer > 0 ? 'CLEAR SKIES' : 'STABLE';
+    const effect = stormActive ? 'READY TO PURGE STORM' : storm.clearTimer > 0 ? `VENT HOLD ${storm.clearTimer.toFixed(0)}s` : cooldown > 0 ? `COOLDOWN ${cooldown.toFixed(0)}s` : 'STANDBY';
+
+    ui.towerInspector.classList.remove('evolution-open');
+    ui.towerInspector.innerHTML = `
+      <section class="reference-tower-summary">
+        <div class="reference-tower-portrait">
+          <img alt="Thermal Vent" src="${svgData(towerThumbSvg('frost'))}">
+        </div>
+        <div class="reference-tower-data">
+          <div class="reference-tower-name">Thermal Vent</div>
+          <div class="reference-tower-level">MAP STRUCTURE <span class="tower-level-pips"><i class="filled"></i><i class="filled"></i><i></i></span></div>
+          <div class="reference-stat-list">
+            <div><span>STATUS</span><strong>${status}</strong></div>
+            <div><span>STORM</span><strong>${stormActive ? 'ACTIVE' : 'CLEAR'}</strong></div>
+            <div><span>HEAT</span><strong>${Math.round(heat * 100)}%</strong></div>
+            <div><span>VENT WINDOW</span><strong>12s</strong></div>
+            <div><span>COOLDOWN</span><strong>${cooldown > 0 ? `${cooldown.toFixed(0)}s` : 'READY'}</strong></div>
+          </div>
+          <div class="cryo-heat-meter" aria-label="Thermal Vent heat ${Math.round(heat * 100)} percent">
+            <span style="width:${Math.round(heat * 100)}%"></span>
+          </div>
+        </div>
+      </section>
+      <section class="reference-tower-action">
+        <div class="reference-evolution-header">
+          <b>Cryo Canyon Utility</b>
+          <span>${effect}</span>
+        </div>
+        <div class="reference-status-copy">Activating the Thermal Vent temporarily clears the blizzard. While the storm is gone, tower range returns to normal, Sniper aiming stabilizes and the canyon becomes easier to read.</div>
+      </section>
+    `;
+
+    const actionZone = ui.towerInspector.querySelector('.reference-tower-action');
+    const actionButton = document.createElement('button');
+    actionButton.type = 'button';
+    actionButton.className = 'reference-primary-action reference-map-action';
+    actionButton.textContent = stormActive ? 'Activate Thermal Vent' : cooldown > 0 ? `Cooling ${cooldown.toFixed(0)}s` : 'Awaiting Blizzard';
+    actionButton.disabled = !stormActive || cooldown > 0;
+    actionButton.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      interactWithThermalVent();
+      buildCryoStructureInspector(true);
+      syncUI();
+    });
+    actionZone.appendChild(actionButton);
+
+    state.inspectorTimer = 999;
+    ui.towerInspector.classList.remove('hidden');
+  }
+
+  function interactWithThermalVent() {
+    const storm = ensureCryoState();
+    if (!cryoStormActive() || storm.ventCooldown > 0) {
+      return;
+    }
+    storm.active = false;
+    storm.clearTimer = 12;
+    storm.timer = 12;
+    storm.ventCooldown = 20;
+    pushBattleLog('Thermal Vent', 'CLEAR WINDOW 12s', 'core');
+  }
+
+  const previousActivePathDefinitionsPass63 = activePathDefinitions;
+  activePathDefinitions = function activePathDefinitionsPass63() {
+    if (currentMap()?.id === 'cryoCanyon') {
+      return cryoCanyonRoutes.map(route => extendRouteEntryBeyondViewport(route));
+    }
+    return previousActivePathDefinitionsPass63();
+  };
+
+  const previousActiveBuildingDefinitionsPass63 = activeBuildingDefinitions;
+  activeBuildingDefinitions = function activeBuildingDefinitionsPass63() {
+    if (currentMap()?.id === 'cryoCanyon') {
+      return cryoCanyonBuildings;
+    }
+    return previousActiveBuildingDefinitionsPass63();
+  };
+
+  function drawCryoCanyonBackdrop() {
+    const bounds = currentBattleSceneBounds(160);
+    context.save();
+
+    const mist = context.createLinearGradient(bounds.left, 70, bounds.right, 620);
+    mist.addColorStop(0, 'rgba(178,228,255,0.03)');
+    mist.addColorStop(0.5, 'rgba(210,242,255,0.075)');
+    mist.addColorStop(1, 'rgba(178,228,255,0.03)');
+    context.fillStyle = mist;
+    context.fillRect(bounds.left, 70, bounds.right - bounds.left, 590);
+
+    const canyonWalls = [
+      [
+        { x: -120, y: 80 }, { x: 122, y: 80 }, { x: 216, y: 210 }, { x: 132, y: 332 }, { x: -120, y: 332 }
+      ],
+      [
+        { x: 1036, y: 42 }, { x: 1270, y: 42 }, { x: 1270, y: 294 }, { x: 1090, y: 256 }, { x: 998, y: 144 }
+      ],
+      [
+        { x: -120, y: 612 }, { x: 254, y: 612 }, { x: 344, y: 756 }, { x: -120, y: 756 }
+      ],
+      [
+        { x: 828, y: 586 }, { x: 1270, y: 586 }, { x: 1270, y: 756 }, { x: 916, y: 756 }, { x: 784, y: 664 }
+      ]
+    ];
+
+    canyonWalls.forEach((wall, index) => {
+      context.beginPath();
+      wall.forEach((point, pointIndex) => {
+        if (pointIndex === 0) context.moveTo(point.x, point.y);
+        else context.lineTo(point.x, point.y);
+      });
+      context.closePath();
+      context.fillStyle = index % 2 === 0 ? 'rgba(21,39,53,0.88)' : 'rgba(26,46,61,0.88)';
+      context.fill();
+      context.strokeStyle = 'rgba(132,210,235,0.18)';
+      context.lineWidth = 2;
+      context.stroke();
+    });
+
+    for (let i = 0; i < 12; i += 1) {
+      const x = 70 + i * 92 + (i % 2) * 24;
+      const y = i % 2 === 0 ? 188 : 594;
+      context.strokeStyle = 'rgba(184,234,255,0.18)';
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(x, y);
+      context.lineTo(x + 24, y + 10);
+      context.lineTo(x + 46, y - 6);
+      context.lineTo(x + 66, y + 12);
+      context.stroke();
+    }
+    context.restore();
+  }
+
+  function drawThermalVent() {
+    if (currentMap().id !== 'cryoCanyon') return;
+    const storm = ensureCryoState();
+    const active = storm.clearTimer > 0;
+    const hover = storm.hover || state.selectedMapStructure?.id === 'thermalVent';
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.008);
+
+    context.save();
+    context.translate(thermalVentPosition.x, thermalVentPosition.y);
+
+    context.fillStyle = hover ? 'rgba(10,20,31,0.98)' : 'rgba(7,15,24,0.94)';
+    context.beginPath();
+    context.moveTo(0, -58);
+    context.lineTo(38, -42);
+    context.lineTo(48, -6);
+    context.lineTo(34, 30);
+    context.lineTo(0, 46);
+    context.lineTo(-34, 30);
+    context.lineTo(-48, -6);
+    context.lineTo(-38, -42);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = active ? 'rgba(255,191,116,0.72)' : 'rgba(92,206,248,0.58)';
+    context.lineWidth = 2;
+    context.stroke();
+
+    context.fillStyle = 'rgba(31,46,61,0.98)';
+    context.fillRect(-24, -16, 48, 26);
+    context.fillStyle = active ? `rgba(255,178,88,${0.42 + pulse * 0.28})` : 'rgba(110,220,255,0.34)';
+    context.shadowColor = active ? 'rgba(255,182,86,0.76)' : 'rgba(110,220,255,0.28)';
+    context.shadowBlur = active ? 18 : 8;
+    context.beginPath();
+    context.arc(0, -4, 10 + pulse * 2, 0, Math.PI * 2);
+    context.fill();
+    context.shadowBlur = 0;
+
+    [-16, 0, 16].forEach(offset => {
+      context.strokeStyle = active ? 'rgba(255,204,124,0.76)' : 'rgba(123,225,255,0.54)';
+      context.lineWidth = 3;
+      context.beginPath();
+      context.moveTo(offset, -18);
+      context.lineTo(offset, -50);
+      context.stroke();
+      if (active) {
+        context.strokeStyle = `rgba(255,204,132,${0.3 + pulse * 0.25})`;
+        context.lineWidth = 2;
+        context.beginPath();
+        context.moveTo(offset, -52);
+        context.bezierCurveTo(offset + 5, -64, offset - 5, -72, offset + 4, -82);
+        context.stroke();
+      }
+    });
+
+    context.fillStyle = hover ? 'rgba(7,17,27,0.98)' : 'rgba(7,17,27,0.9)';
+    context.beginPath();
+    context.roundRect(-78, 54, 156, 28, 9);
+    context.fill();
+    context.strokeStyle = active ? 'rgba(255,197,112,0.55)' : 'rgba(100,190,235,0.38)';
+    context.stroke();
+
+    context.fillStyle = 'rgba(232,242,249,0.96)';
+    context.font = '700 11px Inter, sans-serif';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText('THERMAL VENT', 0, 68);
+    context.restore();
+  }
+
+  function drawCryoStormOverlay() {
+    if (currentMap().id !== 'cryoCanyon') return;
+    const storm = ensureCryoState();
+    if (!cryoStormActive() && !(storm.clearTimer > 0)) {
+      return;
+    }
+    const intensity = cryoStormActive() ? 1 : 0.45;
+    context.save();
+    context.globalCompositeOperation = 'screen';
+    for (let i = 0; i < 80; i += 1) {
+      const t = performance.now() * 0.02 + i * 14;
+      const x = (t * 1.8 + i * 37) % (WORLD.width + 120) - 60;
+      const y = ((t * 0.9 + i * 53) % (WORLD.height + 120)) - 60;
+      const len = 8 + (i % 5) * 2;
+      context.strokeStyle = cryoStormActive()
+        ? `rgba(214,245,255,${0.12 + intensity * 0.08})`
+        : 'rgba(255,214,168,0.08)';
+      context.lineWidth = 1.6;
+      context.beginPath();
+      context.moveTo(x, y);
+      context.lineTo(x + len, y + len * 0.42);
+      context.stroke();
+    }
+    if (cryoStormActive()) {
+      context.fillStyle = 'rgba(205,234,255,0.06)';
+      context.fillRect(0, 0, WORLD.width, WORLD.height);
+    }
+    context.restore();
+  }
+
+  const previousDrawMapPass63 = drawMap;
+  drawMap = function drawMapPass63() {
+    previousDrawMapPass63();
+    if (currentMap().id === 'cryoCanyon') {
+      drawCryoCanyonBackdrop();
+      drawThermalVent();
+      drawCryoStormOverlay();
+    }
+  };
+
+  const previousTowerRangePass63 = towerRange;
+  towerRange = function towerRangePass63(definition, tower = null) {
+    let range = previousTowerRangePass63(definition, tower);
+    if (currentMap()?.id === 'cryoCanyon' && cryoStormActive() && definition.kind !== 'infrastructure') {
+      range *= definition.id === 'frost' ? 1.16 : 0.9;
+    }
+    return range;
+  };
+
+  const previousFireIntervalPass63 = fireIntervalForTower;
+  fireIntervalForTower = function fireIntervalForTowerPass63(definition, tower) {
+    let interval = previousFireIntervalPass63(definition, tower);
+    if (currentMap()?.id === 'cryoCanyon' && cryoStormActive() && definition.id === 'sniper') {
+      interval *= 1.18;
+    }
+    return interval;
+  };
+
+  const previousUpdateEnemiesPass63 = updateEnemies;
+  updateEnemies = function updateEnemiesPass63(dt) {
+    if (currentMap()?.id === 'cryoCanyon') {
+      const storm = cryoStormActive();
+      state.enemies.forEach(enemy => {
+        enemy.baseSpeed = enemy.baseSpeed || enemy.speed;
+        enemy.speed = enemy.baseSpeed * (storm ? (enemy.flying ? 0.98 : 0.82) : 1);
+      });
+    }
+    previousUpdateEnemiesPass63(dt);
+  };
+
+  const previousPlaceTowerPass63 = placeTower;
+  placeTower = function placeTowerPass63(world, options = {}) {
+    if (
+      currentMap().id === 'cryoCanyon' &&
+      !state.abilityTargetingId &&
+      !state.deleteMode &&
+      distance(world, thermalVentPosition) <= 58
+    ) {
+      state.selectedPlacedTower = null;
+      state.selectedMapStructure = { id: 'thermalVent', name: 'Thermal Vent' };
+      state.selectedTowerId = null;
+      state.placementGhost.visible = false;
+      buildTowerBar();
+      buildCryoStructureInspector(true);
+      return;
+    }
+    return previousPlaceTowerPass63(world, options);
+  };
+
+  canvas.addEventListener('pointermove', event => {
+    const storm = ensureCryoState();
+    if (currentMap().id !== 'cryoCanyon' || state.screen !== 'game') {
+      storm.hover = false;
+      return;
+    }
+    storm.hover = distance(canvasPoint(event), thermalVentPosition) <= 58;
+    if (storm.hover && !state.abilityTargetingId && !state.deleteMode) {
+      canvas.style.cursor = 'pointer';
+    }
+  });
+
+  canvas.addEventListener('pointerleave', () => {
+    ensureCryoState().hover = false;
+  });
+
+  const previousUpdatePass63 = update;
+  update = function updatePass63(delta) {
+    previousUpdatePass63(delta);
+    styleStructureToggle();
+    if (state.screen !== 'game' || currentMap().id !== 'cryoCanyon') {
+      return;
+    }
+
+    const storm = ensureCryoState();
+    if (!state.paused && !state.runEnded && !isDraftOpen()) {
+      const dt = delta * state.speed;
+      storm.ventCooldown = Math.max(0, storm.ventCooldown - dt);
+
+      if (storm.clearTimer > 0) {
+        storm.clearTimer = Math.max(0, storm.clearTimer - dt);
+        storm.active = false;
+        if (storm.clearTimer <= 0) {
+          storm.timer = 8;
+          pushBattleLog('Cryo Canyon', 'CALM FRONT 8s', '');
+        }
+      } else {
+        storm.timer = Math.max(0, storm.timer - dt);
+        if (storm.timer <= 0) {
+          storm.active = !storm.active;
+          storm.timer = storm.active ? 10 : 8;
+          pushBattleLog('Cryo Canyon', storm.active ? 'BLIZZARD 10s' : 'CALM FRONT 8s', storm.active ? 'danger' : '');
+        }
+      }
+    }
+
+    if (state.selectedMapStructure?.id === 'thermalVent') {
+      buildCryoStructureInspector(false);
+    }
+  };
+
+  const previousResetRunPass63 = resetRun;
+  resetRun = function resetRunPass63() {
+    previousResetRunPass63();
+    state.cryoCanyon = {
+      active: false,
+      timer: 10,
+      clearTimer: 0,
+      ventCooldown: 0,
+      hover: false
+    };
+  };
+
+  const previousBuildCampaignMapPass63 = buildCampaignMapV2;
+  buildCampaignMapV2 = function buildCampaignMapV2Pass63() {
+    previousBuildCampaignMapPass63();
+    if (!state.campaignBriefingOpen || currentMap().id !== 'cryoCanyon') {
+      return;
+    }
+    const difficulty = currentDifficulty();
+    const missionNumber = Math.max(1, mapDefinitions.findIndex(item => item.id === 'cryoCanyon') + 1);
+    ui.campaignKicker.textContent = `Chapter II - Weather Control · Mission ${missionNumber}/${mapDefinitions.length}`;
+    ui.campaignMapText.innerHTML = `
+      <span><b>Mission length:</b> ${currentMap().wavesToWin} waves · approximately 16-19 min</span>
+      <span><b>Difficulty:</b> fixed sector rating x${(currentMap().difficulty * difficulty.multiplier).toFixed(2)}</span>
+      <span><b>Biome:</b> ${currentMap().biome}</span>
+      <span><b>Route:</b> ${currentMap().terrain}</span>
+      <span><b>Threats:</b> ${currentMap().threats}</span>
+      <span class="campaign-mechanic"><b>Map mechanic:</b> ${currentMap().mechanicText}</span>
+      <span class="campaign-mechanic"><b>Training focus:</b> Weather windows, vertical placement and Frost + Sniper timing.</span>
+      <span><b>Recommended systems:</b> Frost, Sniper and burst damage towers on elevated ice platforms.</span>
+      <span><b>Mission reward:</b> ${currentMap().reward}. Technology Cores are awarded after the mission.</span>
+      <span><b>Completion:</b> clear wave ${currentMap().wavesToWin}, return to the planetary map and continue the campaign.</span>
+    `;
+  };
+
+  if (state.screen === 'campaign') {
+    buildCampaignMapV2();
+  } else if (state.screen === 'menu') {
+    buildModeList();
+    buildDifficultyList();
+    buildMapList();
+  }
+})();
+
+/* === Pass 64: Cryo Canyon visual polish, stronger full-map storm and tuned vent balance === */
+(() => {
+  const CRYO_VENT_POS = { x: 680, y: 132 };
+
+  function isCryoStormVisible() {
+    return currentMap()?.id === "cryoCanyon" && state.cryoCanyon?.active && (state.cryoCanyon?.clearTimer || 0) <= 0;
+  }
+
+  function drawOctIceBlock(x, y, w, h, tall = false) {
+    const g = context.createLinearGradient(x, y, x + w, y + h);
+    g.addColorStop(0, "rgba(245,252,255,0.96)");
+    g.addColorStop(0.28, "rgba(197,230,245,0.92)");
+    g.addColorStop(0.65, "rgba(112,162,187,0.88)");
+    g.addColorStop(1, "rgba(48,76,96,0.92)");
+    context.fillStyle = "rgba(5,12,20,0.34)";
+    context.beginPath();
+    context.ellipse(x + w * 0.5, y + h * 0.88, w * 0.5, h * 0.18, 0, 0, Math.PI * 2);
+    context.fill();
+
+    context.fillStyle = g;
+    context.beginPath();
+    context.moveTo(x + w * 0.26, y);
+    context.lineTo(x + w * 0.74, y);
+    context.lineTo(x + w, y + h * 0.22);
+    context.lineTo(x + w * 0.88, y + h * 0.82);
+    context.lineTo(x + w * 0.62, y + h);
+    context.lineTo(x + w * 0.16, y + h * 0.88);
+    context.lineTo(x, y + h * 0.34);
+    context.lineTo(x + w * 0.1, y + h * 0.12);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "rgba(222,249,255,0.5)";
+    context.lineWidth = 2;
+    context.stroke();
+
+    context.strokeStyle = "rgba(42,92,116,0.34)";
+    context.lineWidth = 1.2;
+    context.beginPath();
+    context.moveTo(x + w * 0.5, y + h * 0.06);
+    context.lineTo(x + w * 0.5, y + h * 0.88);
+    context.moveTo(x + w * 0.18, y + h * 0.35);
+    context.lineTo(x + w * 0.78, y + h * 0.2);
+    context.moveTo(x + w * 0.24, y + h * 0.68);
+    context.lineTo(x + w * 0.76, y + h * 0.72);
+    context.stroke();
+
+    context.fillStyle = tall ? "rgba(121,231,255,0.26)" : "rgba(121,231,255,0.18)";
+    context.beginPath();
+    context.roundRect(x + w * 0.36, y + h * 0.18, w * 0.28, Math.max(3, h * 0.05), 2);
+    context.fill();
+  }
+
+  function drawCryoTechPlatform(building) {
+    context.save();
+    drawRaisedBlock(building);
+
+    const x = building.x;
+    const y = building.y;
+    const w = building.width;
+    const h = building.height;
+    context.strokeStyle = "rgba(223,249,255,0.58)";
+    context.lineWidth = 1.8;
+    context.beginPath();
+    context.roundRect(x + 8, y + 8, w - 16, h - 16, 8);
+    context.stroke();
+
+    context.fillStyle = "rgba(227,250,255,0.18)";
+    for (let i = 0; i < 3; i += 1) {
+      context.beginPath();
+      context.roundRect(x + 18 + i * 24, y + 16, 14, 4, 2);
+      context.fill();
+    }
+
+    context.fillStyle = "rgba(85,206,255,0.22)";
+    context.beginPath();
+    context.roundRect(x + w - 34, y + 18, 18, 5, 2.5);
+    context.fill();
+    context.restore();
+  }
+
+  function drawCryoWhiteMapBase() {
+    const bounds = currentBattleSceneBounds(190);
+    context.save();
+    const base = context.createLinearGradient(bounds.left, bounds.top, bounds.right, bounds.bottom);
+    base.addColorStop(0, "#d9edf5");
+    base.addColorStop(0.35, "#b7d9e8");
+    base.addColorStop(0.7, "#8fbacf");
+    base.addColorStop(1, "#53748d");
+    context.fillStyle = base;
+    context.fillRect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
+
+    context.fillStyle = "rgba(247,253,255,0.22)";
+    for (let y = bounds.top + 32; y < bounds.bottom; y += 74) {
+      context.beginPath();
+      context.roundRect(bounds.left + 34, y, bounds.right - bounds.left - 68, 24, 12);
+      context.fill();
+    }
+
+    context.strokeStyle = "rgba(42,87,112,0.14)";
+    context.lineWidth = 1.2;
+    for (let x = bounds.left - 40; x < bounds.right; x += 86) {
+      context.beginPath();
+      context.moveTo(x, bounds.top);
+      context.lineTo(x + 160, bounds.bottom);
+      context.stroke();
+    }
+    context.restore();
+  }
+
+  function drawCryoEdgeDecorations() {
+    context.save();
+    const blocks = [
+      [-86, 82, 116, 162, true], [54, 46, 92, 128, false], [182, 96, 72, 108, false],
+      [1050, 34, 120, 170, true], [1172, 92, 86, 132, false], [930, 66, 76, 104, false],
+      [-50, 594, 130, 130, true], [108, 634, 92, 84, false], [1006, 614, 132, 120, true], [1162, 580, 94, 126, false],
+      [540, 22, 76, 88, false], [728, 24, 80, 92, false]
+    ];
+    blocks.forEach(item => drawOctIceBlock(item[0], item[1], item[2], item[3], item[4]));
+
+    for (let i = 0; i < 18; i += 1) {
+      const x = 36 + i * 67;
+      const y = i % 2 ? 210 : 626;
+      context.strokeStyle = "rgba(234,252,255,0.35)";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(x, y);
+      context.lineTo(x + 22, y + (i % 2 ? -12 : 10));
+      context.lineTo(x + 48, y + (i % 2 ? 4 : -6));
+      context.stroke();
+    }
+    context.restore();
+  }
+
+  function drawThermalVentPolished() {
+    const storm = state.cryoCanyon || {};
+    const active = (storm.clearTimer || 0) > 0;
+    const hover = storm.hover || state.selectedMapStructure?.id === "thermalVent";
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.008);
+
+    context.save();
+    context.translate(CRYO_VENT_POS.x, CRYO_VENT_POS.y);
+
+    context.fillStyle = "rgba(4,10,18,0.45)";
+    context.beginPath();
+    context.ellipse(0, 26, 62, 24, 0, 0, Math.PI * 2);
+    context.fill();
+
+    const base = context.createLinearGradient(-48, -34, 48, 46);
+    base.addColorStop(0, "#edf3f7");
+    base.addColorStop(0.26, "#bcc8d4");
+    base.addColorStop(0.62, "#667481");
+    base.addColorStop(1, "#26303b");
+    context.fillStyle = base;
+    context.beginPath();
+    context.moveTo(-20, -42);
+    context.lineTo(20, -42);
+    context.lineTo(44, -18);
+    context.lineTo(44, 18);
+    context.lineTo(20, 42);
+    context.lineTo(-20, 42);
+    context.lineTo(-44, 18);
+    context.lineTo(-44, -18);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = active ? "rgba(255,197,113,0.78)" : "rgba(119,224,255,0.6)";
+    context.lineWidth = 2;
+    context.stroke();
+
+    context.strokeStyle = "rgba(26,36,47,0.34)";
+    context.lineWidth = 1.2;
+    context.beginPath();
+    context.moveTo(-20, -28); context.lineTo(-20, 28);
+    context.moveTo(20, -28); context.lineTo(20, 28);
+    context.moveTo(0, -42); context.lineTo(0, 42);
+    context.moveTo(-30, -12); context.lineTo(30, -12);
+    context.moveTo(-30, 12); context.lineTo(30, 12);
+    context.stroke();
+
+    [-30, 30].forEach(x => {
+      context.fillStyle = base;
+      context.beginPath();
+      context.roundRect(x - 5, -15, 10, 30, 4);
+      context.fill();
+      context.fillStyle = active ? `rgba(255,184,95,${0.32 + pulse * 0.34})` : `rgba(102,222,255,${0.2 + pulse * 0.18})`;
+      context.beginPath();
+      context.roundRect(x - 1.2, -8, 2.4, 16, 1.2);
+      context.fill();
+    });
+
+    context.fillStyle = "rgba(9,15,22,0.86)";
+    context.beginPath();
+    context.ellipse(0, 0, 26, 14, 0, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = active ? "rgba(255,207,134,0.82)" : "rgba(136,230,255,0.62)";
+    context.lineWidth = 1.6;
+    context.stroke();
+
+    [-16, 0, 16].forEach(offset => {
+      context.strokeStyle = active ? "rgba(255,207,132,0.88)" : "rgba(126,226,255,0.68)";
+      context.lineWidth = 4;
+      context.beginPath();
+      context.moveTo(offset, -10);
+      context.lineTo(offset, -50);
+      context.stroke();
+      context.fillStyle = active ? `rgba(255,192,96,${0.32 + pulse * 0.35})` : `rgba(126,226,255,${0.22 + pulse * 0.16})`;
+      context.beginPath();
+      context.arc(offset, -52, 4.8 + pulse * 1.4, 0, Math.PI * 2);
+      context.fill();
+    });
+
+    if (active) {
+      context.strokeStyle = `rgba(255,210,139,${0.3 + pulse * 0.24})`;
+      context.lineWidth = 2;
+      [-18, 0, 18].forEach(offset => {
+        context.beginPath();
+        context.moveTo(offset, -58);
+        context.bezierCurveTo(offset + 9, -72, offset - 8, -84, offset + 5, -98);
+        context.stroke();
+      });
+    }
+
+    context.fillStyle = hover ? "rgba(7,17,27,0.98)" : "rgba(7,17,27,0.9)";
+    context.beginPath();
+    context.roundRect(-78, 54, 156, 28, 9);
+    context.fill();
+    context.strokeStyle = active ? "rgba(255,197,112,0.62)" : "rgba(100,190,235,0.42)";
+    context.stroke();
+    context.fillStyle = "rgba(232,242,249,0.96)";
+    context.font = "700 11px Inter, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText("THERMAL VENT", 0, 68);
+    context.restore();
+  }
+
+  const drawMapBeforeCryoPolish = drawMap;
+  drawMap = function drawMapCryoPolish() {
+    if (currentMap()?.id !== "cryoCanyon") {
+      drawMapBeforeCryoPolish();
+      return;
+    }
+
+    drawCryoWhiteMapBase();
+    drawCryoEdgeDecorations();
+    activeBuildingDefinitions().forEach(building => drawCryoTechPlatform(building));
+    drawThermalVentPolished();
+  };
+
+  const towerRangeBeforeCryoPolish = towerRange;
+  towerRange = function towerRangeCryoPolish(definition, tower = null) {
+    let range = towerRangeBeforeCryoPolish(definition, tower);
+    if (isCryoStormVisible() && definition?.kind !== "infrastructure") {
+      if (definition.id === "frost") {
+        range *= 1.052;
+      } else {
+        range *= 1.033;
+      }
+    }
+    return range;
+  };
+
+  const fireIntervalBeforeCryoPolish = fireIntervalForTower;
+  fireIntervalForTower = function fireIntervalCryoPolish(definition, tower) {
+    let interval = fireIntervalBeforeCryoPolish(definition, tower);
+    if (isCryoStormVisible() && definition?.id === "sniper") {
+      interval *= 0.966;
+    }
+    return interval;
+  };
+
+  const updateBeforeCryoPolish = update;
+  update = function updateCryoPolish(delta) {
+    updateBeforeCryoPolish(delta);
+    if (currentMap()?.id !== "cryoCanyon" || state.screen !== "game") {
+      return;
+    }
+    const storm = state.cryoCanyon;
+    if (!storm) return;
+    storm.ventCooldown = Math.max(0, storm.ventCooldown || 0);
+  };
+
+  function drawFullMapCryoStormOverlay() {
+    if (currentMap()?.id !== "cryoCanyon" || state.screen !== "game" || !isCryoStormVisible()) {
+      return;
+    }
+    const t = performance.now();
+    context.save();
+    applyBattleCameraTransform();
+    const bounds = currentBattleSceneBounds(180);
+
+    const fog = context.createLinearGradient(bounds.left, bounds.top, bounds.right, bounds.bottom);
+    fog.addColorStop(0, "rgba(230,250,255,0.04)");
+    fog.addColorStop(0.45, "rgba(230,250,255,0.14)");
+    fog.addColorStop(1, "rgba(230,250,255,0.05)");
+    context.fillStyle = fog;
+    context.fillRect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
+
+    context.globalCompositeOperation = "screen";
+    for (let i = 0; i < 190; i += 1) {
+      const x = ((i * 71 + t * 0.18) % (bounds.right - bounds.left + 240)) + bounds.left - 120;
+      const y = ((i * 47 + t * 0.11) % (bounds.bottom - bounds.top + 180)) + bounds.top - 90;
+      const len = 14 + (i % 7) * 4;
+      context.strokeStyle = `rgba(235,252,255,${0.12 + (i % 5) * 0.016})`;
+      context.lineWidth = 1.5 + (i % 3) * 0.4;
+      context.beginPath();
+      context.moveTo(x, y);
+      context.lineTo(x + len, y + len * 0.36);
+      context.stroke();
+    }
+
+    context.globalCompositeOperation = "source-over";
+    context.fillStyle = "rgba(206,235,255,0.055)";
+    context.fillRect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
+    context.restore();
+  }
+
+  const drawBeforeCryoPolish = draw;
+  draw = function drawCryoPolish() {
+    drawBeforeCryoPolish();
+    drawFullMapCryoStormOverlay();
+  };
+})();
+
+/* === Pass 65: Cryo Canyon stability pass and Biomass Refinery map === */
+(() => {
+  const cryoDecorBuildings = [
+    { id: "cryo-hab-01", x: 40, y: 36, width: 76, height: 46, levels: 1, rangeBonus: 1, variant: "hab", corner: "se", buildable: false, sideColor: "#4a5e70", topColor: "#bddfed" },
+    { id: "cryo-hab-02", x: 1084, y: 40, width: 82, height: 48, levels: 1, rangeBonus: 1, variant: "hab", corner: "sw", buildable: false, sideColor: "#506375", topColor: "#c4e5f2" },
+    { id: "cryo-hab-03", x: 1022, y: 612, width: 74, height: 44, levels: 1, rangeBonus: 1, variant: "hab", corner: "nw", buildable: false, sideColor: "#46596c", topColor: "#b7d7e8" },
+    { id: "cryo-hab-04", x: 76, y: 598, width: 70, height: 42, levels: 1, rangeBonus: 1, variant: "hab", corner: "ne", buildable: false, sideColor: "#4c6071", topColor: "#bddceb" },
+    { id: "cryo-outpost-01", x: 1138, y: 246, width: 86, height: 52, levels: 1, rangeBonus: 1, variant: "relay", corner: "sw", buildable: false, sideColor: "#475c6c", topColor: "#abd7ec" },
+    { id: "cryo-outpost-02", x: 16, y: 450, width: 92, height: 52, levels: 1, rangeBonus: 1, variant: "relay", corner: "se", buildable: false, sideColor: "#455767", topColor: "#a9d2e6" }
+  ];
+
+  function ensureCryoControl() {
+    if (!state.cryoCanyonControl) {
+      const storm = state.cryoCanyon || {};
+      state.cryoCanyonControl = {
+        phase: storm.clearTimer > 0 ? "clear" : (storm.active ? "storm" : "calm"),
+        timer: storm.clearTimer > 0 ? Math.max(0.2, storm.clearTimer) : Math.max(0.2, storm.timer || (storm.active ? 8 : 12)),
+        lastClearTimer: storm.clearTimer || 0
+      };
+    }
+    return state.cryoCanyonControl;
+  }
+
+  function updateCryoControl(delta) {
+    if (currentMap()?.id !== "cryoCanyon" || state.screen !== "game") {
+      return;
+    }
+
+    const storm = state.cryoCanyon || (state.cryoCanyon = { active: false, timer: 12, clearTimer: 0, ventCooldown: 0, hover: false });
+    const control = ensureCryoControl();
+
+    if ((storm.clearTimer || 0) > 0.2 && control.phase !== "clear") {
+      control.phase = "clear";
+      control.timer = storm.clearTimer;
+      pushBattleLog("Thermal Vent", "BLIZZARD CLEARED", "core");
+    }
+
+    if (!state.paused && !state.runEnded && !isDraftOpen()) {
+      const dt = delta * state.speed;
+      control.timer = Math.max(0, control.timer - dt);
+      if (control.timer <= 0) {
+        if (control.phase === "storm") {
+          control.phase = "calm";
+          control.timer = 4.5;
+          pushBattleLog("Cryo Canyon", "STORM WEAKENING", "");
+        } else if (control.phase === "calm") {
+          control.phase = "storm";
+          control.timer = 9;
+          pushBattleLog("Cryo Canyon", "BLIZZARD FRONT", "danger");
+        } else {
+          control.phase = "storm";
+          control.timer = 12;
+          pushBattleLog("Cryo Canyon", "VENT WINDOW CLOSED", "");
+        }
+      }
+    }
+
+    storm.active = control.phase === "storm";
+    storm.clearTimer = control.phase === "clear" ? control.timer : 0;
+    storm.timer = control.timer;
+    control.lastClearTimer = storm.clearTimer || 0;
+  }
+
+  const biomassRefineryRoute = [[
+    { x: -250, y: 412 },
+    { x: 84, y: 412 },
+    { x: 170, y: 300 },
+    { x: 356, y: 222 },
+    { x: 620, y: 202 },
+    { x: 878, y: 234 },
+    { x: 1046, y: 332 },
+    { x: 1088, y: 480 },
+    { x: 964, y: 592 },
+    { x: 760, y: 632 },
+    { x: 518, y: 622 },
+    { x: 384, y: 596 },
+    { x: 640, y: 540 }
+  ]];
+
+  const biomassRefineryBuildings = [
+    { id: "bio-pad-01", x: 58, y: 84, width: 108, height: 72, levels: 2, rangeBonus: 1.12, variant: "hab", corner: "se", sideColor: "#415149", topColor: "#7ab394" },
+    { id: "bio-pad-02", x: 206, y: 82, width: 124, height: 76, levels: 2, rangeBonus: 1.16, variant: "relay", corner: "sw", sideColor: "#43564f", topColor: "#7bb999" },
+    { id: "bio-pad-03", x: 894, y: 76, width: 114, height: 74, levels: 2, rangeBonus: 1.14, variant: "tower", corner: "se", sideColor: "#4b5a55", topColor: "#7ebfa2" },
+    { id: "bio-pad-04", x: 1038, y: 92, width: 122, height: 72, levels: 2, rangeBonus: 1.14, variant: "hab", corner: "sw", sideColor: "#465a51", topColor: "#74b192" },
+    { id: "bio-pad-05", x: 78, y: 596, width: 116, height: 74, levels: 2, rangeBonus: 1.12, variant: "relay", corner: "ne", sideColor: "#4a554f", topColor: "#78b799" },
+    { id: "bio-pad-06", x: 232, y: 610, width: 126, height: 76, levels: 2, rangeBonus: 1.16, variant: "tower", corner: "nw", sideColor: "#46544d", topColor: "#7ec1a1" },
+    { id: "bio-pad-07", x: 890, y: 604, width: 120, height: 76, levels: 2, rangeBonus: 1.12, variant: "bastion", corner: "ne", sideColor: "#495851", topColor: "#7cb899" },
+    { id: "bio-pad-08", x: 1044, y: 596, width: 120, height: 74, levels: 2, rangeBonus: 1.14, variant: "hab", corner: "nw", sideColor: "#48574f", topColor: "#82bf9f" },
+    { id: "bio-edge-01", x: 24, y: 232, width: 92, height: 56, levels: 1, rangeBonus: 1, variant: "ruin", corner: "se", buildable: false, sideColor: "#3d4a43", topColor: "#63886f", ruined: true },
+    { id: "bio-edge-02", x: 1142, y: 226, width: 92, height: 58, levels: 1, rangeBonus: 1, variant: "ruin", corner: "sw", buildable: false, sideColor: "#425047", topColor: "#648f72", ruined: true }
+  ];
+
+  const biomassClustersTemplate = [
+    { id: "cluster-alpha", name: "Biomass Cluster A", x: 370, y: 240, radius: 32, immediateBiomass: 4.8, immediateMaterials: 9, harvestBiomass: 0.42, harvestMaterials: 0.18, spawnBase: 18 },
+    { id: "cluster-beta", name: "Biomass Cluster B", x: 920, y: 250, radius: 34, immediateBiomass: 5.4, immediateMaterials: 10, harvestBiomass: 0.48, harvestMaterials: 0.18, spawnBase: 20 },
+    { id: "cluster-gamma", name: "Biomass Cluster C", x: 370, y: 570, radius: 33, immediateBiomass: 5.2, immediateMaterials: 10, harvestBiomass: 0.46, harvestMaterials: 0.2, spawnBase: 17 },
+    { id: "cluster-delta", name: "Biomass Cluster D", x: 920, y: 560, radius: 36, immediateBiomass: 6.2, immediateMaterials: 12, harvestBiomass: 0.5, harvestMaterials: 0.22, spawnBase: 22 }
+  ];
+
+  const biomassRefineryMap = {
+    id: "biomassRefinery",
+    name: "Biomass Refinery",
+    wavesToWin: 12,
+    difficulty: 1.6,
+    medalReward: 14,
+    type: "Economic Sector",
+    biome: "Industrial Biomass Complex",
+    battleTheme: "factory",
+    risk: "High",
+    reward: "2 Technology Cores, economy mastery route",
+    terrain: "A looped route circling a damaged refining complex packed with unstable biomass growths.",
+    threats: "If clusters are ignored they can release extra enemies. Raider organisms may strike nearby Refineries and steal biomass.",
+    mechanicTitle: "Harvest Or Burn",
+    mechanicText: "Destroy biomass clusters for immediate resources, connect a nearby Refinery for steady income, or leave them active and risk extra enemy spawns.",
+    introText: "Biomass Refinery is an economy map. Each cluster can be destroyed for quick gains, linked to a nearby Refinery for long-term income, or ignored at the cost of extra enemy pressure. Some raiders will attack Refineries or steal stored biomass if they slip through the perimeter.",
+    battleCamera: { zoom: 0.78, offsetX: 0, offsetY: -34 },
+    planetX: 60,
+    planetY: 86,
+    links: ["cryoCanyon", "refinerySite", "factoryPermit"]
+  };
+
+  if (!mapDefinitions.some(map => map.id === biomassRefineryMap.id)) {
+    const cryoIndex = mapDefinitions.findIndex(map => map.id === "cryoCanyon");
+    const refineryIndex = mapDefinitions.findIndex(map => map.id === "refinerySite");
+    const insertAt = cryoIndex >= 0 ? cryoIndex + 1 : (refineryIndex >= 0 ? refineryIndex + 1 : mapDefinitions.length);
+    mapDefinitions.splice(insertAt, 0, biomassRefineryMap);
+  }
+
+  ["cryoCanyon", "refinerySite", "factoryPermit"].forEach(mapId => {
+    const map = mapDefinitions.find(item => item.id === mapId);
+    if (map && !map.links.includes("biomassRefinery")) {
+      map.links.push("biomassRefinery");
+    }
+  });
+
+  function ensureBiomassMapState() {
+    if (!state.biomassRefineryState) {
+      state.biomassRefineryState = {
+        clusters: biomassClustersTemplate.map((cluster, index) => ({
+          ...cluster,
+          destroyed: false,
+          harvested: false,
+          stored: 0,
+          outputTimer: 0,
+          spawnTimer: cluster.spawnBase + index * 1.5,
+          hover: false
+        })),
+        inspectorSignature: ""
+      };
+    }
+    return state.biomassRefineryState;
+  }
+
+  function nearbyRefinery(cluster, radius = 132) {
+    return state.towers.find(tower => tower.id === "refinery" && distance(tower, cluster) <= radius) || null;
+  }
+
+  function removeTowerWithoutRefund(tower) {
+    const index = state.towers.indexOf(tower);
+    if (index < 0) return;
+    state.towers.splice(index, 1);
+    if (state.selectedPlacedTower === tower) {
+      state.selectedPlacedTower = null;
+      ui.towerInspector.classList.add("hidden");
+    }
+    buildTowerBar();
+    syncUI();
+  }
+
+  function biomassClusterStatus(cluster) {
+    if (cluster.destroyed) return "SALVAGED";
+    if (cluster.harvested) return nearbyRefinery(cluster) ? "HARVESTING" : "OFFLINE";
+    return "ACTIVE";
+  }
+
+  function buildBiomassClusterInspector(force = false) {
+    ensureHudRefs();
+    if (state.screen !== "game" || currentMap()?.id !== "biomassRefinery" || state.selectedMapStructure?.id !== "biomassCluster") {
+      return;
+    }
+    const mapState = ensureBiomassMapState();
+    const cluster = mapState.clusters.find(item => item.id === state.selectedMapStructure.clusterId);
+    if (!cluster) return;
+
+    const supportingRefinery = nearbyRefinery(cluster);
+    const signature = [cluster.id, cluster.destroyed ? 1 : 0, cluster.harvested ? 1 : 0, supportingRefinery ? 1 : 0, Math.floor(cluster.spawnTimer), Math.floor(state.biomass), Math.floor(state.coins)].join("|");
+    if (!force && signature === mapState.inspectorSignature) return;
+    mapState.inspectorSignature = signature;
+
+    ui.towerInspector.classList.remove("evolution-open");
+    ui.towerInspector.innerHTML = `
+      <section class="reference-tower-summary">
+        <div class="reference-tower-portrait">
+          <img alt="Biomass Cluster" src="${svgData(towerThumbSvg(cluster.harvested ? 'refinery' : 'frost'))}">
+        </div>
+        <div class="reference-tower-data">
+          <div class="reference-tower-name">${cluster.name}</div>
+          <div class="reference-tower-level">MAP RESOURCE <span class="tower-level-pips"><i class="filled"></i><i class="filled"></i><i></i></span></div>
+          <div class="reference-stat-list">
+            <div><span>STATUS</span><strong>${biomassClusterStatus(cluster)}</strong></div>
+            <div><span>QUICK SALVAGE</span><strong>+${cluster.immediateMaterials} MAT</strong></div>
+            <div><span>HARVEST FLOW</span><strong>${cluster.harvestBiomass.toFixed(2)} BM / SEC</strong></div>
+            <div><span>ENEMY PRESSURE</span><strong>${cluster.destroyed || cluster.harvested ? 'LOW' : 'RISING'}</strong></div>
+          </div>
+        </div>
+      </section>
+      <section class="reference-tower-action">
+        <div class="reference-evolution-header">
+          <b>Biomass Refinery Utility</b>
+          <span>${supportingRefinery ? 'REFINERY LINK READY' : 'NEED NEARBY REFINERY'}</span>
+        </div>
+        <div class="reference-status-copy">
+          Destroy this growth for instant materials and biomass, or connect a nearby Refinery for stable income. If ignored, the nest can release raider organisms that threaten Refineries and stored biomass.
+        </div>
+      </section>
+    `;
+
+    const actionZone = ui.towerInspector.querySelector(".reference-tower-action");
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    row.style.gap = "10px";
+    row.style.marginTop = "12px";
+
+    const salvageButton = document.createElement("button");
+    salvageButton.type = "button";
+    salvageButton.className = "reference-primary-action";
+    salvageButton.textContent = cluster.destroyed ? "Cluster Salvaged" : `Destroy +${cluster.immediateMaterials}`;
+    salvageButton.disabled = cluster.destroyed || cluster.harvested;
+    salvageButton.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (cluster.destroyed || cluster.harvested) return;
+      cluster.destroyed = true;
+      state.biomass += cluster.immediateBiomass;
+      state.coins += cluster.immediateMaterials;
+      pushBattleLog(cluster.name, `SALVAGED +${cluster.immediateMaterials} MAT`, "core");
+      mapState.inspectorSignature = "";
+      syncUI();
+      buildBiomassClusterInspector(true);
+    });
+
+    const harvestButton = document.createElement("button");
+    harvestButton.type = "button";
+    harvestButton.className = "reference-primary-action";
+    harvestButton.style.background = cluster.harvested ? "linear-gradient(180deg, rgba(118,220,175,0.28), rgba(50,126,90,0.34))" : "";
+    harvestButton.textContent = cluster.harvested ? "Stop Harvest" : (supportingRefinery ? "Connect Refinery" : "Need Refinery");
+    harvestButton.disabled = cluster.destroyed || (!cluster.harvested && !supportingRefinery);
+    harvestButton.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (cluster.destroyed) return;
+      if (cluster.harvested) {
+        cluster.harvested = false;
+        pushBattleLog(cluster.name, "HARVEST LINK DISABLED", "");
+      } else if (supportingRefinery) {
+        cluster.harvested = true;
+        cluster.outputTimer = 0;
+        pushBattleLog(cluster.name, "REFINERY LINK ONLINE", "core");
+      }
+      mapState.inspectorSignature = "";
+      buildBiomassClusterInspector(true);
+    });
+
+    row.appendChild(salvageButton);
+    row.appendChild(harvestButton);
+    actionZone.appendChild(row);
+    state.inspectorTimer = 999;
+    ui.towerInspector.classList.remove("hidden");
+  }
+
+  function spawnClusterRaiders(cluster) {
+    const pack = state.wave >= 7
+      ? ["rush", "courier", "rush"]
+      : state.wave >= 3
+        ? ["rush", "rush"]
+        : ["rush"];
+
+    pack.forEach((type, index) => {
+      spawnEnemy(type, 0);
+      const enemy = state.enemies[state.enemies.length - 1];
+      if (enemy) {
+        enemy.progress = Math.max(0, enemy.progress - 0.012 * index);
+        enemy.pos = samplePath(enemy.progress, 0);
+        enemy.clusterRaider = index === 0;
+        enemy.clusterSource = cluster.id;
+      }
+    });
+    pushBattleLog(cluster.name, "BIO RAIDER SURGE", "danger");
+  }
+
+  function updateBiomassMap(delta) {
+    if (currentMap()?.id !== "biomassRefinery" || state.screen !== "game") {
+      return;
+    }
+    const mapState = ensureBiomassMapState();
+    if (!state.paused && !state.runEnded && !isDraftOpen()) {
+      const dt = delta * state.speed;
+      mapState.clusters.forEach(cluster => {
+        if (cluster.destroyed) return;
+        const linkedRefinery = nearbyRefinery(cluster);
+        if (cluster.harvested && !linkedRefinery) {
+          cluster.harvested = false;
+          pushBattleLog(cluster.name, "REFINERY LINK LOST", "danger");
+        }
+        if (cluster.harvested && linkedRefinery) {
+          cluster.outputTimer += dt;
+          while (cluster.outputTimer >= 1) {
+            cluster.outputTimer -= 1;
+            state.biomass += cluster.harvestBiomass;
+            state.coins += cluster.harvestMaterials;
+            cluster.stored += cluster.harvestBiomass;
+          }
+        } else {
+          cluster.spawnTimer -= dt;
+          if (cluster.spawnTimer <= 0) {
+            spawnClusterRaiders(cluster);
+            cluster.spawnTimer = Math.max(10, cluster.spawnBase + 8 - state.wave * 0.5 + Math.random() * 5);
+          }
+        }
+      });
+    }
+
+    if (state.selectedMapStructure?.id === "biomassCluster") {
+      buildBiomassClusterInspector(false);
+    }
+  }
+
+  const previousActivePathDefinitionsPass65 = activePathDefinitions;
+  activePathDefinitions = function activePathDefinitionsPass65() {
+    if (currentMap()?.id === "biomassRefinery") {
+      return biomassRefineryRoute;
+    }
+    return previousActivePathDefinitionsPass65();
+  };
+
+  const previousActiveBuildingDefinitionsPass65 = activeBuildingDefinitions;
+  activeBuildingDefinitions = function activeBuildingDefinitionsPass65() {
+    if (currentMap()?.id === "biomassRefinery") {
+      return biomassRefineryBuildings;
+    }
+    const buildings = previousActiveBuildingDefinitionsPass65();
+    if (currentMap()?.id === "cryoCanyon") {
+      return [...buildings, ...cryoDecorBuildings];
+    }
+    return buildings;
+  };
+
+  function drawBiomassCluster(cluster) {
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.004 + cluster.x * 0.013);
+    context.save();
+    context.translate(cluster.x, cluster.y);
+
+    context.fillStyle = cluster.destroyed ? "rgba(38,54,42,0.68)" : `rgba(42,78,52,${0.58 + pulse * 0.08})`;
+    context.beginPath();
+    context.arc(0, 0, cluster.radius + 10, 0, Math.PI * 2);
+    context.fill();
+
+    for (let i = 0; i < 6; i += 1) {
+      const angle = (Math.PI * 2 * i) / 6 + pulse * 0.15;
+      const distanceOuter = cluster.radius * (0.46 + (i % 2) * 0.18);
+      const px = Math.cos(angle) * distanceOuter;
+      const py = Math.sin(angle) * distanceOuter;
+      context.fillStyle = cluster.destroyed ? "rgba(88,96,82,0.58)" : `rgba(124,230,154,${0.44 + pulse * 0.14})`;
+      context.beginPath();
+      context.arc(px, py, 10 + (i % 3), 0, Math.PI * 2);
+      context.fill();
+    }
+
+    const coreGradient = context.createRadialGradient(-6, -10, 4, 0, 0, cluster.radius + 8);
+    coreGradient.addColorStop(0, cluster.destroyed ? "rgba(171,178,160,0.55)" : `rgba(228,255,236,${0.86 + pulse * 0.08})`);
+    coreGradient.addColorStop(0.45, cluster.destroyed ? "rgba(108,120,104,0.48)" : `rgba(132,234,158,${0.44 + pulse * 0.08})`);
+    coreGradient.addColorStop(1, "rgba(17,38,21,0.08)");
+    context.fillStyle = coreGradient;
+    context.beginPath();
+    context.arc(0, 0, cluster.radius, 0, Math.PI * 2);
+    context.fill();
+
+    if (!cluster.destroyed) {
+      context.strokeStyle = cluster.harvested ? "rgba(143,246,214,0.85)" : "rgba(112,214,134,0.72)";
+      context.lineWidth = cluster.harvested ? 3 : 2;
+      context.beginPath();
+      context.arc(0, 0, cluster.radius + 3, 0, Math.PI * 2);
+      context.stroke();
+    }
+
+    if (cluster.harvested) {
+      context.strokeStyle = "rgba(166,245,223,0.88)";
+      context.lineWidth = 2;
+      context.setLineDash([5, 4]);
+      context.beginPath();
+      context.arc(0, 0, cluster.radius + 9, 0, Math.PI * 2);
+      context.stroke();
+      context.setLineDash([]);
+    }
+
+    context.restore();
+  }
+
+  function drawBiomassCentralComplex() {
+    const now = performance.now();
+    const pulse = 0.56 + 0.44 * Math.sin(now * 0.0042);
+
+    context.save();
+    context.translate(640, 356);
+
+    context.fillStyle = "rgba(6,10,14,0.34)";
+    context.beginPath();
+    context.ellipse(0, 78, 180, 58, 0, 0, Math.PI * 2);
+    context.fill();
+
+    const baseGradient = context.createLinearGradient(-160, -88, 160, 92);
+    baseGradient.addColorStop(0, "#f1f5f3");
+    baseGradient.addColorStop(0.24, "#c6d0cd");
+    baseGradient.addColorStop(0.6, "#71807b");
+    baseGradient.addColorStop(1, "#29342f");
+    drawPlasmaSquareBase(0, 22, 142, 68, baseGradient, "rgba(111,231,172,0.22)");
+
+    // Unified octagonal processing body - same hard silhouette language as Plasma/Sniper towers.
+    const bodyGradient = context.createLinearGradient(-78, -72, 78, 74);
+    bodyGradient.addColorStop(0, "#f3f7f5");
+    bodyGradient.addColorStop(0.25, "#c4cecb");
+    bodyGradient.addColorStop(0.64, "#6a7874");
+    bodyGradient.addColorStop(1, "#2c3732");
+    context.fillStyle = bodyGradient;
+    context.beginPath();
+    context.moveTo(-64, -66);
+    context.lineTo(64, -66);
+    context.lineTo(92, -38);
+    context.lineTo(92, 38);
+    context.lineTo(64, 66);
+    context.lineTo(-64, 66);
+    context.lineTo(-92, 38);
+    context.lineTo(-92, -38);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "rgba(238,246,242,0.18)";
+    context.lineWidth = 1.4;
+    context.stroke();
+
+    // Panel segmentation keeps it mechanical instead of looking like generic buildings.
+    context.strokeStyle = "rgba(28,39,34,0.34)";
+    context.lineWidth = 1.2;
+    context.beginPath();
+    context.moveTo(-64, -48);
+    context.lineTo(-64, 48);
+    context.moveTo(64, -48);
+    context.lineTo(64, 48);
+    context.moveTo(0, -66);
+    context.lineTo(0, 66);
+    context.moveTo(-78, -20);
+    context.lineTo(78, -20);
+    context.moveTo(-78, 20);
+    context.lineTo(78, 20);
+    context.stroke();
+
+    // Symmetrical side processors shaped like compact tower modules.
+    const podGradient = context.createLinearGradient(-16, -30, 16, 34);
+    podGradient.addColorStop(0, "#eef4f1");
+    podGradient.addColorStop(0.34, "#bcc8c3");
+    podGradient.addColorStop(0.72, "#68766f");
+    podGradient.addColorStop(1, "#2d3832");
+    [[-108, -28], [108, -28], [-108, 30], [108, 30]].forEach(([x, y], index) => {
+      context.fillStyle = podGradient;
+      context.beginPath();
+      context.moveTo(x - 13, y - 24);
+      context.lineTo(x + 13, y - 24);
+      context.lineTo(x + 22, y - 13);
+      context.lineTo(x + 22, y + 16);
+      context.lineTo(x + 11, y + 25);
+      context.lineTo(x - 11, y + 25);
+      context.lineTo(x - 22, y + 16);
+      context.lineTo(x - 22, y - 13);
+      context.closePath();
+      context.fill();
+      context.strokeStyle = "rgba(235,244,239,0.16)";
+      context.stroke();
+
+      context.fillStyle = `rgba(116,234,173,${0.24 + pulse * 0.18})`;
+      context.beginPath();
+      context.roundRect(x - 2.5, y - 12, 5, 26, 2.4);
+      context.fill();
+
+      context.fillStyle = index % 2 === 0 ? "rgba(79,106,94,0.86)" : "rgba(68,94,83,0.86)";
+      context.beginPath();
+      context.roundRect(x - 9, y + 15, 18, 5, 2);
+      context.fill();
+    });
+
+    // Sniper-style horizontal service rails link the processors to the main core.
+    context.strokeStyle = "rgba(57,76,68,0.88)";
+    context.lineWidth = 8;
+    context.lineCap = "round";
+    context.beginPath();
+    context.moveTo(-124, 2);
+    context.lineTo(-70, 2);
+    context.moveTo(70, 2);
+    context.lineTo(124, 2);
+    context.stroke();
+    context.strokeStyle = `rgba(122,237,179,${0.28 + pulse * 0.28})`;
+    context.lineWidth = 2.4;
+    context.beginPath();
+    context.moveTo(-124, 2);
+    context.lineTo(-70, 2);
+    context.moveTo(70, 2);
+    context.lineTo(124, 2);
+    context.stroke();
+    context.lineCap = "butt";
+
+    // Central processing ring and contained biomass core.
+    context.fillStyle = "rgba(13,22,18,0.9)";
+    context.beginPath();
+    context.ellipse(0, 4, 48, 25, 0, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = "rgba(169,236,201,0.3)";
+    context.lineWidth = 2;
+    context.stroke();
+
+    const coreGradient = context.createRadialGradient(-7, -12, 3, 0, -8, 42);
+    coreGradient.addColorStop(0, "rgba(247,255,249,0.99)");
+    coreGradient.addColorStop(0.26, `rgba(160,246,186,${0.84 + pulse * 0.12})`);
+    coreGradient.addColorStop(0.68, "rgba(72,178,111,0.48)");
+    coreGradient.addColorStop(1, "rgba(20,61,34,0.04)");
+    context.fillStyle = coreGradient;
+    context.shadowColor = "rgba(113,232,166,0.72)";
+    context.shadowBlur = 18 + pulse * 8;
+    context.beginPath();
+    context.arc(0, -8, 24 + pulse * 1.8, 0, Math.PI * 2);
+    context.fill();
+    context.shadowBlur = 0;
+
+    // Vertical chimneys follow Plasma's paired barrel language.
+    [-28, 28].forEach((x, index) => {
+      context.fillStyle = podGradient;
+      context.beginPath();
+      context.roundRect(x - 10, -78, 20, 38, 6);
+      context.fill();
+      context.strokeStyle = "rgba(238,246,242,0.16)";
+      context.stroke();
+      context.fillStyle = `rgba(121,236,177,${0.26 + pulse * 0.2})`;
+      context.beginPath();
+      context.roundRect(x - 2, -69, 4, 19, 2);
+      context.fill();
+      context.fillStyle = index === 0 ? "rgba(62,83,74,0.9)" : "rgba(56,78,69,0.9)";
+      context.beginPath();
+      context.roundRect(x - 7, -84, 14, 7, 3);
+      context.fill();
+    });
+
+    // Small status lights make the factory feel like one authored gameplay object.
+    context.fillStyle = `rgba(121,237,177,${0.32 + pulse * 0.22})`;
+    [[-46, 42], [-24, 42], [24, 42], [46, 42], [-46, -42], [46, -42]].forEach(([x, y]) => {
+      context.beginPath();
+      context.roundRect(x - 2, y - 1.5, 4, 3, 1.2);
+      context.fill();
+    });
+
+    context.restore();
+  }
+
+  globalThis.__bioCoreBiomassVisuals = {
+    draw() {
+      drawBiomassCentralComplex();
+      ensureBiomassMapState().clusters.forEach(drawBiomassCluster);
+    },
+    clusters() {
+      return ensureBiomassMapState().clusters.map(cluster => ({ ...cluster }));
+    }
+  };
+
+  const previousDrawPathPass65 = drawPath;
+  drawPath = function drawPathPass65() {
+    previousDrawPathPass65();
+    if (currentMap()?.id !== "biomassRefinery") return;
+    drawBiomassCentralComplex();
+    const mapState = ensureBiomassMapState();
+    mapState.clusters.forEach(drawBiomassCluster);
+  };
+
+  const previousPlaceTowerPass65 = placeTower;
+  placeTower = function placeTowerPass65(world, options = {}) {
+    if (currentMap()?.id === "biomassRefinery" && !state.abilityTargetingId && !state.deleteMode) {
+      const mapState = ensureBiomassMapState();
+      const cluster = mapState.clusters.find(item => !item.destroyed && distance(item, world) <= item.radius + 8);
+      if (cluster) {
+        state.selectedPlacedTower = null;
+        state.selectedMapStructure = { id: "biomassCluster", clusterId: cluster.id, name: cluster.name };
+        state.placementGhost.visible = false;
+        buildTowerBar();
+        buildBiomassClusterInspector(true);
+        return;
+      }
+    }
+    return previousPlaceTowerPass65(world, options);
+  };
+
+  const previousUpdateEnemiesPass65 = updateEnemies;
+  updateEnemies = function updateEnemiesPass65(dt) {
+    previousUpdateEnemiesPass65(dt);
+    if (currentMap()?.id !== "biomassRefinery") return;
+    for (let index = state.enemies.length - 1; index >= 0; index -= 1) {
+      const enemy = state.enemies[index];
+      if (!enemy?.clusterRaider || enemy.hp <= 0) continue;
+      const target = state.towers.find(tower => tower.id === "refinery" && distance(tower, enemy.pos) <= 70);
+      if (target) {
+        removeTowerWithoutRefund(target);
+        state.biomass = Math.max(0, state.biomass - 4);
+        pushBattleLog("Biomass Raider", "REFINERY BREACHED", "danger");
+        state.enemies.splice(index, 1);
+      }
+    }
+  };
+
+  canvas.addEventListener("pointermove", event => {
+    if (state.screen !== "game" || currentMap()?.id !== "biomassRefinery") return;
+    const point = canvasPoint(event);
+    const mapState = ensureBiomassMapState();
+    let hovering = false;
+    mapState.clusters.forEach(cluster => {
+      cluster.hover = !cluster.destroyed && distance(cluster, point) <= cluster.radius + 10;
+      hovering = hovering || cluster.hover;
+    });
+    if (hovering && !state.abilityTargetingId && !state.deleteMode) {
+      canvas.style.cursor = "pointer";
+    }
+  });
+
+  canvas.addEventListener("pointerleave", () => {
+    if (!state.biomassRefineryState) return;
+    state.biomassRefineryState.clusters.forEach(cluster => {
+      cluster.hover = false;
+    });
+  });
+
+  const previousUpdatePass65 = update;
+  update = function updatePass65(delta) {
+    previousUpdatePass65(delta);
+    updateBiomassMap(delta);
+  };
+
+  const previousResetRunPass65 = resetRun;
+  resetRun = function resetRunPass65() {
+    previousResetRunPass65();
+    state.biomassRefineryState = null;
+    state.cryoCanyonControl = null;
+  };
+})();
+
+
+/* === Pass 66: explicit Cryo weather status === */
+(() => {
+  function drawCryoWeatherStatus() {
+    if (state.screen !== "game" || currentMap()?.id !== "cryoCanyon") return;
+    const storm = state.cryoCanyon || {};
+    const clearWindow = (storm.clearTimer || 0) > 0;
+    const activeStorm = Boolean(storm.active && !clearWindow);
+    const label = clearWindow
+      ? `THERMAL CLEAR ${Math.ceil(storm.clearTimer || 0)}s`
+      : activeStorm
+        ? `BLIZZARD ${Math.ceil(storm.timer || 0)}s`
+        : `CALM ${Math.ceil(storm.timer || 0)}s`;
+
+    context.save();
+    context.setTransform(canvas.width / WORLD.width, 0, 0, canvas.height / WORLD.height, 0, 0);
+    const x = WORLD.width * 0.5;
+    const y = 90;
+    const width = 212;
+    context.fillStyle = clearWindow ? "rgba(38,31,24,0.9)" : activeStorm ? "rgba(22,42,58,0.92)" : "rgba(16,27,38,0.88)";
+    context.beginPath();
+    context.roundRect(x - width / 2, y - 15, width, 30, 10);
+    context.fill();
+    context.strokeStyle = clearWindow ? "rgba(255,197,120,0.66)" : activeStorm ? "rgba(177,235,255,0.72)" : "rgba(117,188,220,0.42)";
+    context.lineWidth = 1.4;
+    context.stroke();
+    context.fillStyle = clearWindow ? "rgba(255,221,173,0.98)" : "rgba(225,246,255,0.98)";
+    context.font = "800 12px Inter, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(label, x, y + 0.5);
+    context.restore();
+  }
+
+  const drawBeforePass66Weather = draw;
+  draw = function drawPass66Weather() {
+    drawBeforePass66Weather();
+    drawCryoWeatherStatus();
+  };
+})();
+
+/* === Pass 67: evolution selection lock, core draft apply fix, Cryo early balance and Biomass surge waves === */
+(() => {
+  function unlockedDraftTowers() {
+    return Object.values(towerDefinitions).filter(definition =>
+      definition.kind !== "infrastructure" &&
+      definition.id !== "plasma" &&
+      isTowerEligibleForDraft(definition) &&
+      !state.runUnlockedTowers[definition.id]
+    );
+  }
+
+  nextWaveDraft = function nextWaveDraftPass67() {
+    if (state.runMode !== "endless") return null;
+    if (state.wave > 0 && state.wave % 5 === 0 && unlockedDraftTowers().length > 0) {
+      return { type: "randomTower", title: `Wave ${state.wave} Tower Drop` };
+    }
+    if (state.wave > 0 && state.wave % 10 === 0) {
+      return { type: "perks", title: "Commander Perk" };
+    }
+    return { type: "perks", title: "Wave Upgrade" };
+  };
+
+  function showRandomTowerRewardPass67() {
+    const eligible = unlockedDraftTowers();
+    if (!eligible.length) {
+      showPerks(state.wave % 10 === 0 ? "Commander Perk" : "All Towers Acquired - Choose Upgrade");
+      return;
+    }
+    const definition = eligible[Math.floor(Math.random() * eligible.length)];
+    ui.perkModal.dataset.draftType = "random-tower";
+    ui.towerInspector.classList.add("hidden");
+    ui.perkTitle.textContent = `Wave ${state.wave} Random Tower`;
+    ui.perkChoices.classList.remove("four-choice");
+    ui.perkChoices.innerHTML = "";
+
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "perk perk-unlock random-tower-drop";
+    card.innerHTML = `
+      <small>ONE RANDOM TOWER</small>
+      <img alt="${definition.name}" src="${svgData(towerThumbSvg(definition.id))}">
+      <b>${definition.name}</b>
+      <span>${definition.role}: ${definition.description}</span>
+      <em>Every 5 survival waves gives exactly one random tower until the arsenal is complete.</em>
+    `;
+    card.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      state.runUnlockedTowers[definition.id] = true;
+      pushBattleLog(`${definition.name} added to survival draft`, "WAVE 5 BONUS", "core");
+      ui.perkModal.classList.add("hidden");
+      ui.perkModal.dataset.draftType = "";
+      buildTowerBar();
+      if (state.wave % 10 === 0) showPerks("Commander Perk");
+      else queueNextWave();
+      syncUI();
+    });
+    ui.perkChoices.appendChild(card);
+    ui.perkModal.classList.remove("hidden");
+  }
+
+  resolvePostTechCoreDraft = function resolvePostTechCoreDraftPass67() {
+    const nextDraft = state.pendingDraftAfterCore;
+    state.pendingDraftAfterCore = null;
+    if (!nextDraft) {
+      queueNextWave();
+      return;
+    }
+    if (nextDraft.type === "randomTower") showRandomTowerRewardPass67();
+    else if (nextDraft.type === "towerUnlock") showTowerUnlockChoices();
+    else showPerks(nextDraft.title);
+  };
+
+  showTechCoreDraft = function showTechCoreDraftPass67(core) {
+    ui.perkModal.dataset.draftType = "tech-core";
+    ui.towerInspector.classList.add("hidden");
+    ui.perkTitle.textContent = "Technology Core Recovered";
+    ui.perkChoices.classList.remove("four-choice");
+    ui.perkChoices.innerHTML = "";
+
+    const intro = document.createElement("div");
+    intro.className = "perk draft-banner";
+    intro.innerHTML = `<b>${core.name}</b><span>${core.description}</span>`;
+    ui.perkChoices.appendChild(intro);
+
+    let selectedChoice = null;
+    const optionButtons = [];
+    const confirmRow = document.createElement("div");
+    confirmRow.className = "confirm-row";
+    const confirmNote = document.createElement("span");
+    confirmNote.className = "confirm-note";
+    confirmNote.textContent = "Select one option, then confirm.";
+    const confirmButton = document.createElement("button");
+    confirmButton.className = "draft-confirm";
+    confirmButton.textContent = "Confirm Core Choice";
+    confirmButton.disabled = true;
+
+    core.choices.forEach(choice => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "perk";
+      button.innerHTML = `<b>${choice.name}</b><span>${choice.text}</span>`;
+      button.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        selectedChoice = choice;
+        optionButtons.forEach(item => item.classList.remove("selected"));
+        button.classList.add("selected");
+        confirmButton.disabled = false;
+        confirmNote.textContent = `Selected: ${choice.name}`;
+      });
+      optionButtons.push(button);
+      ui.perkChoices.appendChild(button);
+    });
+
+    confirmButton.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!selectedChoice || confirmButton.dataset.applied === "1") return;
+      confirmButton.dataset.applied = "1";
+      selectedChoice.apply();
+      state.runPerks[`tech-core:${core.id}:${selectedChoice.name}`] = true;
+      pushBattleLog(core.name, selectedChoice.name.replace(/^Install - |^Send To /, ""), "core");
+      ui.perkModal.classList.add("hidden");
+      ui.perkModal.dataset.draftType = "";
+      buildTowerBar();
+      if (state.selectedPlacedTower) buildTowerInspector();
+      syncUI();
+      resolvePostTechCoreDraft();
+    });
+
+    confirmRow.append(confirmNote, confirmButton);
+    ui.perkChoices.appendChild(confirmRow);
+    ui.perkModal.classList.remove("hidden");
+  };
+
+  const previousCompleteWavePass67 = completeWave;
+  completeWave = function completeWavePass67() {
+    const mapIdBefore = currentMap()?.id;
+    const previousWave = state.wave;
+    previousCompleteWavePass67();
+
+    if (
+      mapIdBefore === "biomassRefinery" &&
+      state.screen === "game" &&
+      !state.runEnded &&
+      state.wave > previousWave &&
+      state.wave > 0 &&
+      state.wave % 5 === 0
+    ) {
+      spawnBiomassWaveSurge(state.wave);
+    }
+  };
+
+  function biomassMapStateSafe() {
+    if (!state.biomassRefineryState?.clusters) {
+      state.biomassRefineryState = {
+        clusters: [
+          { id: "cluster-alpha", name: "Biomass Cluster A", x: 370, y: 240, radius: 32, destroyed: false, harvested: false },
+          { id: "cluster-beta", name: "Biomass Cluster B", x: 920, y: 250, radius: 34, destroyed: false, harvested: false },
+          { id: "cluster-gamma", name: "Biomass Cluster C", x: 370, y: 570, radius: 33, destroyed: false, harvested: false },
+          { id: "cluster-delta", name: "Biomass Cluster D", x: 920, y: 560, radius: 36, destroyed: false, harvested: false }
+        ],
+        inspectorSignature: ""
+      };
+    }
+    return state.biomassRefineryState;
+  }
+
+  function spawnGreenLeaperFromCluster(cluster, waveNumber, index = 0) {
+    const location = closestRouteLocation(cluster);
+    const type = waveNumber >= 10 && index % 3 === 2 ? "breaker" : "rush";
+    spawnEnemy(type, location.routeIndex || 0);
+    const enemy = state.enemies[state.enemies.length - 1];
+    if (!enemy) return;
+    const hpScale = 0.85 + waveNumber * 0.035;
+    enemy.name = "Biomass Leaper";
+    enemy.clusterWaveLeaper = true;
+    enemy.clusterRaider = true;
+    enemy.clusterSource = cluster.id;
+    enemy.shape = "crawler";
+    enemy.color = "#5be77f";
+    enemy.accent = "#c8ffd3";
+    enemy.radius = Math.max(9, enemy.radius || 10);
+    enemy.hp = Math.max(18, Math.round(enemy.hp * hpScale));
+    enemy.maxHp = enemy.hp;
+    enemy.speed *= 1.12 + Math.min(0.22, waveNumber * 0.012);
+    enemy.damage = Math.max(enemy.damage || 4, 5 + Math.floor(waveNumber / 5));
+    enemy.progress = Math.max(0, Math.min(0.94, location.progress - index * 0.006));
+    enemy.pos = samplePath(enemy.progress, enemy.routeIndex || 0);
+    enemy.phaseTimer = index * 0.25;
+  }
+
+  function spawnBiomassWaveSurge(waveNumber) {
+    const mapState = biomassMapStateSafe();
+    if (!mapState) return;
+    const activeClusters = mapState.clusters.filter(cluster => !cluster.destroyed);
+    if (!activeClusters.length) return;
+    const baseCount = 1 + Math.floor(waveNumber / 5);
+    activeClusters.forEach(cluster => {
+      const count = cluster.harvested ? Math.max(1, baseCount - 1) : baseCount + 1;
+      for (let index = 0; index < count; index += 1) {
+        spawnGreenLeaperFromCluster(cluster, waveNumber, index);
+      }
+    });
+    pushBattleLog("Biomass surge", `WAVE ${waveNumber} - GREEN LEAPERS`, "danger");
+  }
+
+  const previousUpdateEnemiesPass67 = updateEnemies;
+  updateEnemies = function updateEnemiesPass67(dt) {
+    previousUpdateEnemiesPass67(dt);
+    if (currentMap()?.id === "biomassRefinery") {
+      state.enemies.forEach(enemy => {
+        if (enemy.clusterWaveLeaper) {
+          const jump = Math.abs(Math.sin((enemy.phaseTimer || 0) * 8.5)) * 8;
+          enemy.pos = { x: enemy.pos.x, y: enemy.pos.y - jump };
+        }
+      });
+    }
+  };
+
+  function cryoCampaignGroupsPass67(waveIndex) {
+    const wave = Math.max(0, waveIndex);
+    if (wave === 0) return [{ type: "rush", count: 8, gap: 0.72 }];
+    if (wave === 1) return [{ type: "rush", count: 10, gap: 0.68 }, { type: "courier", count: 2, gap: 1.25 }];
+    if (wave === 2) return [{ type: "rush", count: 12, gap: 0.66 }, { type: "van", count: 2, gap: 1.45 }];
+    if (wave === 3) return [{ type: "rush", count: 14, gap: 0.58 }, { type: "courier", count: 4, gap: 1.05 }];
+    if (wave === 4) return [{ type: "rush", count: 16, gap: 0.52 }, { type: "breaker", count: 3, gap: 1.12 }];
+    const scale = wave - 4;
+    const groups = [
+      { type: "rush", count: 16 + scale * 3, gap: Math.max(0.32, 0.52 - scale * 0.018) },
+      { type: wave % 2 === 0 ? "courier" : "van", count: 4 + Math.floor(scale * 0.8), gap: Math.max(0.72, 1.08 - scale * 0.025) }
+    ];
+    if (wave >= 6) groups.push({ type: "shield", count: 2 + Math.floor((wave - 5) * 0.45), gap: 1.15 });
+    if (wave >= 8) groups.push({ type: "burrower", count: 3 + Math.floor((wave - 8) * 0.5), gap: 0.9 });
+    if (wave >= currentMap().wavesToWin - 1) groups.push({ type: "convoy", count: 1, gap: 1.5 });
+    return groups;
+  }
+
+  const previousStartWavePass67 = startWave;
+  startWave = function startWavePass67() {
+    if (currentMap()?.id !== "cryoCanyon" || state.runMode !== "campaign") {
+      previousStartWavePass67();
+      return;
+    }
+    if (state.screen !== "game" || state.runningWave || state.stability <= 0 || state.runEnded || state.paused || isDraftOpen()) return;
+
+    const source = cryoCampaignGroupsPass67(state.wave);
+    state.spawnQueue = [];
+    let cursor = 0;
+    source.forEach(group => {
+      for (let index = 0; index < group.count; index += 1) {
+        state.spawnQueue.push({ time: cursor, type: group.type, routeIndex: 0 });
+        cursor += group.gap;
+      }
+      cursor += 1.15;
+    });
+    state.spawnQueue.sort((a, b) => a.time - b.time);
+    state.spawnTimer = 0;
+    state.autoStartTimer = 0;
+    state.runningWave = true;
+    ui.startWave.disabled = true;
+    pushBattleLog(`Mission wave ${state.wave + 1}/${currentMap().wavesToWin}`, "CRYO WEATHER ROUTE", "");
+    syncUI();
+  };
+
+  const previousPreviewWaveGroupsPass67 = previewWaveGroups;
+  previewWaveGroups = function previewWaveGroupsPass67() {
+    if (currentMap()?.id === "cryoCanyon" && state.runMode === "campaign") {
+      const offset = state.runningWave ? 1 : 0;
+      return cryoCampaignGroupsPass67(Math.min(currentMap().wavesToWin - 1, state.wave + offset));
+    }
+    return previousPreviewWaveGroupsPass67();
+  };
+
+  const previousUpdatePass67 = update;
+  update = function updatePass67(delta) {
+    previousUpdatePass67(delta);
+    if (currentMap()?.id !== "cryoCanyon" || state.screen !== "game") return;
+    const storm = state.cryoCanyon || (state.cryoCanyon = { active: false, timer: 0, clearTimer: 0, ventCooldown: 0, hover: false });
+    if (!state.cryoWeatherStable) {
+      state.cryoWeatherStable = { phase: "storm", timer: 16, initialized: true };
+    }
+    const stable = state.cryoWeatherStable;
+
+    if ((storm.clearTimer || 0) > 0 && stable.phase !== "clear") {
+      stable.phase = "clear";
+      stable.timer = Math.max(12, storm.clearTimer || 0);
+    }
+
+    if (!state.paused && !state.runEnded && !isDraftOpen()) {
+      const dt = delta * state.speed;
+      stable.timer = Math.max(0, stable.timer - dt);
+      if (stable.timer <= 0) {
+        if (stable.phase === "storm") {
+          stable.phase = "calm";
+          stable.timer = 9;
+          pushBattleLog("Cryo Canyon", "CALM WINDOW", "");
+        } else {
+          stable.phase = "storm";
+          stable.timer = 16;
+          pushBattleLog("Cryo Canyon", "LONG BLIZZARD FRONT", "danger");
+        }
+      }
+    }
+
+    storm.active = stable.phase === "storm";
+    storm.clearTimer = stable.phase === "clear" ? stable.timer : 0;
+    storm.timer = stable.timer;
+    if (storm.ventCooldown > 22) storm.ventCooldown = 22;
+  };
+
+  const previousResetRunPass67 = resetRun;
+  resetRun = function resetRunPass67() {
+    previousResetRunPass67();
+    state.cryoWeatherStable = null;
+  };
+})();
+
+/* === Pass 68: direct biomass leapers and Broken Metro tunnel map === */
+function isTunnelScannerActive() {
+  return currentMap()?.id === "brokenMetro" && (state.brokenMetroScanner?.activeTimer || 0) > 0;
+}
+
+(() => {
+  const metroTunnelEntrance = { x: 390, y: 296 };
+  const metroTunnelExit = { x: 1292, y: 318 };
+  const metroScannerPosition = { x: 930, y: 360 };
+  const METRO_ENTRANCE_INDEX = 5;
+  const METRO_EXIT_INDEX = 15;
+  const METRO_SCAN_DURATION = 9;
+  const METRO_SCAN_COOLDOWN = 18;
+
+  const brokenMetroRoute = [[
+    { x: -360, y: 604 },
+    { x: -60, y: 604 },
+    { x: 90, y: 560 },
+    { x: 190, y: 470 },
+    { x: 280, y: 368 },
+    metroTunnelEntrance,
+    { x: 500, y: 224 },
+    { x: 640, y: 214 },
+    { x: 760, y: 292 },
+    { x: 720, y: 410 },
+    { x: 820, y: 520 },
+    { x: 980, y: 534 },
+    { x: 1090, y: 448 },
+    { x: 1050, y: 332 },
+    { x: 1168, y: 238 },
+    metroTunnelExit,
+    { x: 1370, y: 410 },
+    { x: 1450, y: 520 },
+    { x: 1512, y: 612 }
+  ]];
+
+  function routeProgressAtPointIndex(route, pointIndex) {
+    let total = 0;
+    let traveled = 0;
+    for (let index = 0; index < route.length - 1; index += 1) {
+      const segmentLength = distance(route[index], route[index + 1]);
+      total += segmentLength;
+      if (index < pointIndex) traveled += segmentLength;
+    }
+    return total > 0 ? traveled / total : 0;
+  }
+
+  const METRO_TUNNEL_START = routeProgressAtPointIndex(brokenMetroRoute[0], METRO_ENTRANCE_INDEX);
+  const METRO_TUNNEL_END = routeProgressAtPointIndex(brokenMetroRoute[0], METRO_EXIT_INDEX);
+  const brokenMetroSurfaceBefore = brokenMetroRoute[0].slice(0, METRO_ENTRANCE_INDEX + 1);
+  const brokenMetroTunnelSegment = brokenMetroRoute[0].slice(METRO_ENTRANCE_INDEX, METRO_EXIT_INDEX + 1);
+  const brokenMetroSurfaceAfter = brokenMetroRoute[0].slice(METRO_EXIT_INDEX);
+
+  const metroStations = [
+    { code: "A1", name: "NORTH EXCHANGE", x: 640, y: 214, angle: 0.25 },
+    { code: "B4", name: "CENTRAL RUINS", x: 820, y: 520, angle: 0.28 },
+    { code: "C7", name: "EAST TERMINUS", x: 1168, y: 238, angle: -0.06 }
+  ];
+
+  const brokenMetroBuildings = [
+    { id: "metro-block-01", x: 24, y: 54, width: 136, height: 92, levels: 2, rangeBonus: 1.12, variant: "hab", corner: "se", sideColor: "#414b57", topColor: "#6a7887" },
+    { id: "metro-block-02", x: 206, y: 42, width: 126, height: 96, levels: 2, rangeBonus: 1.14, variant: "relay", corner: "sw", sideColor: "#454c58", topColor: "#727a89" },
+    { id: "metro-station-control", x: 406, y: 28, width: 164, height: 112, levels: 3, rangeBonus: 1.18, variant: "tower", corner: "se", sideColor: "#3c4b5b", topColor: "#667d91" },
+    { id: "metro-block-03", x: 790, y: 28, width: 136, height: 94, levels: 2, rangeBonus: 1.15, variant: "bastion", corner: "sw", sideColor: "#474b58", topColor: "#777987" },
+    { id: "metro-block-04", x: 980, y: 42, width: 142, height: 92, levels: 2, rangeBonus: 1.13, variant: "hab", corner: "se", sideColor: "#414d58", topColor: "#6b7b88" },
+    { id: "metro-block-05", x: 1322, y: 46, width: 142, height: 94, levels: 2, rangeBonus: 1.14, variant: "relay", corner: "sw", sideColor: "#454c58", topColor: "#727a89" },
+    { id: "metro-lower-01", x: 20, y: 716, width: 132, height: 82, levels: 2, rangeBonus: 1.11, variant: "relay", corner: "ne", sideColor: "#454b55", topColor: "#6d737f" },
+    { id: "metro-lower-02", x: 224, y: 724, width: 126, height: 84, levels: 2, rangeBonus: 1.12, variant: "tower", corner: "nw", sideColor: "#434d58", topColor: "#687987" },
+    { id: "metro-lower-03", x: 486, y: 712, width: 138, height: 88, levels: 2, rangeBonus: 1.13, variant: "bastion", corner: "ne", sideColor: "#494a55", topColor: "#777784" },
+    { id: "metro-lower-04", x: 1004, y: 682, width: 138, height: 86, levels: 2, rangeBonus: 1.12, variant: "hab", corner: "nw", sideColor: "#414c56", topColor: "#687985" },
+    { id: "metro-lower-05", x: 1240, y: 706, width: 142, height: 86, levels: 2, rangeBonus: 1.13, variant: "relay", corner: "ne", sideColor: "#464d58", topColor: "#6e7582" },
+    { id: "metro-ruin-01", x: 44, y: 286, width: 104, height: 68, levels: 1, rangeBonus: 1, variant: "ruin", corner: "se", buildable: false, ruined: true, sideColor: "#3d414b", topColor: "#5a5a65" },
+    { id: "metro-ruin-02", x: 1370, y: 236, width: 108, height: 70, levels: 1, rangeBonus: 1, variant: "ruin", corner: "sw", buildable: false, ruined: true, sideColor: "#3d444d", topColor: "#59636d" }
+  ];
+
+  const brokenMetroMap = {
+    id: "brokenMetro",
+    name: "Broken Metro",
+    wavesToWin: 11,
+    difficulty: 1.52,
+    medalReward: 15,
+    type: "Underground Station Defense",
+    biome: "Abandoned Metro Interior",
+    battleTheme: "urban",
+    risk: "High",
+    reward: "3 Technology Cores, reinforced station platforms",
+    terrain: "The entire battle takes place below ground along a curved rail line connecting four abandoned stations. The reactor stands inside the final terminal.",
+    threats: "Enemy groups use long rail bends and rush through the open station halls toward the terminal base.",
+    mechanicTitle: "Station Platforms",
+    mechanicText: "Each side of every station contains eight fixed full-size tower sockets in a two-row by four-column layout. Towers snap to these points and retain their normal scale.",
+    introText: "You are defending the metro from inside the network. Place towers only on the 2x4 fixed socket deck on each side of every station and protect the BioCore reactor inside the final terminal.",
+    battleCamera: { zoom: 0.68, offsetX: -18, offsetY: -10 },
+    planetX: 68,
+    planetY: 84,
+    links: ["biomassRefinery", "brokenDistrict", "nightline"]
+  };
+
+  if (!mapDefinitions.some(map => map.id === brokenMetroMap.id)) {
+    const biomassIndex = mapDefinitions.findIndex(map => map.id === "biomassRefinery");
+    mapDefinitions.splice(biomassIndex >= 0 ? biomassIndex + 1 : mapDefinitions.length, 0, brokenMetroMap);
+  }
+  ["biomassRefinery", "brokenDistrict", "nightline"].forEach(mapId => {
+    const map = mapDefinitions.find(item => item.id === mapId);
+    if (map && !map.links.includes("brokenMetro")) map.links.push("brokenMetro");
+  });
+
+  function ensureBrokenMetroScanner() {
+    if (!state.brokenMetroScanner) {
+      state.brokenMetroScanner = { activeTimer: 0, cooldown: 0, hover: false, inspectorSignature: "" };
+    }
+    return state.brokenMetroScanner;
+  }
+
+  function configureDirectBiomassLeaper(enemy) {
+    if (!enemy?.clusterWaveLeaper || enemy.directClusterPath) return;
+    const mapState = state.biomassRefineryState;
+    const cluster = mapState?.clusters?.find(item => item.id === enemy.clusterSource);
+    if (!cluster) return;
+    const end = activeBasePoint();
+    enemy.directClusterPath = true;
+    enemy.directStart = { x: cluster.x, y: cluster.y };
+    enemy.directEnd = { x: end.x, y: end.y - 8 };
+    enemy.directProgress = 0;
+    enemy.directDistance = Math.max(1, distance(enemy.directStart, enemy.directEnd));
+    enemy.pos = { ...enemy.directStart };
+    enemy.progress = 0;
+    enemy.clusterRaider = false;
+    enemy.splitsInto = null;
+  }
+
+  function drawMetroPortal(point, exit = false, angle = 0) {
+    context.save();
+    context.translate(point.x, point.y);
+    context.rotate(angle);
+    if (exit) context.scale(-1, 1);
+
+    context.fillStyle = "rgba(5,9,14,0.5)";
+    context.beginPath();
+    context.ellipse(4, 24, 62, 23, 0, 0, Math.PI * 2);
+    context.fill();
+
+    const frame = context.createLinearGradient(-50, -44, 50, 38);
+    frame.addColorStop(0, "#eef2f4");
+    frame.addColorStop(0.28, "#aeb9c4");
+    frame.addColorStop(0.7, "#586472");
+    frame.addColorStop(1, "#232c35");
+    context.fillStyle = frame;
+    context.beginPath();
+    context.moveTo(-54, 28);
+    context.lineTo(-50, -12);
+    context.quadraticCurveTo(-36, -48, 0, -52);
+    context.quadraticCurveTo(36, -48, 50, -12);
+    context.lineTo(54, 28);
+    context.lineTo(36, 28);
+    context.lineTo(34, -8);
+    context.quadraticCurveTo(24, -32, 0, -34);
+    context.quadraticCurveTo(-24, -32, -34, -8);
+    context.lineTo(-36, 28);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "rgba(230,240,246,0.2)";
+    context.lineWidth = 1.5;
+    context.stroke();
+
+    context.fillStyle = "rgba(3,8,13,0.98)";
+    context.beginPath();
+    context.moveTo(-32, 28);
+    context.lineTo(-30, -6);
+    context.quadraticCurveTo(-20, -28, 0, -30);
+    context.quadraticCurveTo(20, -28, 30, -6);
+    context.lineTo(32, 28);
+    context.closePath();
+    context.fill();
+
+    context.strokeStyle = "rgba(105,214,255,0.62)";
+    context.lineWidth = 3;
+    context.beginPath();
+    context.moveTo(-42, 18);
+    context.lineTo(-40, -8);
+    context.quadraticCurveTo(-28, -39, 0, -42);
+    context.stroke();
+
+    context.fillStyle = exit ? "rgba(117,235,255,0.9)" : "rgba(242,188,100,0.9)";
+    context.beginPath();
+    context.roundRect(-42, 18, 12, 5, 2);
+    context.fill();
+    context.restore();
+  }
+
+  function drawMetroStation(station, index) {
+    const active = isTunnelScannerActive();
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.006 + index * 1.7);
+    context.save();
+    context.translate(station.x, station.y);
+    context.rotate(station.angle);
+
+    context.fillStyle = "rgba(2,6,11,0.72)";
+    context.beginPath();
+    context.roundRect(-124, -64, 248, 128, 24);
+    context.fill();
+
+    const hall = context.createLinearGradient(-112, -54, 112, 54);
+    hall.addColorStop(0, "rgba(43,57,69,0.96)");
+    hall.addColorStop(0.5, "rgba(17,27,37,0.98)");
+    hall.addColorStop(1, "rgba(48,61,72,0.94)");
+    context.fillStyle = hall;
+    context.beginPath();
+    context.roundRect(-114, -54, 228, 108, 18);
+    context.fill();
+    context.strokeStyle = active ? "rgba(106,225,255,0.38)" : "rgba(116,170,200,0.18)";
+    context.lineWidth = 2;
+    context.stroke();
+
+    context.fillStyle = "rgba(6,13,20,0.94)";
+    context.beginPath();
+    context.roundRect(-98, -32, 196, 64, 12);
+    context.fill();
+
+    [-22, 22].forEach(y => {
+      context.strokeStyle = "rgba(151,173,187,0.28)";
+      context.lineWidth = 4;
+      context.beginPath();
+      context.moveTo(-92, y);
+      context.lineTo(92, y);
+      context.stroke();
+      context.strokeStyle = "rgba(4,8,13,0.94)";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(-92, y + 7);
+      context.lineTo(92, y + 7);
+      context.stroke();
+    });
+
+    for (let x = -82; x <= 82; x += 41) {
+      context.fillStyle = active
+        ? `rgba(112,230,255,${0.52 + pulse * 0.3})`
+        : "rgba(241,188,101,0.42)";
+      context.beginPath();
+      context.roundRect(x - 8, -47, 16, 4, 2);
+      context.fill();
+    }
+
+    context.fillStyle = "rgba(5,12,19,0.98)";
+    context.beginPath();
+    context.roundRect(-92, -79, 184, 27, 8);
+    context.fill();
+    context.strokeStyle = active ? "rgba(112,229,255,0.5)" : "rgba(115,176,208,0.28)";
+    context.stroke();
+    context.fillStyle = "rgba(230,241,247,0.94)";
+    context.font = "700 12px Inter, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(`${station.code}  ${station.name}`, 0, -65);
+    context.restore();
+  }
+
+  function drawTunnelScanner() {
+    // Pass 108 removed hidden underground enemies, so the scanner no longer
+    // has a gameplay purpose and is not drawn as an interactive structure.
+    return;
+    if (currentMap()?.id !== "brokenMetro") return;
+    const scanner = ensureBrokenMetroScanner();
+    const active = isTunnelScannerActive();
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.009);
+    context.save();
+    context.translate(metroScannerPosition.x, metroScannerPosition.y);
+
+    const baseGradient = context.createLinearGradient(-56, -38, 56, 48);
+    baseGradient.addColorStop(0, "#f0f4f6");
+    baseGradient.addColorStop(0.3, "#bdc7d0");
+    baseGradient.addColorStop(0.68, "#64717e");
+    baseGradient.addColorStop(1, "#29323b");
+    drawPlasmaSquareBase(0, 12, 50, 34, baseGradient, active ? "rgba(98,226,255,0.38)" : "rgba(90,160,198,0.18)");
+
+    context.fillStyle = baseGradient;
+    context.beginPath();
+    context.moveTo(-20, -28);
+    context.lineTo(20, -28);
+    context.lineTo(31, -16);
+    context.lineTo(31, 19);
+    context.lineTo(18, 31);
+    context.lineTo(-18, 31);
+    context.lineTo(-31, 19);
+    context.lineTo(-31, -16);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "rgba(235,243,247,0.18)";
+    context.stroke();
+
+    context.strokeStyle = active ? `rgba(126,235,255,${0.72 + pulse * 0.22})` : "rgba(91,175,218,0.5)";
+    context.lineWidth = 4;
+    context.beginPath();
+    context.moveTo(0, -20);
+    context.lineTo(0, -60);
+    context.stroke();
+    context.lineWidth = 3;
+    context.beginPath();
+    context.arc(0, -54, 30, Math.PI * 1.08, Math.PI * 1.92);
+    context.stroke();
+    context.beginPath();
+    context.arc(0, -54, 20, Math.PI * 1.12, Math.PI * 1.88);
+    context.stroke();
+
+    if (active) {
+      context.strokeStyle = `rgba(114,231,255,${0.18 + pulse * 0.18})`;
+      context.lineWidth = 2;
+      context.beginPath();
+      context.arc(0, -54, 40 + pulse * 6, 0, Math.PI * 2);
+      context.stroke();
+    }
+
+    context.fillStyle = scanner.hover || state.selectedMapStructure?.id === "tunnelScanner" ? "rgba(6,15,24,0.98)" : "rgba(6,15,24,0.9)";
+    context.beginPath();
+    context.roundRect(-74, 48, 148, 28, 9);
+    context.fill();
+    context.strokeStyle = active ? "rgba(105,226,255,0.68)" : "rgba(92,170,214,0.38)";
+    context.stroke();
+    context.fillStyle = "rgba(233,243,249,0.96)";
+    context.font = "700 11px Inter, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText("TUNNEL SCANNER", 0, 62);
+    context.restore();
+  }
+
+  function buildTunnelScannerInspector(force = false) {
+    ensureHudRefs();
+    if (state.screen !== "game" || state.selectedMapStructure?.id !== "tunnelScanner") return;
+    const scanner = ensureBrokenMetroScanner();
+    const active = isTunnelScannerActive();
+    const signature = `${Math.ceil(scanner.activeTimer)}|${Math.ceil(scanner.cooldown)}|${active ? 1 : 0}`;
+    if (!force && scanner.inspectorSignature === signature) return;
+    scanner.inspectorSignature = signature;
+
+    ui.towerInspector.classList.remove("evolution-open");
+    ui.towerInspector.innerHTML = `
+      <section class="reference-tower-summary">
+        <div class="reference-tower-portrait"><img alt="Tunnel Scanner" src="${svgData(towerThumbSvg('tesla'))}"></div>
+        <div class="reference-tower-data">
+          <div class="reference-tower-name">Tunnel Scanner</div>
+          <div class="reference-tower-level">MAP STRUCTURE <span class="tower-level-pips"><i class="filled"></i><i class="filled"></i><i></i></span></div>
+          <div class="reference-stat-list">
+            <div><span>STATUS</span><strong>${active ? "SCANNING" : scanner.cooldown > 0 ? "COOLDOWN" : "READY"}</strong></div>
+            <div><span>SCAN WINDOW</span><strong>${active ? `${scanner.activeTimer.toFixed(0)}s` : `${METRO_SCAN_DURATION}s`}</strong></div>
+            <div><span>ELECTRO</span><strong>${active ? "ONLINE" : "BLOCKED"}</strong></div>
+            <div><span>ORBITAL LASER</span><strong>${active ? "ONLINE" : "BLOCKED"}</strong></div>
+          </div>
+        </div>
+      </section>
+      <section class="reference-tower-action">
+        <div class="reference-evolution-header"><b>Broken Metro Utility</b><span>${active ? "SUBTERRANEAN TARGET LOCK" : scanner.cooldown > 0 ? `RECOVERING ${scanner.cooldown.toFixed(0)}s` : "READY TO SCAN"}</span></div>
+        <div class="reference-status-copy">The scanner reveals underground signatures for Electro towers and Orbital Laser. Normal towers and area abilities remain unable to damage enemies inside the tunnel.</div>
+      </section>
+    `;
+
+    const actionZone = ui.towerInspector.querySelector(".reference-tower-action");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "reference-primary-action";
+    button.textContent = active ? `Scanning ${scanner.activeTimer.toFixed(0)}s` : scanner.cooldown > 0 ? `Cooldown ${scanner.cooldown.toFixed(0)}s` : "Activate Scanner";
+    button.disabled = active || scanner.cooldown > 0;
+    button.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (scanner.activeTimer > 0 || scanner.cooldown > 0) return;
+      scanner.activeTimer = METRO_SCAN_DURATION;
+      scanner.cooldown = METRO_SCAN_DURATION + METRO_SCAN_COOLDOWN;
+      scanner.inspectorSignature = "";
+      pushBattleLog("Tunnel Scanner", "SUBTERRANEAN LOCK", "core");
+      buildTunnelScannerInspector(true);
+    });
+    actionZone.appendChild(button);
+    state.inspectorTimer = 999;
+    ui.towerInspector.classList.remove("hidden");
+  }
+
+  function drawMetroUndergroundIndicators() {
+    const underground = state.enemies.filter(enemy => enemy.underground && enemy.hp > 0);
+    if (!underground.length) return;
+    const scannerActive = isTunnelScannerActive();
+    const now = performance.now();
+    underground.forEach((enemy, index) => {
+      const jitter = scannerActive ? 0 : Math.sin(now * 0.003 + index * 2.1) * 16;
+      const point = { x: enemy.pos.x + jitter, y: enemy.pos.y + Math.cos(now * 0.0024 + index) * (scannerActive ? 2 : 7) };
+      context.save();
+      context.globalCompositeOperation = "screen";
+      context.strokeStyle = scannerActive ? "rgba(105,231,255,0.82)" : "rgba(174,200,215,0.34)";
+      context.lineWidth = scannerActive ? 2.4 : 1.6;
+      context.setLineDash(scannerActive ? [5, 4] : [3, 8]);
+      context.beginPath();
+      context.ellipse(point.x, point.y, (enemy.radius || 10) + 9, 7, 0, 0, Math.PI * 2);
+      context.stroke();
+      context.setLineDash([]);
+      context.fillStyle = scannerActive ? "rgba(126,234,255,0.2)" : "rgba(197,221,233,0.08)";
+      context.beginPath();
+      context.ellipse(point.x, point.y, (enemy.radius || 10) + 4, 4, 0, 0, Math.PI * 2);
+      context.fill();
+      if (scannerActive) {
+        context.strokeStyle = "rgba(147,240,255,0.45)";
+        context.beginPath();
+        context.arc(point.x, point.y - 10, Math.max(5, (enemy.radius || 10) * 0.7), 0, Math.PI * 2);
+        context.stroke();
+      }
+      context.restore();
+    });
+  }
+
+  function brokenMetroCampaignGroups(waveIndex) {
+    const wave = Math.max(0, waveIndex);
+    const table = [
+      [{ type: "rush", count: 8, gap: 0.72 }],
+      [{ type: "rush", count: 10, gap: 0.66 }, { type: "courier", count: 2, gap: 1.2 }],
+      [{ type: "rush", count: 11, gap: 0.62 }, { type: "burrower", count: 3, gap: 1.05 }],
+      [{ type: "rush", count: 12, gap: 0.56 }, { type: "burrower", count: 5, gap: 0.88 }, { type: "van", count: 2, gap: 1.4 }],
+      [{ type: "rush", count: 14, gap: 0.5 }, { type: "courier", count: 4, gap: 0.92 }, { type: "burrower", count: 4, gap: 0.8 }],
+      [{ type: "rush", count: 16, gap: 0.46 }, { type: "burrower", count: 6, gap: 0.72 }, { type: "shield", count: 3, gap: 1.08 }],
+      [{ type: "breaker", count: 8, gap: 0.7 }, { type: "burrower", count: 7, gap: 0.66 }, { type: "courier", count: 5, gap: 0.82 }],
+      [{ type: "rush", count: 18, gap: 0.4 }, { type: "burrower", count: 8, gap: 0.6 }, { type: "van", count: 5, gap: 0.88 }],
+      [{ type: "shield", count: 7, gap: 0.76 }, { type: "burrower", count: 9, gap: 0.54 }, { type: "rush", count: 16, gap: 0.38 }],
+      [{ type: "breaker", count: 12, gap: 0.56 }, { type: "burrower", count: 10, gap: 0.5 }, { type: "courier", count: 7, gap: 0.7 }],
+      [{ type: "rush", count: 18, gap: 0.34 }, { type: "burrower", count: 12, gap: 0.46 }, { type: "shield", count: 6, gap: 0.74 }, { type: "convoy", count: 1, gap: 1.5 }]
+    ];
+    return table[Math.min(wave, table.length - 1)].map(group => ({ ...group }));
+  }
+
+  const previousActivePathDefinitionsPass68 = activePathDefinitions;
+  activePathDefinitions = function activePathDefinitionsPass68() {
+    if (currentMap()?.id === "brokenMetro") return brokenMetroRoute;
+    return previousActivePathDefinitionsPass68();
+  };
+
+  const previousActiveBuildingDefinitionsPass68 = activeBuildingDefinitions;
+  activeBuildingDefinitions = function activeBuildingDefinitionsPass68() {
+    if (currentMap()?.id === "brokenMetro") return brokenMetroBuildings;
+    return previousActiveBuildingDefinitionsPass68();
+  };
+
+  const previousDrawPathPass68 = drawPath;
+  drawPath = function drawPathPass68() {
+    if (currentMap()?.id !== "brokenMetro") {
+      previousDrawPathPass68();
+      return;
+    }
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    strokeRouteVisual(brokenMetroSurfaceBefore);
+    strokeRouteVisual(brokenMetroSurfaceAfter);
+
+    context.save();
+    context.setLineDash([10, 15]);
+    traceRoute(brokenMetroTunnelSegment);
+    context.strokeStyle = isTunnelScannerActive() ? "rgba(102,225,255,0.38)" : "rgba(108,132,150,0.12)";
+    context.lineWidth = isTunnelScannerActive() ? 5 : 3;
+    context.stroke();
+    context.setLineDash([]);
+    context.restore();
+
+    drawMetroPortal(metroTunnelEntrance, false, -0.58);
+    drawMetroPortal(metroTunnelExit, true, 0.66);
+  };
+
+  const previousDrawMapPass68 = drawMap;
+  drawMap = function drawMapPass68() {
+    previousDrawMapPass68();
+    if (currentMap()?.id !== "brokenMetro") return;
+
+    context.save();
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    [
+      [184, "rgba(2,6,11,0.62)"],
+      [158, "rgba(10,18,27,0.96)"],
+      [132, "rgba(33,46,58,0.92)"],
+      [104, "rgba(6,13,20,0.96)"]
+    ].forEach(([width, color]) => {
+      traceRoute(brokenMetroTunnelSegment);
+      context.strokeStyle = color;
+      context.lineWidth = width;
+      context.stroke();
+    });
+    context.setLineDash([7, 17]);
+    traceRoute(brokenMetroTunnelSegment);
+    context.strokeStyle = "rgba(119,177,207,0.18)";
+    context.lineWidth = 3;
+    context.stroke();
+    context.setLineDash([]);
+    context.restore();
+
+    metroStations.forEach(drawMetroStation);
+    drawTunnelScanner();
+  };
+
+  const previousCanTowerTargetEnemyPass68 = canTowerTargetEnemy;
+  canTowerTargetEnemy = function canTowerTargetEnemyPass68(definition, enemy) {
+    if (enemy?.underground) {
+      return definition?.id === "tesla" && isTunnelScannerActive();
+    }
+    return previousCanTowerTargetEnemyPass68(definition, enemy);
+  };
+
+  const previousEnemyDamageMultiplierPass68 = enemyDamageMultiplier;
+  enemyDamageMultiplier = function enemyDamageMultiplierPass68(enemy, sourceTower = null) {
+    if (enemy?.underground && !(sourceTower?.id === "tesla" && isTunnelScannerActive())) return 0;
+    return previousEnemyDamageMultiplierPass68(enemy, sourceTower);
+  };
+
+  const previousDrawEnemiesPass68 = drawEnemies;
+  drawEnemies = function drawEnemiesPass68() {
+    if (currentMap()?.id !== "brokenMetro") {
+      previousDrawEnemiesPass68();
+      return;
+    }
+    previousDrawEnemiesPass68();
+    drawMetroUndergroundIndicators();
+  };
+
+  const previousPlaceTowerPass68 = placeTower;
+  placeTower = function placeTowerPass68(world, options = {}) {
+    return previousPlaceTowerPass68(world, options);
+  };
+
+  canvas.addEventListener("pointermove", () => {
+    const scanner = ensureBrokenMetroScanner();
+    scanner.hover = false;
+  });
+  canvas.addEventListener("pointerleave", () => { ensureBrokenMetroScanner().hover = false; });
+
+  const previousUpdateEnemiesPass68 = updateEnemies;
+  updateEnemies = function updateEnemiesPass68(dt) {
+    const directLeapers = currentMap()?.id === "biomassRefinery"
+      ? state.enemies.filter(enemy => enemy.clusterWaveLeaper)
+      : [];
+
+    directLeapers.forEach(enemy => {
+      configureDirectBiomassLeaper(enemy);
+      enemy.clusterRaider = false;
+      enemy._directSpeed = enemy.speed;
+      enemy.speed = 0;
+      enemy.progress = Math.min(0.98, (enemy.directProgress || 0) * 0.98);
+    });
+
+    const metroActive = currentMap()?.id === "brokenMetro";
+    if (metroActive) {
+      state.enemies.forEach(enemy => {
+        enemy._metroSpeed = enemy.speed;
+        if (enemy.underground && enemy.burrower) enemy.speed *= 1.38;
+      });
+    }
+
+    previousUpdateEnemiesPass68(dt);
+
+    directLeapers.forEach(enemy => {
+      if (!state.enemies.includes(enemy)) return;
+      enemy.speed = enemy._directSpeed || enemy.speed || 90;
+      delete enemy._directSpeed;
+      let movementMultiplier = (enemy.freezeTimer || 0) > 0 ? 0 : (enemy.slowMultiplier || 1);
+      if ((enemy.breachTimer || 0) > 0 && movementMultiplier > 0) movementMultiplier *= enemy.breachSlow || 1;
+      enemy.directProgress = Math.min(1, (enemy.directProgress || 0) + (enemy.speed * movementMultiplier * dt) / Math.max(1, enemy.directDistance || 1));
+      const t = enemy.directProgress;
+      const jump = Math.abs(Math.sin((enemy.phaseTimer || 0) * 8.5)) * 10;
+      enemy.pos = {
+        x: lerp(enemy.directStart.x, enemy.directEnd.x, t),
+        y: lerp(enemy.directStart.y, enemy.directEnd.y, t) - jump
+      };
+      enemy.progress = Math.min(0.99, t);
+      if (t >= 1) {
+        state.stability = Math.max(0, state.stability - enemy.damage);
+        state.baseHitPulse = 1.25;
+        const index = state.enemies.indexOf(enemy);
+        if (index >= 0) state.enemies.splice(index, 1);
+        if (state.stability <= 0) completeRun(false);
+      }
+    });
+
+    if (metroActive) {
+      state.enemies.forEach(enemy => {
+        if (enemy._metroSpeed !== undefined) {
+          enemy.speed = enemy._metroSpeed || enemy.speed;
+          delete enemy._metroSpeed;
+        }
+        enemy.underground = enemy.progress >= METRO_TUNNEL_START && enemy.progress < METRO_TUNNEL_END;
+        if (enemy.underground) {
+          enemy.freezeTimer = 0;
+          enemy.slowTimer = 0;
+          enemy.slowMultiplier = 1;
+        }
+      });
+    }
+  };
+
+  const previousCompleteWavePass68 = completeWave;
+  completeWave = function completeWavePass68() {
+    previousCompleteWavePass68();
+    if (currentMap()?.id === "biomassRefinery") {
+      state.enemies.filter(enemy => enemy.clusterWaveLeaper).forEach(configureDirectBiomassLeaper);
+    }
+  };
+
+  const previousStartWavePass68 = startWave;
+  startWave = function startWavePass68() {
+    if (currentMap()?.id !== "brokenMetro" || state.runMode !== "campaign") {
+      previousStartWavePass68();
+      return;
+    }
+    if (state.screen !== "game" || state.runningWave || state.stability <= 0 || state.runEnded || state.paused || isDraftOpen()) return;
+    const groups = brokenMetroCampaignGroups(state.wave);
+    state.spawnQueue = [];
+    let cursor = 0;
+    groups.forEach(group => {
+      for (let index = 0; index < group.count; index += 1) {
+        state.spawnQueue.push({ time: cursor, type: group.type, routeIndex: 0 });
+        cursor += group.gap;
+      }
+      cursor += 0.9;
+    });
+    state.spawnQueue.sort((a, b) => a.time - b.time);
+    state.spawnTimer = 0;
+    state.autoStartTimer = 0;
+    state.runningWave = true;
+    ui.startWave.disabled = true;
+    pushBattleLog(`Mission wave ${state.wave + 1}/${currentMap().wavesToWin}`, "BROKEN METRO", "");
+    syncUI();
+  };
+
+  const previousPreviewWaveGroupsPass68 = previewWaveGroups;
+  previewWaveGroups = function previewWaveGroupsPass68() {
+    if (currentMap()?.id === "brokenMetro" && state.runMode === "campaign") {
+      const offset = state.runningWave ? 1 : 0;
+      return brokenMetroCampaignGroups(Math.min(currentMap().wavesToWin - 1, state.wave + offset));
+    }
+    return previousPreviewWaveGroupsPass68();
+  };
+
+  const previousWavesUntilBossPass68 = wavesUntilBoss;
+  wavesUntilBoss = function wavesUntilBossPass68() {
+    if (currentMap()?.id !== "brokenMetro" || state.runMode !== "campaign") return previousWavesUntilBossPass68();
+    const start = state.runningWave ? state.wave + 1 : state.wave;
+    for (let wave = start; wave < currentMap().wavesToWin; wave += 1) {
+      if (brokenMetroCampaignGroups(wave).some(group => enemyDefinitions[group.type]?.boss)) return wave - start + 1;
+    }
+    return "-";
+  };
+
+  const previousUpdatePass68 = update;
+  update = function updatePass68(delta) {
+    previousUpdatePass68(delta);
+    if (state.screen !== "game" || currentMap()?.id !== "brokenMetro") return;
+    const scanner = ensureBrokenMetroScanner();
+    if (!state.paused && !state.runEnded && !isDraftOpen()) {
+      const dt = delta * state.speed;
+      scanner.activeTimer = Math.max(0, scanner.activeTimer - dt);
+      scanner.cooldown = Math.max(0, scanner.cooldown - dt);
+    }
+    if (state.selectedMapStructure?.id === "tunnelScanner") buildTunnelScannerInspector(false);
+  };
+
+  const previousResetRunPass68 = resetRun;
+  resetRun = function resetRunPass68() {
+    previousResetRunPass68();
+    state.brokenMetroScanner = { activeTimer: 0, cooldown: 0, hover: false, inspectorSignature: "" };
+  };
+
+  const previousBuildCampaignMapPass68 = buildCampaignMapV2;
+  buildCampaignMapV2 = function buildCampaignMapV2Pass68() {
+    previousBuildCampaignMapPass68();
+    if (!state.campaignBriefingOpen || currentMap()?.id !== "brokenMetro") return;
+    const difficulty = currentDifficulty();
+    const missionNumber = Math.max(1, mapDefinitions.findIndex(item => item.id === "brokenMetro") + 1);
+    ui.campaignKicker.textContent = `Chapter III - Subterranean Pressure · Mission ${missionNumber}/${mapDefinitions.length}`;
+    ui.campaignMapText.innerHTML = `
+      <span><b>Mission length:</b> ${currentMap().wavesToWin} waves · approximately 18-22 min</span>
+      <span><b>Difficulty:</b> fixed sector rating x${(currentMap().difficulty * difficulty.multiplier).toFixed(2)}</span>
+      <span><b>Biome:</b> ${currentMap().biome}</span>
+      <span><b>Route:</b> ${currentMap().terrain}</span>
+      <span><b>Threats:</b> ${currentMap().threats}</span>
+      <span class="campaign-mechanic"><b>Map mechanic:</b> ${currentMap().mechanicText}</span>
+      <span class="campaign-mechanic"><b>Training focus:</b> Fill the eight fixed sockets in each 2x4 station deck to maintain overlapping fire through the underground bends.</span>
+      <span><b>Recommended systems:</b> Sniper on elevated terminal platforms, Frost at station entrances and Cannon along the central bends.</span>
+      <span><b>Mission reward:</b> ${currentMap().reward}.</span>
+      <span><b>Completion:</b> clear wave ${currentMap().wavesToWin}, return to the planetary map and continue the campaign.</span>
+    `;
+  };
+
+  if (state.screen === "campaign") buildCampaignMapV2();
+  else if (state.screen === "menu") {
+    buildModeList();
+    buildDifficultyList();
+    buildMapList();
+  }
+})();
+
+/* === Pass 81: Twin Breach smooth tunnels and junction kill zone === */
+(() => {
+  function cubicTwinPoint81(segment, progress) {
+    const inverse = 1 - progress;
+    const inverse2 = inverse * inverse;
+    const progress2 = progress * progress;
+    return {
+      x: inverse2 * inverse * segment.from.x
+        + 3 * inverse2 * progress * segment.controlA.x
+        + 3 * inverse * progress2 * segment.controlB.x
+        + progress2 * progress * segment.to.x,
+      y: inverse2 * inverse * segment.from.y
+        + 3 * inverse2 * progress * segment.controlA.y
+        + 3 * inverse * progress2 * segment.controlB.y
+        + progress2 * progress * segment.to.y
+    };
+  }
+
+  function sampleTwinCurve81(segments) {
+    const points = [];
+    segments.forEach((segment, segmentIndex) => {
+      for (let step = 0; step <= segment.samples; step += 1) {
+        if (segmentIndex > 0 && step === 0) continue;
+        points.push(cubicTwinPoint81(segment, step / segment.samples));
+      }
+    });
+    return points;
+  }
+
+  function twinRouteLength81(route, endIndex = route.length - 1) {
+    let length = 0;
+    for (let index = 0; index < Math.min(endIndex, route.length - 1); index += 1) {
+      length += distance(route[index], route[index + 1]);
+    }
+    return length;
+  }
+
+  const TWIN_MERGE_81 = { x: 1040, y: 380 };
+  const TWIN_UPPER_BRANCH_81 = sampleTwinCurve81([
+    { from: { x: -350, y: 200 }, controlA: { x: -150, y: 200 }, controlB: { x: 100, y: 200 }, to: { x: 260, y: 200 }, samples: 24 },
+    { from: { x: 260, y: 200 }, controlA: { x: 380, y: 200 }, controlB: { x: 420, y: 250 }, to: { x: 560, y: 250 }, samples: 18 },
+    { from: { x: 560, y: 250 }, controlA: { x: 650, y: 250 }, controlB: { x: 680, y: 230 }, to: { x: 790, y: 235 }, samples: 16 },
+    { from: { x: 790, y: 235 }, controlA: { x: 900, y: 235 }, controlB: { x: 900, y: 380 }, to: TWIN_MERGE_81, samples: 22 }
+  ]);
+  const TWIN_LOWER_BRANCH_81 = sampleTwinCurve81([
+    { from: { x: -350, y: 560 }, controlA: { x: -150, y: 560 }, controlB: { x: 90, y: 560 }, to: { x: 250, y: 560 }, samples: 24 },
+    { from: { x: 250, y: 560 }, controlA: { x: 370, y: 560 }, controlB: { x: 400, y: 515 }, to: { x: 520, y: 515 }, samples: 18 },
+    { from: { x: 520, y: 515 }, controlA: { x: 620, y: 515 }, controlB: { x: 680, y: 540 }, to: { x: 790, y: 535 }, samples: 16 },
+    { from: { x: 790, y: 535 }, controlA: { x: 900, y: 535 }, controlB: { x: 900, y: 380 }, to: TWIN_MERGE_81, samples: 22 }
+  ]);
+  const TWIN_SHARED_ROUTE_81 = sampleTwinCurve81([
+    { from: TWIN_MERGE_81, controlA: { x: 1160, y: 380 }, controlB: { x: 1280, y: 430 }, to: { x: 1460, y: 430 }, samples: 24 }
+  ]);
+  const TWIN_ROUTES_81 = [TWIN_UPPER_BRANCH_81, TWIN_LOWER_BRANCH_81].map(branch => [
+    ...branch,
+    ...TWIN_SHARED_ROUTE_81.slice(1)
+  ]);
+  const TWIN_MERGE_PROGRESS_81 = TWIN_ROUTES_81.map((route, routeIndex) => {
+    const mergeIndex = route.findIndex(point => point.x === TWIN_MERGE_81.x && point.y === TWIN_MERGE_81.y);
+    return twinRouteLength81(route, mergeIndex) / Math.max(1, twinRouteLength81(route));
+  });
+
+  const TWIN_PLATFORMS_81 = [
+    { id: "twin-upper-west-platform", code: "A-1", x: 170, y: 70, width: 150, height: 75, levels: 2, rangeBonus: 1.18, variant: "twinLanePlatform", buildable: true, lane: 0, tone: 0 },
+    { id: "twin-upper-east-platform", code: "A-2", x: 550, y: 105, width: 150, height: 70, levels: 3, rangeBonus: 1.21, variant: "twinLanePlatform", buildable: true, lane: 0, tone: 0 },
+    { id: "twin-lower-west-platform", code: "B-1", x: 180, y: 635, width: 150, height: 75, levels: 2, rangeBonus: 1.18, variant: "twinLanePlatform", buildable: true, lane: 1, tone: 1 },
+    { id: "twin-lower-east-platform", code: "B-2", x: 570, y: 625, width: 150, height: 70, levels: 3, rangeBonus: 1.21, variant: "twinLanePlatform", buildable: true, lane: 1, tone: 1 },
+    { id: "twin-junction-command-platform", code: "J-0", x: 1090, y: 240, width: 200, height: 75, levels: 5, rangeBonus: 1.4, variant: "twinJunctionPlatform", buildable: true, lane: 2, tone: 2 }
+  ];
+
+  function twinPressure81(routeIndex) {
+    const mergeProgress = TWIN_MERGE_PROGRESS_81[routeIndex] || 1;
+    const active = state.enemies.filter(enemy =>
+      (enemy.routeIndex || 0) === routeIndex
+      && (enemy.progress || 0) < mergeProgress
+      && enemy.hp > 0
+    ).length;
+    const queued = state.spawnQueue.filter(item => (item.routeIndex || 0) === routeIndex).length;
+    return { active, queued, total: active + queued };
+  }
+
+  function drawTwinBackdrop81() {
+    const bounds = currentBattleSceneBounds(190);
+    const field = context.createLinearGradient(bounds.left, bounds.top, bounds.right, bounds.bottom);
+    field.addColorStop(0, "#0a1219");
+    field.addColorStop(0.5, "#121b23");
+    field.addColorStop(1, "#080e14");
+    context.fillStyle = field;
+    context.fillRect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
+
+    context.strokeStyle = "rgba(111,158,184,0.055)";
+    context.lineWidth = 1;
+    for (let x = Math.floor(bounds.left / 92) * 92; x <= bounds.right; x += 92) {
+      context.beginPath();
+      context.moveTo(x, bounds.top);
+      context.lineTo(x, bounds.bottom);
+      context.stroke();
+    }
+    for (let y = Math.floor(bounds.top / 86) * 86; y <= bounds.bottom; y += 86) {
+      context.beginPath();
+      context.moveTo(bounds.left, y);
+      context.lineTo(bounds.right, y);
+      context.stroke();
+    }
+
+    const chamber = context.createRadialGradient(1145, 405, 20, 1145, 405, 230);
+    chamber.addColorStop(0, "rgba(242,188,100,0.12)");
+    chamber.addColorStop(0.5, "rgba(87,157,190,0.055)");
+    chamber.addColorStop(1, "rgba(7,13,19,0)");
+    context.fillStyle = chamber;
+    context.beginPath();
+    context.ellipse(1145, 405, 235, 145, 0, 0, Math.PI * 2);
+    context.fill();
+
+    [TWIN_UPPER_BRANCH_81, TWIN_LOWER_BRANCH_81, TWIN_SHARED_ROUTE_81].forEach(route => {
+      [
+        [176, "rgba(0,3,6,0.92)"],
+        [160, "#172128"],
+        [146, "#5a656c"],
+        [130, "#303b43"],
+        [112, "#1d282f"],
+        [94, "#111a20"]
+      ].forEach(([width, color]) => {
+        traceRoute(route);
+        context.strokeStyle = color;
+        context.lineWidth = width;
+        context.lineCap = "round";
+        context.lineJoin = "round";
+        context.stroke();
+      });
+    });
+
+    [
+      [100, 84, "rgba(0,3,6,0.94)"],
+      [91, 75, "#59656c"],
+      [78, 63, "#303b43"],
+      [66, 52, "#111a20"]
+    ].forEach(([radiusX, radiusY, color]) => {
+      context.fillStyle = color;
+      context.beginPath();
+      context.ellipse(TWIN_MERGE_81.x, TWIN_MERGE_81.y, radiusX, radiusY, 0, 0, Math.PI * 2);
+      context.fill();
+    });
+  }
+
+  function drawTwinTunnelRibs81(route, accent, seed = 0) {
+    const stride = Math.max(8, Math.floor(route.length / 7));
+    for (let index = stride; index < route.length - stride; index += stride) {
+      const before = route[index - 1];
+      const point = route[index];
+      const after = route[index + 1];
+      const angle = Math.atan2(after.y - before.y, after.x - before.x);
+      const normalX = -Math.sin(angle);
+      const normalY = Math.cos(angle);
+      [-1, 1].forEach(side => {
+        const x = point.x + normalX * 64 * side;
+        const y = point.y + normalY * 64 * side;
+        context.save();
+        context.translate(x, y);
+        context.rotate(angle);
+        context.fillStyle = "rgba(8,14,19,0.95)";
+        context.beginPath();
+        context.roundRect(-10, -15, 20, 30, 5);
+        context.fill();
+        context.strokeStyle = "rgba(190,211,220,0.16)";
+        context.lineWidth = 1.4;
+        context.stroke();
+        context.fillStyle = accent;
+        context.globalAlpha = 0.54 + 0.18 * Math.sin(performance.now() * 0.004 + seed + index);
+        context.beginPath();
+        context.roundRect(-5, -5, 10, 10, 3);
+        context.fill();
+        context.restore();
+      });
+    }
+  }
+
+  function drawTwinPortal81(x, y, accent) {
+    context.save();
+    context.translate(x, y);
+    context.fillStyle = "rgba(2,6,10,0.98)";
+    context.beginPath();
+    context.ellipse(0, 0, 55, 72, 0, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = "#65727b";
+    context.lineWidth = 16;
+    context.beginPath();
+    context.arc(0, 0, 60, Math.PI * 0.56, Math.PI * 1.44);
+    context.stroke();
+    context.strokeStyle = "rgba(223,235,239,0.18)";
+    context.lineWidth = 2;
+    context.stroke();
+    [-1, 1].forEach(side => {
+      context.fillStyle = "#303b43";
+      context.beginPath();
+      context.roundRect(-18, side * 57 - 14, 36, 28, 7);
+      context.fill();
+      context.fillStyle = accent;
+      context.beginPath();
+      context.roundRect(-8, side * 57 - 5, 16, 10, 3);
+      context.fill();
+    });
+    context.restore();
+  }
+
+  function drawTwinPlatform81(platform, index) {
+    const central = platform.variant === "twinJunctionPlatform";
+    const accent = central ? "#f1c46f" : platform.lane === 0 ? "#70d8f1" : "#d7a9e2";
+    const pulse = 0.55 + 0.45 * Math.sin(performance.now() * 0.004 + index * 0.8);
+    const depth = central ? 18 : 11;
+    context.save();
+
+    context.fillStyle = "rgba(0,3,6,0.72)";
+    context.beginPath();
+    context.roundRect(platform.x + depth + 5, platform.y + depth + 7, platform.width, platform.height, 12);
+    context.fill();
+
+    const side = context.createLinearGradient(platform.x, platform.y, platform.x + platform.width, platform.y + platform.height + depth);
+    side.addColorStop(0, central ? "#5a4c35" : "#354650");
+    side.addColorStop(1, "#111920");
+    context.fillStyle = side;
+    context.beginPath();
+    context.roundRect(platform.x + depth, platform.y + depth, platform.width, platform.height, 11);
+    context.fill();
+
+    const roof = context.createLinearGradient(platform.x, platform.y, platform.x + platform.width, platform.y + platform.height);
+    roof.addColorStop(0, central ? "#8b744b" : platform.lane === 0 ? "#506d79" : "#66566d");
+    roof.addColorStop(0.5, central ? "#493d2c" : "#2d3b44");
+    roof.addColorStop(1, "#172129");
+    context.fillStyle = roof;
+    context.beginPath();
+    context.roundRect(platform.x, platform.y, platform.width, platform.height, 11);
+    context.fill();
+    context.strokeStyle = accent;
+    context.globalAlpha = 0.45 + pulse * 0.35;
+    context.lineWidth = central ? 3.5 : 2.5;
+    context.stroke();
+    context.globalAlpha = 1;
+
+    context.setLineDash([8, 6]);
+    context.strokeStyle = "rgba(220,236,241,0.2)";
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.roundRect(platform.x + 10, platform.y + 10, platform.width - 20, platform.height - 20, 7);
+    context.stroke();
+    context.setLineDash([]);
+
+    context.fillStyle = "rgba(4,10,14,0.9)";
+    context.beginPath();
+    context.roundRect(platform.x + 10, platform.y + 8, 42, 20, 5);
+    context.fill();
+    context.fillStyle = accent;
+    context.font = "800 9px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(platform.code, platform.x + 31, platform.y + 18);
+
+    context.fillStyle = "rgba(4,10,14,0.9)";
+    context.beginPath();
+    context.roundRect(platform.x + platform.width - 54, platform.y + 8, 44, 20, 5);
+    context.fill();
+    context.fillStyle = accent;
+    context.font = "800 8px Inter, system-ui, sans-serif";
+    context.fillText(`+${Math.round((platform.rangeBonus - 1) * 100)}%`, platform.x + platform.width - 32, platform.y + 18);
+
+    if (central) {
+      context.strokeStyle = `rgba(255,211,122,${0.35 + pulse * 0.3})`;
+      context.lineWidth = 2;
+      context.beginPath();
+      context.arc(platform.x + platform.width * 0.5, platform.y + platform.height * 0.55, 21, 0, Math.PI * 2);
+      context.stroke();
+      context.beginPath();
+      context.arc(platform.x + platform.width * 0.5, platform.y + platform.height * 0.55, 8, 0, Math.PI * 2);
+      context.stroke();
+    }
+    context.restore();
+  }
+
+  function strokeTwinRoute81(route, width, color) {
+    traceRoute(route);
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    context.stroke();
+  }
+
+  function twinOffsetRoute81(route, offset) {
+    return route.map((point, index) => {
+      const before = route[Math.max(0, index - 1)];
+      const after = route[Math.min(route.length - 1, index + 1)];
+      const angle = Math.atan2(after.y - before.y, after.x - before.x);
+      return {
+        x: point.x - Math.sin(angle) * offset,
+        y: point.y + Math.cos(angle) * offset
+      };
+    });
+  }
+
+  function drawTwinNetwork81() {
+    const routes = [TWIN_UPPER_BRANCH_81, TWIN_LOWER_BRANCH_81, TWIN_SHARED_ROUTE_81];
+    routes.forEach((route, routeIndex) => {
+      [-38, 38].forEach(side => {
+        const serviceRail = twinOffsetRoute81(route, side);
+        strokeTwinRoute81(serviceRail, 7, "rgba(2,7,10,0.9)");
+        strokeTwinRoute81(
+          serviceRail,
+          2,
+          routeIndex === 0
+            ? "rgba(112,216,241,0.3)"
+            : routeIndex === 1
+              ? "rgba(215,169,226,0.28)"
+              : "rgba(241,196,111,0.26)"
+        );
+      });
+    });
+
+    context.setLineDash([5, 20]);
+    routes.forEach((route, routeIndex) => {
+      strokeTwinRoute81(
+        route,
+        2,
+        routeIndex === 2 ? "rgba(241,196,111,0.34)" : "rgba(183,211,220,0.16)"
+      );
+    });
+    context.setLineDash([]);
+
+    drawTwinTunnelRibs81(TWIN_UPPER_BRANCH_81, "rgba(112,216,241,0.9)", 0);
+    drawTwinTunnelRibs81(TWIN_LOWER_BRANCH_81, "rgba(215,169,226,0.9)", 3);
+    drawTwinPortal81(-85, 200, "#70d8f1");
+    drawTwinPortal81(-85, 560, "#d7a9e2");
+
+    const mergeGlow = context.createRadialGradient(TWIN_MERGE_81.x, TWIN_MERGE_81.y, 8, TWIN_MERGE_81.x, TWIN_MERGE_81.y, 150);
+    mergeGlow.addColorStop(0, "rgba(244,197,105,0.28)");
+    mergeGlow.addColorStop(0.48, "rgba(112,216,241,0.08)");
+    mergeGlow.addColorStop(1, "rgba(112,216,241,0)");
+    context.fillStyle = mergeGlow;
+    context.beginPath();
+    context.ellipse(TWIN_MERGE_81.x + 72, TWIN_MERGE_81.y + 8, 178, 108, 0, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = "rgba(244,197,105,0.42)";
+    context.lineWidth = 2;
+    context.setLineDash([9, 8]);
+    context.beginPath();
+    context.ellipse(TWIN_MERGE_81.x + 72, TWIN_MERGE_81.y + 8, 142, 82, 0, 0, Math.PI * 2);
+    context.stroke();
+    context.setLineDash([]);
+
+    context.fillStyle = "rgba(4,10,15,0.9)";
+    context.beginPath();
+    context.roundRect(1088, 494, 136, 25, 7);
+    context.fill();
+    context.strokeStyle = "rgba(241,196,111,0.46)";
+    context.stroke();
+    context.fillStyle = "rgba(246,216,155,0.94)";
+    context.font = "800 9px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText("MERGE FIRE ZONE", 1156, 507);
+
+  }
+
+  globalThis.__bioCorePass81 = {
+    routes: TWIN_ROUTES_81,
+    upper: TWIN_UPPER_BRANCH_81,
+    lower: TWIN_LOWER_BRANCH_81,
+    shared: TWIN_SHARED_ROUTE_81,
+    merge: TWIN_MERGE_81,
+    mergeProgress: TWIN_MERGE_PROGRESS_81,
+    platforms: TWIN_PLATFORMS_81
+  };
+
+  const twinMap = mapDefinitions.find(map => map.id === "twinBreach");
+  if (twinMap) {
+    twinMap.type = "Dual Tunnel Junction";
+    twinMap.biome = "Collapsed Breach Tunnels";
+    twinMap.terrain = "Two broad physical breach tunnels bend through separate chambers and join smoothly inside a reinforced reactor approach.";
+    twinMap.threats = "Upper and lower pressure changes independently. Later waves synchronize both tunnels before entering the shared junction kill zone.";
+    twinMap.mechanicTitle = "Two Fronts, One Kill Zone";
+    twinMap.mechanicText = "Build anywhere outside the tunnel floors. Side platforms provide 18-21% extra range, while the command platform after the merge provides 40%.";
+    twinMap.introText = "Divide early defenses between the upper and lower tunnels. As the assault grows, use the smooth reinforced merge and the powerful J-0 command platform to create a shared crossfire zone.";
+    twinMap.battleCamera = { zoom: 0.68, offsetX: -55, offsetY: -5 };
+  }
+
+  const activePathsBefore81 = activePathDefinitions;
+  activePathDefinitions = function activePathDefinitionsPass81() {
+    if (currentMap()?.id === "twinBreach") return TWIN_ROUTES_81;
+    return activePathsBefore81();
+  };
+
+  const activeBuildingsBefore81 = activeBuildingDefinitions;
+  activeBuildingDefinitions = function activeBuildingDefinitionsPass81() {
+    if (currentMap()?.id === "twinBreach") return TWIN_PLATFORMS_81;
+    return activeBuildingsBefore81();
+  };
+
+  const drawMapBefore81 = drawMap;
+  drawMap = function drawMapPass81() {
+    if (currentMap()?.id !== "twinBreach") {
+      drawMapBefore81();
+      return;
+    }
+    drawTwinBackdrop81();
+    TWIN_PLATFORMS_81.forEach(drawTwinPlatform81);
+  };
+
+  const drawPathBefore81 = drawPath;
+  drawPath = function drawPathPass81() {
+    if (currentMap()?.id !== "twinBreach") {
+      drawPathBefore81();
+      return;
+    }
+    drawTwinNetwork81();
+  };
+
+  if (state.screen === "campaign") buildCampaignMapV2();
+  else if (state.screen === "menu") {
+    buildModeList();
+    buildDifficultyList();
+    buildMapList();
+  }
+})();
+
+/* === Pass 69: global early-wave easing, fewer disruptors and Shattered District === */
+(() => {
+  function balancedWaveGroupsPass69(groups, waveIndex) {
+    const adjusted = (groups || []).map(group => ({ ...group }));
+
+    adjusted.forEach(group => {
+      if (enemyDefinitions[group.type]?.weakensTowers) {
+        group.count = Math.max(1, Math.ceil((group.count || 0) / 2));
+      }
+    });
+
+    if (waveIndex < 10) {
+      const candidates = adjusted
+        .map((group, index) => ({ group, index }))
+        .filter(item => !enemyDefinitions[item.group.type]?.boss && (item.group.count || 0) > 1)
+        .sort((a, b) => (b.group.count || 0) - (a.group.count || 0));
+      if (candidates.length > 0) {
+        candidates[0].group.count -= 1;
+      }
+    }
+
+    return adjusted.filter(group => (group.count || 0) > 0);
+  }
+
+  const SHATTERED_SPLIT = { x: 420, y: 360 };
+  const SHATTERED_MERGE = { x: 940, y: 360 };
+  const shatteredCommonStart = [
+    { x: -260, y: 360 },
+    { x: 90, y: 360 },
+    { x: 258, y: 360 },
+    SHATTERED_SPLIT
+  ];
+  const shatteredBranches = [
+    [SHATTERED_SPLIT, { x: 520, y: 232 }, { x: 706, y: 188 }, { x: 864, y: 242 }, SHATTERED_MERGE],
+    [SHATTERED_SPLIT, { x: 548, y: 360 }, { x: 714, y: 360 }, { x: 842, y: 360 }, SHATTERED_MERGE],
+    [SHATTERED_SPLIT, { x: 520, y: 488 }, { x: 706, y: 536 }, { x: 864, y: 476 }, SHATTERED_MERGE]
+  ];
+  const shatteredCommonEnd = [
+    SHATTERED_MERGE,
+    { x: 1064, y: 410 },
+    { x: 1168, y: 486 },
+    { x: 1232, y: 522 }
+  ];
+  const shatteredDistrictRoutes = shatteredBranches.map(branch => [
+    ...shatteredCommonStart.slice(0, -1),
+    ...branch,
+    ...shatteredCommonEnd.slice(1)
+  ]);
+  const shatteredRubblePositions = [
+    { x: 706, y: 188, angle: -0.04 },
+    { x: 714, y: 360, angle: 0 },
+    { x: 706, y: 536, angle: 0.04 }
+  ];
+
+  const shatteredDistrictBuildings = [
+    { id: "shattered-block-01", x: 54, y: 74, width: 136, height: 92, levels: 2, rangeBonus: 1.12, variant: "hab", corner: "se", sideColor: "#46505c", topColor: "#687583" },
+    { id: "shattered-block-02", x: 226, y: 72, width: 132, height: 90, levels: 2, rangeBonus: 1.14, variant: "relay", corner: "sw", sideColor: "#4b4d58", topColor: "#706b79" },
+    { id: "shattered-block-03", x: 414, y: 54, width: 116, height: 84, levels: 3, rangeBonus: 1.18, variant: "tower", corner: "se", sideColor: "#405061", topColor: "#61788d" },
+    { id: "shattered-block-04", x: 610, y: 54, width: 112, height: 80, levels: 3, rangeBonus: 1.2, variant: "bastion", corner: "sw", sideColor: "#465366", topColor: "#697d91" },
+    { id: "shattered-block-05", x: 802, y: 58, width: 116, height: 82, levels: 2, rangeBonus: 1.16, variant: "relay", corner: "se", sideColor: "#4f4c57", topColor: "#746d7b" },
+    { id: "shattered-block-06", x: 1004, y: 74, width: 138, height: 90, levels: 2, rangeBonus: 1.12, variant: "hab", corner: "sw", sideColor: "#46535b", topColor: "#687984" },
+    { id: "shattered-block-07", x: 70, y: 566, width: 138, height: 92, levels: 2, rangeBonus: 1.12, variant: "green", corner: "ne", sideColor: "#46534e", topColor: "#68796f" },
+    { id: "shattered-block-08", x: 248, y: 580, width: 126, height: 84, levels: 2, rangeBonus: 1.14, variant: "relay", corner: "nw", sideColor: "#4c4b56", topColor: "#716a77" },
+    { id: "shattered-block-09", x: 438, y: 586, width: 112, height: 78, levels: 3, rangeBonus: 1.18, variant: "tower", corner: "ne", sideColor: "#405061", topColor: "#60788e" },
+    { id: "shattered-block-10", x: 618, y: 590, width: 112, height: 78, levels: 3, rangeBonus: 1.18, variant: "bastion", corner: "nw", sideColor: "#455264", topColor: "#687b90" },
+    { id: "shattered-block-11", x: 810, y: 584, width: 118, height: 82, levels: 2, rangeBonus: 1.16, variant: "relay", corner: "ne", sideColor: "#4d4b55", topColor: "#726b76" },
+    { id: "shattered-block-12", x: 1006, y: 574, width: 136, height: 88, levels: 2, rangeBonus: 1.12, variant: "hab", corner: "nw", sideColor: "#46525b", topColor: "#687783" },
+    { id: "shattered-ruin-01", x: 324, y: 250, width: 82, height: 58, levels: 1, rangeBonus: 1, variant: "ruin", corner: "se", buildable: false, ruined: true, sideColor: "#3e424c", topColor: "#5c5965" },
+    { id: "shattered-ruin-02", x: 970, y: 250, width: 86, height: 58, levels: 1, rangeBonus: 1, variant: "ruin", corner: "sw", buildable: false, ruined: true, sideColor: "#3d434d", topColor: "#5c5b66" },
+    { id: "shattered-ruin-03", x: 326, y: 430, width: 84, height: 58, levels: 1, rangeBonus: 1, variant: "ruin", corner: "ne", buildable: false, ruined: true, sideColor: "#40434c", topColor: "#5e5a64" },
+    { id: "shattered-ruin-04", x: 970, y: 430, width: 86, height: 58, levels: 1, rangeBonus: 1, variant: "ruin", corner: "nw", buildable: false, ruined: true, sideColor: "#3f444e", topColor: "#5d5c67" }
+  ];
+
+  const shatteredDistrictMap = {
+    id: "shatteredDistrict",
+    name: "Shattered District",
+    wavesToWin: 12,
+    difficulty: 1.68,
+    medalReward: 16,
+    type: "Adaptive Routing",
+    biome: "Fractured Urban Grid",
+    battleTheme: "urban",
+    risk: "Very High",
+    reward: "3 Technology Cores, adaptive-routing doctrine",
+    terrain: "A single avenue divides into three damaged streets before reconnecting near the reactor approach.",
+    threats: "Every enemy independently chooses one of three streets, so the pressure can shift between routes at any moment.",
+    mechanicTitle: "Unstable Routing",
+    mechanicText: "Each newly deployed enemy independently selects one of the three routes. No street is blocked and no lane sequence is predetermined.",
+    introText: "The district has three permanent streets through different city blocks. Every enemy independently picks a random route when the wave is formed, so adapt your defenses to changing pressure instead of relying on a fixed lane pattern.",
+    battleCamera: { zoom: 0.78, offsetX: 0, offsetY: -38 },
+    planetX: 68,
+    planetY: 80,
+    links: ["brokenMetro", "brokenDistrict", "nightline"]
+  };
+
+  if (!mapDefinitions.some(map => map.id === shatteredDistrictMap.id)) {
+    const metroIndex = mapDefinitions.findIndex(map => map.id === "brokenMetro");
+    mapDefinitions.splice(metroIndex >= 0 ? metroIndex + 1 : mapDefinitions.length, 0, shatteredDistrictMap);
+  }
+  ["brokenMetro", "brokenDistrict", "nightline"].forEach(mapId => {
+    const map = mapDefinitions.find(item => item.id === mapId);
+    if (map && !map.links.includes("shatteredDistrict")) {
+      map.links.push("shatteredDistrict");
+    }
+  });
+
+  function ensureShatteredDistrictState() {
+    if (!state.shatteredDistrict) {
+      state.shatteredDistrict = {
+        blockedLane: null,
+        blockedUntilWave: -1,
+        lastBlockedLane: -1,
+        hover: false,
+        inspectorSignature: ""
+      };
+    }
+    return state.shatteredDistrict;
+  }
+
+  function activeShatteredRoutes() {
+    const district = ensureShatteredDistrictState();
+    return [0, 1, 2].filter(routeIndex => routeIndex !== district.blockedLane);
+  }
+
+  function updateShatteredBlockageForWave() {
+    const district = ensureShatteredDistrictState();
+    if (district.blockedLane !== null && state.wave >= district.blockedUntilWave) {
+      pushBattleLog("Street reopened", `ROUTE ${district.blockedLane + 1}`, "");
+      district.blockedLane = null;
+      district.blockedUntilWave = -1;
+      district.inspectorSignature = "";
+      if (state.selectedMapStructure?.id === "streetRubble") {
+        clearInspector();
+      }
+    }
+
+    const scheduledBlockage = state.wave >= 2 && (state.wave - 2) % 3 === 0;
+    if (scheduledBlockage && district.blockedLane === null) {
+      const choices = [0, 1, 2].filter(lane => lane !== district.lastBlockedLane);
+      const lane = choices[Math.floor(Math.random() * choices.length)];
+      district.blockedLane = lane;
+      district.lastBlockedLane = lane;
+      district.blockedUntilWave = state.wave + 2;
+      district.inspectorSignature = "";
+      pushBattleLog("Street collapse", `ROUTE ${lane + 1} BLOCKED`, "danger");
+    }
+  }
+
+  function shatteredDistrictCampaignGroups(waveIndex) {
+    const table = [
+      [{ type: "rush", count: 8, gap: 0.72 }],
+      [{ type: "rush", count: 10, gap: 0.66 }, { type: "van", count: 2, gap: 1.25 }],
+      [{ type: "rush", count: 12, gap: 0.58 }, { type: "courier", count: 2, gap: 1.08 }],
+      [{ type: "breaker", count: 4, gap: 0.92 }, { type: "rush", count: 13, gap: 0.52 }],
+      [{ type: "shield", count: 3, gap: 1.05 }, { type: "rush", count: 15, gap: 0.46 }],
+      [{ type: "van", count: 6, gap: 0.76 }, { type: "courier", count: 4, gap: 0.9 }, { type: "rush", count: 14, gap: 0.42 }],
+      [{ type: "breaker", count: 8, gap: 0.68 }, { type: "burrower", count: 5, gap: 0.78 }, { type: "rush", count: 18, gap: 0.38 }],
+      [{ type: "shield", count: 6, gap: 0.76 }, { type: "courier", count: 6, gap: 0.78 }, { type: "van", count: 7, gap: 0.68 }],
+      [{ type: "breaker", count: 10, gap: 0.58 }, { type: "rush", count: 24, gap: 0.3 }, { type: "burrower", count: 7, gap: 0.66 }],
+      [{ type: "shield", count: 8, gap: 0.68 }, { type: "van", count: 10, gap: 0.56 }, { type: "courier", count: 8, gap: 0.7 }],
+      [{ type: "breaker", count: 14, gap: 0.46 }, { type: "burrower", count: 10, gap: 0.52 }, { type: "rush", count: 30, gap: 0.25 }],
+      [{ type: "convoy", count: 2, gap: 3.2 }, { type: "shield", count: 10, gap: 0.62 }, { type: "breaker", count: 16, gap: 0.42 }, { type: "rush", count: 32, gap: 0.22 }]
+    ];
+    return table[Math.min(Math.max(0, waveIndex), table.length - 1)].map(group => ({ ...group }));
+  }
+
+  const previousActivePathDefinitionsPass69 = activePathDefinitions;
+  activePathDefinitions = function activePathDefinitionsPass69() {
+    if (currentMap()?.id === "shatteredDistrict") {
+      return shatteredDistrictRoutes;
+    }
+    return previousActivePathDefinitionsPass69();
+  };
+
+  const previousActiveBuildingDefinitionsPass69 = activeBuildingDefinitions;
+  activeBuildingDefinitions = function activeBuildingDefinitionsPass69() {
+    if (currentMap()?.id === "shatteredDistrict") {
+      return shatteredDistrictBuildings;
+    }
+    return previousActiveBuildingDefinitionsPass69();
+  };
+
+  function drawShatteredLaneMarker(x, y, label, blocked) {
+    context.save();
+    context.translate(x, y);
+    context.fillStyle = blocked ? "rgba(57,20,23,0.94)" : "rgba(7,17,27,0.92)";
+    context.beginPath();
+    context.roundRect(-23, -14, 46, 28, 8);
+    context.fill();
+    context.strokeStyle = blocked ? "rgba(224,100,92,0.72)" : "rgba(112,211,255,0.42)";
+    context.lineWidth = 1.5;
+    context.stroke();
+    context.fillStyle = blocked ? "rgba(255,171,151,0.96)" : "rgba(178,234,255,0.96)";
+    context.font = "800 11px Inter, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(blocked ? `${label} X` : label, 0, 1);
+    context.restore();
+  }
+
+  function drawStreetRubble() {
+    const district = ensureShatteredDistrictState();
+    if (district.blockedLane === null) return;
+    const position = shatteredRubblePositions[district.blockedLane];
+    const selected = state.selectedMapStructure?.id === "streetRubble";
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.008);
+
+    context.save();
+    context.translate(position.x, position.y);
+    context.rotate(position.angle || 0);
+
+    context.fillStyle = "rgba(5,10,15,0.48)";
+    context.beginPath();
+    context.ellipse(0, 22, 58, 20, 0, 0, Math.PI * 2);
+    context.fill();
+
+    const rubbleGradient = context.createLinearGradient(-42, -24, 42, 30);
+    rubbleGradient.addColorStop(0, "#d5dbe0");
+    rubbleGradient.addColorStop(0.32, "#89939d");
+    rubbleGradient.addColorStop(0.72, "#4d5661");
+    rubbleGradient.addColorStop(1, "#252d36");
+
+    [
+      [-34, 4, 30, 22, -0.18],
+      [-5, -7, 36, 28, 0.12],
+      [27, 7, 32, 23, -0.08],
+      [2, 16, 42, 18, 0.04]
+    ].forEach(([x, y, width, height, angle]) => {
+      context.save();
+      context.translate(x, y);
+      context.rotate(angle);
+      context.fillStyle = rubbleGradient;
+      context.beginPath();
+      context.moveTo(-width / 2 + 6, -height / 2);
+      context.lineTo(width / 2 - 4, -height / 2 + 2);
+      context.lineTo(width / 2, height / 2 - 5);
+      context.lineTo(width / 2 - 8, height / 2);
+      context.lineTo(-width / 2, height / 2 - 4);
+      context.lineTo(-width / 2 + 2, -height / 2 + 5);
+      context.closePath();
+      context.fill();
+      context.strokeStyle = "rgba(240,244,247,0.14)";
+      context.stroke();
+      context.restore();
+    });
+
+    context.strokeStyle = `rgba(255,169,74,${0.58 + pulse * 0.2})`;
+    context.lineWidth = 4;
+    context.setLineDash([9, 6]);
+    context.beginPath();
+    context.moveTo(-50, -24);
+    context.lineTo(50, -24);
+    context.stroke();
+    context.setLineDash([]);
+
+    context.fillStyle = selected || district.hover ? "rgba(8,17,26,0.98)" : "rgba(8,17,26,0.9)";
+    context.beginPath();
+    context.roundRect(-66, 38, 132, 28, 9);
+    context.fill();
+    context.strokeStyle = "rgba(225,110,91,0.5)";
+    context.stroke();
+    context.fillStyle = "rgba(247,229,220,0.96)";
+    context.font = "800 10px Inter, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(`ROUTE ${district.blockedLane + 1} BLOCKED`, 0, 52);
+    context.restore();
+  }
+
+  const previousDrawPathPass69 = drawPath;
+  drawPath = function drawPathPass69() {
+    if (currentMap()?.id !== "shatteredDistrict") {
+      previousDrawPathPass69();
+      return;
+    }
+
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    strokeRouteVisual(shatteredCommonStart);
+    shatteredBranches.forEach(branch => strokeRouteVisual(branch));
+    strokeRouteVisual(shatteredCommonEnd);
+
+    const district = ensureShatteredDistrictState();
+    drawShatteredLaneMarker(500, 186, "ROUTE 1", district.blockedLane === 0);
+    drawShatteredLaneMarker(500, 360, "ROUTE 2", district.blockedLane === 1);
+    drawShatteredLaneMarker(500, 536, "ROUTE 3", district.blockedLane === 2);
+
+    context.save();
+    const splitGlow = context.createRadialGradient(SHATTERED_SPLIT.x, SHATTERED_SPLIT.y, 8, SHATTERED_SPLIT.x, SHATTERED_SPLIT.y, 82);
+    splitGlow.addColorStop(0, "rgba(255,195,94,0.2)");
+    splitGlow.addColorStop(1, "rgba(255,195,94,0)");
+    context.fillStyle = splitGlow;
+    context.beginPath();
+    context.arc(SHATTERED_SPLIT.x, SHATTERED_SPLIT.y, 82, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+
+    drawStreetRubble();
+  };
+
+  function buildStreetRubbleInspector(force = false) {
+    ensureHudRefs();
+    if (state.screen !== "game" || currentMap()?.id !== "shatteredDistrict" || state.selectedMapStructure?.id !== "streetRubble") {
+      return;
+    }
+    const district = ensureShatteredDistrictState();
+    if (district.blockedLane === null) {
+      clearInspector();
+      return;
+    }
+
+    const wavesRemaining = Math.max(1, district.blockedUntilWave - state.wave);
+    const signature = `${district.blockedLane}|${wavesRemaining}|${Math.floor(state.coins)}`;
+    if (!force && district.inspectorSignature === signature) return;
+    district.inspectorSignature = signature;
+
+    ui.towerInspector.classList.remove("evolution-open");
+    ui.towerInspector.innerHTML = `
+      <section class="reference-tower-summary">
+        <div class="reference-tower-portrait">
+          <img alt="Street Rubble" src="${svgData(towerThumbSvg('cannon'))}">
+        </div>
+        <div class="reference-tower-data">
+          <div class="reference-tower-name">Street Rubble</div>
+          <div class="reference-tower-level">ROUTE CONTROL <span class="tower-level-pips"><i class="filled"></i><i class="filled"></i><i></i></span></div>
+          <div class="reference-stat-list">
+            <div><span>BLOCKED STREET</span><strong>ROUTE ${district.blockedLane + 1}</strong></div>
+            <div><span>DURATION</span><strong>${wavesRemaining} WAVE${wavesRemaining === 1 ? '' : 'S'}</strong></div>
+            <div><span>DEMOLITION</span><strong>18 MATERIALS</strong></div>
+            <div><span>OPEN ROUTES</span><strong>${activeShatteredRoutes().length}</strong></div>
+          </div>
+        </div>
+      </section>
+      <section class="reference-tower-action">
+        <div class="reference-evolution-header">
+          <b>Shattered District Routing</b>
+          <span>LEAVE IT TO FUNNEL ENEMIES</span>
+        </div>
+        <div class="reference-status-copy">Keeping the rubble forces all new enemies through the remaining streets and concentrates your fire. Demolishing it restores random three-route movement immediately.</div>
+      </section>
+    `;
+
+    const actionZone = ui.towerInspector.querySelector(".reference-tower-action");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "reference-primary-action";
+    button.textContent = "Demolish - 18";
+    button.disabled = state.coins < 18;
+    button.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (state.coins < 18 || district.blockedLane === null) return;
+      state.coins -= 18;
+      const clearedLane = district.blockedLane;
+      district.blockedLane = null;
+      district.blockedUntilWave = -1;
+      district.inspectorSignature = "";
+      pushBattleLog("Rubble demolished", `ROUTE ${clearedLane + 1} OPEN`, "core");
+      clearInspector();
+      syncUI();
+    });
+    actionZone.appendChild(button);
+    state.inspectorTimer = 999;
+    ui.towerInspector.classList.remove("hidden");
+  }
+
+  const previousPlaceTowerPass69 = placeTower;
+  placeTower = function placeTowerPass69(world, options = {}) {
+    if (currentMap()?.id === "shatteredDistrict" && !state.abilityTargetingId && !state.deleteMode) {
+      const district = ensureShatteredDistrictState();
+      if (district.blockedLane !== null && distance(world, shatteredRubblePositions[district.blockedLane]) <= 58) {
+        state.selectedPlacedTower = null;
+        state.selectedTowerId = null;
+        state.selectedMapStructure = { id: "streetRubble", name: "Street Rubble" };
+        state.placementGhost.visible = false;
+        buildTowerBar();
+        buildStreetRubbleInspector(true);
+        return;
+      }
+    }
+    return previousPlaceTowerPass69(world, options);
+  };
+
+  canvas.addEventListener("pointermove", event => {
+    const district = ensureShatteredDistrictState();
+    if (state.screen !== "game" || currentMap()?.id !== "shatteredDistrict" || district.blockedLane === null) {
+      district.hover = false;
+      return;
+    }
+    district.hover = distance(canvasPoint(event), shatteredRubblePositions[district.blockedLane]) <= 58;
+    if (district.hover && !state.abilityTargetingId && !state.deleteMode) {
+      canvas.style.cursor = "pointer";
+    }
+  });
+
+  canvas.addEventListener("pointerleave", () => {
+    ensureShatteredDistrictState().hover = false;
+  });
+
+  const previousStartWavePass69Map = startWave;
+  startWave = function startWavePass69Map() {
+    if (currentMap()?.id !== "shatteredDistrict" || state.runMode !== "campaign") {
+      previousStartWavePass69Map();
+      return;
+    }
+    if (state.screen !== "game" || state.runningWave || state.stability <= 0 || state.runEnded || state.paused || isDraftOpen()) {
+      return;
+    }
+
+    updateShatteredBlockageForWave();
+    const routes = activeShatteredRoutes();
+    const groups = shatteredDistrictCampaignGroups(state.wave);
+    state.spawnQueue = [];
+    let cursor = 0;
+
+    groups.forEach((group, groupIndex) => {
+      let previousRoute = routes[Math.floor(Math.random() * routes.length)];
+      for (let index = 0; index < group.count; index += 1) {
+        if (Math.random() < 0.58 || index === 0) {
+          previousRoute = routes[Math.floor(Math.random() * routes.length)];
+        }
+        state.spawnQueue.push({
+          time: cursor,
+          type: group.type,
+          routeIndex: previousRoute
+        });
+        cursor += group.gap;
+      }
+      cursor += 0.78 + groupIndex * 0.08;
+    });
+
+    state.spawnQueue.sort((a, b) => a.time - b.time);
+    state.spawnTimer = 0;
+    state.autoStartTimer = 0;
+    state.runningWave = true;
+    ui.startWave.disabled = true;
+    pushBattleLog(`Mission wave ${state.wave + 1}/${currentMap().wavesToWin}`, `${routes.length} OPEN ROUTES`, "");
+    syncUI();
+  };
+
+  const previousPreviewWaveGroupsPass69Map = previewWaveGroups;
+  previewWaveGroups = function previewWaveGroupsPass69Map() {
+    if (currentMap()?.id === "shatteredDistrict" && state.runMode === "campaign") {
+      const offset = state.runningWave ? 1 : 0;
+      return shatteredDistrictCampaignGroups(Math.min(currentMap().wavesToWin - 1, state.wave + offset));
+    }
+    return previousPreviewWaveGroupsPass69Map();
+  };
+
+  const previousWavesUntilBossPass69 = wavesUntilBoss;
+  wavesUntilBoss = function wavesUntilBossPass69() {
+    if (currentMap()?.id !== "shatteredDistrict" || state.runMode !== "campaign") {
+      return previousWavesUntilBossPass69();
+    }
+    const start = state.runningWave ? state.wave + 1 : state.wave;
+    for (let wave = start; wave < currentMap().wavesToWin; wave += 1) {
+      if (shatteredDistrictCampaignGroups(wave).some(group => enemyDefinitions[group.type]?.boss)) {
+        return wave - start + 1;
+      }
+    }
+    return "-";
+  };
+
+  const previousUpdatePass69 = update;
+  update = function updatePass69(delta) {
+    previousUpdatePass69(delta);
+    if (state.selectedMapStructure?.id === "streetRubble") {
+      state.selectedMapStructure = null;
+      clearInspector();
+    }
+  };
+
+  const previousResetRunPass69 = resetRun;
+  resetRun = function resetRunPass69() {
+    previousResetRunPass69();
+    state.shatteredDistrict = {
+      blockedLane: null,
+      blockedUntilWave: -1,
+      lastBlockedLane: -1,
+      hover: false,
+      inspectorSignature: ""
+    };
+  };
+
+  const previousBuildCampaignMapPass69 = buildCampaignMapV2;
+  buildCampaignMapV2 = function buildCampaignMapV2Pass69() {
+    previousBuildCampaignMapPass69();
+    if (!state.campaignBriefingOpen || currentMap()?.id !== "shatteredDistrict") return;
+    const missionNumber = Math.max(1, mapDefinitions.findIndex(item => item.id === "shatteredDistrict") + 1);
+    const difficulty = currentDifficulty();
+    ui.campaignKicker.textContent = `Chapter IV - Adaptive Routing · Mission ${missionNumber}/${mapDefinitions.length}`;
+    ui.campaignMapText.innerHTML = `
+      <span><b>Mission length:</b> ${currentMap().wavesToWin} waves · approximately 19-23 min</span>
+      <span><b>Difficulty:</b> fixed sector rating x${(currentMap().difficulty * difficulty.multiplier).toFixed(2)}</span>
+      <span><b>Biome:</b> ${currentMap().biome}</span>
+      <span><b>Route:</b> one approach divides into three streets and reconnects near the reactor.</span>
+      <span><b>Threats:</b> ${currentMap().threats}</span>
+      <span class="campaign-mechanic"><b>Map mechanic:</b> ${currentMap().mechanicText}</span>
+      <span class="campaign-mechanic"><b>Training focus:</b> adaptive coverage, overlapping range and reacting to independent random route choices.</span>
+      <span><b>Recommended systems:</b> Frost or Electro covering two neighboring streets, Sniper near the merge point and balanced damage across all three lanes.</span>
+      <span><b>Completion:</b> clear wave ${currentMap().wavesToWin}, return to the planetary map and continue the campaign.</span>
+    `;
+  };
+
+  const previousStartWaveFinalPass69 = startWave;
+  startWave = function startWaveFinalPass69() {
+    const wasRunning = state.runningWave;
+    const waveIndex = Math.max(0, state.wave);
+    previousStartWaveFinalPass69();
+    if (wasRunning || !state.runningWave || !Array.isArray(state.spawnQueue)) return;
+
+    let weakenerIndex = 0;
+    state.spawnQueue = state.spawnQueue.filter(spawn => {
+      if (!enemyDefinitions[spawn.type]?.weakensTowers) return true;
+      const keep = weakenerIndex % 2 === 0;
+      weakenerIndex += 1;
+      return keep;
+    });
+
+    if (waveIndex < 10 && state.spawnQueue.length > 1) {
+      let removeIndex = -1;
+      for (let index = state.spawnQueue.length - 1; index >= 0; index -= 1) {
+        const definition = enemyDefinitions[state.spawnQueue[index].type];
+        if (!definition?.boss && !definition?.weakensTowers) {
+          removeIndex = index;
+          break;
+        }
+      }
+      if (removeIndex < 0) {
+        for (let index = state.spawnQueue.length - 1; index >= 0; index -= 1) {
+          if (!enemyDefinitions[state.spawnQueue[index].type]?.boss) {
+            removeIndex = index;
+            break;
+          }
+        }
+      }
+      if (removeIndex >= 0) {
+        state.spawnQueue.splice(removeIndex, 1);
+      }
+    }
+  };
+
+  const previousPreviewWaveGroupsFinalPass69 = previewWaveGroups;
+  previewWaveGroups = function previewWaveGroupsFinalPass69() {
+    const waveIndex = Math.max(0, state.wave + (state.runningWave ? 1 : 0));
+    return balancedWaveGroupsPass69(previousPreviewWaveGroupsFinalPass69(), waveIndex);
+  };
+
+  if (state.screen === "campaign") {
+    buildCampaignMapV2();
+  } else if (state.screen === "menu") {
+    buildModeList();
+    buildDifficultyList();
+    buildMapList();
+  }
+})();
+
+/* === Pass 70: Shattered District route geometry, seamless junctions, lane distribution and visible rubble === */
+(() => {
+  const P70_SPLIT = { x: 348, y: 360 };
+  const P70_MERGE = { x: 1016, y: 360 };
+
+  const p70CommonStart = [
+    { x: -280, y: 388 },
+    { x: 54, y: 388 },
+    { x: 164, y: 330 },
+    { x: 258, y: 330 },
+    P70_SPLIT
+  ];
+
+  const p70Branches = [
+    [
+      P70_SPLIT,
+      { x: 420, y: 248 },
+      { x: 526, y: 174 },
+      { x: 680, y: 156 },
+      { x: 792, y: 216 },
+      { x: 896, y: 170 },
+      { x: 956, y: 236 },
+      P70_MERGE
+    ],
+    [
+      P70_SPLIT,
+      { x: 442, y: 326 },
+      { x: 560, y: 392 },
+      { x: 686, y: 326 },
+      { x: 806, y: 398 },
+      { x: 916, y: 324 },
+      P70_MERGE
+    ],
+    [
+      P70_SPLIT,
+      { x: 418, y: 470 },
+      { x: 548, y: 548 },
+      { x: 700, y: 570 },
+      { x: 824, y: 510 },
+      { x: 922, y: 566 },
+      { x: 974, y: 474 },
+      P70_MERGE
+    ]
+  ];
+
+  const p70CommonEnd = [
+    P70_MERGE,
+    { x: 1092, y: 418 },
+    { x: 1176, y: 494 },
+    { x: 1242, y: 540 }
+  ];
+
+  const p70Routes = p70Branches.map(branch => [
+    ...p70CommonStart.slice(0, -1),
+    ...branch,
+    ...p70CommonEnd.slice(1)
+  ]);
+
+  const p70RubblePositions = [
+    { x: 684, y: 158, angle: -0.02 },
+    { x: 686, y: 326, angle: -0.03 },
+    { x: 700, y: 570, angle: 0.03 }
+  ];
+
+  function p70DistrictState() {
+    if (!state.shatteredDistrict) {
+      state.shatteredDistrict = {
+        blockedLane: null,
+        blockedUntilWave: -1,
+        lastBlockedLane: -1,
+        hover: false,
+        inspectorSignature: ""
+      };
+    }
+    return state.shatteredDistrict;
+  }
+
+  function p70OpenRoutes() {
+    const district = p70DistrictState();
+    return [0, 1, 2].filter(route => route !== district.blockedLane);
+  }
+
+  function p70UpdateBlockage() {
+    const district = p70DistrictState();
+
+    if (district.blockedLane !== null && state.wave >= district.blockedUntilWave) {
+      pushBattleLog("Street reopened", `ROUTE ${district.blockedLane + 1}`, "");
+      district.blockedLane = null;
+      district.blockedUntilWave = -1;
+      district.inspectorSignature = "";
+      if (state.selectedMapStructure?.id === "streetRubble") {
+        clearInspector();
+      }
+    }
+
+    // First collapse appears on wave 2, then every three waves.
+    // It remains for two complete waves so the routing choice is always readable.
+    const collapseWave = state.wave >= 1 && (state.wave - 1) % 3 === 0;
+    if (collapseWave && district.blockedLane === null) {
+      const choices = [0, 1, 2].filter(lane => lane !== district.lastBlockedLane);
+      const lane = choices[(state.wave + Math.floor(Math.random() * choices.length)) % choices.length];
+      district.blockedLane = lane;
+      district.lastBlockedLane = lane;
+      district.blockedUntilWave = state.wave + 2;
+      district.inspectorSignature = "";
+      pushBattleLog("Street collapse", `ROUTE ${lane + 1} BLOCKED`, "danger");
+    }
+  }
+
+  function p70AdjustedGroups(waveIndex) {
+    const table = [
+      [{ type: "rush", count: 8, gap: 0.72 }],
+      [{ type: "rush", count: 10, gap: 0.66 }, { type: "van", count: 2, gap: 1.25 }],
+      [{ type: "rush", count: 12, gap: 0.58 }, { type: "courier", count: 2, gap: 1.08 }],
+      [{ type: "breaker", count: 4, gap: 0.92 }, { type: "rush", count: 13, gap: 0.52 }],
+      [{ type: "shield", count: 3, gap: 1.05 }, { type: "rush", count: 15, gap: 0.46 }],
+      [{ type: "van", count: 6, gap: 0.76 }, { type: "courier", count: 4, gap: 0.9 }, { type: "rush", count: 14, gap: 0.42 }],
+      [{ type: "breaker", count: 8, gap: 0.68 }, { type: "burrower", count: 5, gap: 0.78 }, { type: "rush", count: 18, gap: 0.38 }],
+      [{ type: "shield", count: 6, gap: 0.76 }, { type: "courier", count: 6, gap: 0.78 }, { type: "van", count: 7, gap: 0.68 }],
+      [{ type: "breaker", count: 10, gap: 0.58 }, { type: "rush", count: 24, gap: 0.3 }, { type: "burrower", count: 7, gap: 0.66 }],
+      [{ type: "shield", count: 8, gap: 0.68 }, { type: "van", count: 10, gap: 0.56 }, { type: "courier", count: 8, gap: 0.7 }],
+      [{ type: "breaker", count: 14, gap: 0.46 }, { type: "burrower", count: 10, gap: 0.52 }, { type: "rush", count: 30, gap: 0.25 }],
+      [{ type: "convoy", count: 2, gap: 3.2 }, { type: "shield", count: 10, gap: 0.62 }, { type: "breaker", count: 16, gap: 0.42 }, { type: "rush", count: 32, gap: 0.22 }]
+    ];
+    const groups = table[Math.min(Math.max(0, waveIndex), table.length - 1)].map(group => ({ ...group }));
+
+    groups.forEach(group => {
+      if (enemyDefinitions[group.type]?.weakensTowers) {
+        group.count = Math.max(1, Math.ceil(group.count / 2));
+      }
+    });
+
+    if (waveIndex < 10) {
+      const candidate = groups
+        .filter(group => !enemyDefinitions[group.type]?.boss && group.count > 1)
+        .sort((a, b) => b.count - a.count)[0];
+      if (candidate) candidate.count -= 1;
+    }
+    return groups.filter(group => group.count > 0);
+  }
+
+  const activePathsBeforePass70 = activePathDefinitions;
+  activePathDefinitions = function activePathDefinitionsPass70() {
+    if (currentMap()?.id === "shatteredDistrict") {
+      return p70Routes;
+    }
+    return activePathsBeforePass70();
+  };
+
+  function p70StrokeNetwork() {
+    const segments = [p70CommonStart, ...p70Branches, p70CommonEnd];
+    const roadLayers = [
+      { width: 80, color: "rgba(5,10,16,0.96)" },
+      { width: 66, color: "rgba(20,29,40,0.98)" },
+      { width: 50, color: "#2a3746" }
+    ];
+
+    context.lineCap = "round";
+    context.lineJoin = "round";
+
+    roadLayers.forEach(layer => {
+      context.strokeStyle = layer.color;
+      context.lineWidth = layer.width;
+      segments.forEach(route => {
+        traceRoute(route);
+        context.stroke();
+      });
+
+      // These junction fills remove every visible seam where the roads split and merge.
+      [P70_SPLIT, P70_MERGE].forEach(point => {
+        context.fillStyle = layer.color;
+        context.beginPath();
+        context.arc(point.x, point.y, layer.width * 0.55, 0, Math.PI * 2);
+        context.fill();
+      });
+    });
+
+    context.strokeStyle = "rgba(102,218,255,0.11)";
+    context.lineWidth = 2;
+    segments.forEach(route => {
+      traceRoute(route);
+      context.stroke();
+    });
+
+    // Trim road markings away from the junction circles, then add clean junction plates.
+    const markedRoutes = [
+      trimRouteEnd(p70CommonStart, 44),
+      ...p70Branches.map(branch => trimRouteEnd(trimRouteStart(branch, 46), 46)),
+      trimRouteStart(p70CommonEnd, 44)
+    ];
+    context.setLineDash([18, 20]);
+    context.strokeStyle = "rgba(242,188,100,0.68)";
+    context.lineWidth = 4;
+    markedRoutes.forEach(route => {
+      traceRoute(route);
+      context.stroke();
+    });
+    context.setLineDash([]);
+
+    [P70_SPLIT, P70_MERGE].forEach((point, index) => {
+      const gradient = context.createRadialGradient(point.x, point.y, 4, point.x, point.y, 44);
+      gradient.addColorStop(0, "rgba(55,73,88,0.98)");
+      gradient.addColorStop(0.75, "rgba(42,55,70,0.98)");
+      gradient.addColorStop(1, "rgba(27,37,49,0.98)");
+      context.fillStyle = gradient;
+      context.beginPath();
+      context.arc(point.x, point.y, 36, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = "rgba(105,218,255,0.2)";
+      context.lineWidth = 2;
+      context.stroke();
+
+      context.fillStyle = "rgba(242,188,100,0.72)";
+      context.beginPath();
+      if (index === 0) {
+        context.moveTo(point.x - 8, point.y - 14);
+        context.lineTo(point.x + 15, point.y);
+        context.lineTo(point.x - 8, point.y + 14);
+      } else {
+        context.moveTo(point.x - 15, point.y);
+        context.lineTo(point.x + 8, point.y - 14);
+        context.lineTo(point.x + 8, point.y + 14);
+      }
+      context.closePath();
+      context.fill();
+    });
+
+    segments.forEach(drawRouteWaypoints);
+  }
+
+  function p70DrawDecorativeRubble(x, y, scale = 1, angle = 0) {
+    context.save();
+    context.translate(x, y);
+    context.rotate(angle);
+    context.scale(scale, scale);
+    const gradient = context.createLinearGradient(-34, -20, 34, 24);
+    gradient.addColorStop(0, "#cfd7de");
+    gradient.addColorStop(0.35, "#7e8994");
+    gradient.addColorStop(0.72, "#46505a");
+    gradient.addColorStop(1, "#222a33");
+    [[-22, 2, 26, 18, -0.2], [4, -7, 34, 24, 0.12], [27, 5, 28, 20, -0.08]].forEach(([px, py, w, h, rot]) => {
+      context.save();
+      context.translate(px, py);
+      context.rotate(rot);
+      context.fillStyle = gradient;
+      context.beginPath();
+      context.moveTo(-w * 0.48, -h * 0.36);
+      context.lineTo(w * 0.38, -h * 0.5);
+      context.lineTo(w * 0.5, h * 0.28);
+      context.lineTo(w * 0.2, h * 0.5);
+      context.lineTo(-w * 0.5, h * 0.34);
+      context.closePath();
+      context.fill();
+      context.strokeStyle = "rgba(242,247,250,0.13)";
+      context.stroke();
+      context.restore();
+    });
+    context.restore();
+  }
+
+  function p70DrawActiveRubble() {
+    const district = p70DistrictState();
+    if (district.blockedLane === null) return;
+    const position = p70RubblePositions[district.blockedLane];
+    const selected = state.selectedMapStructure?.id === "streetRubble";
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.009);
+
+    context.save();
+    context.translate(position.x, position.y);
+    context.rotate(position.angle || 0);
+
+    context.fillStyle = "rgba(4,8,13,0.62)";
+    context.beginPath();
+    context.ellipse(0, 25, 72, 25, 0, 0, Math.PI * 2);
+    context.fill();
+
+    p70DrawDecorativeRubble(0, 2, 1.55, 0);
+    p70DrawDecorativeRubble(-34, 10, 0.9, -0.12);
+    p70DrawDecorativeRubble(34, 9, 0.9, 0.12);
+
+    // Hard-surface barricade in the Plasma/Sniper construction language.
+    const barricade = context.createLinearGradient(-64, -18, 64, 22);
+    barricade.addColorStop(0, "#edf2f5");
+    barricade.addColorStop(0.3, "#aab4bd");
+    barricade.addColorStop(0.7, "#5b6672");
+    barricade.addColorStop(1, "#29323c");
+    context.fillStyle = barricade;
+    context.beginPath();
+    context.roundRect(-66, -30, 132, 15, 5);
+    context.fill();
+    context.strokeStyle = "rgba(244,247,249,0.16)";
+    context.stroke();
+
+    for (let x = -52; x <= 52; x += 26) {
+      context.fillStyle = `rgba(255,157,69,${0.55 + pulse * 0.28})`;
+      context.shadowColor = "rgba(255,145,56,0.75)";
+      context.shadowBlur = 9;
+      context.beginPath();
+      context.arc(x, -22.5, 3.8, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.shadowBlur = 0;
+
+    context.fillStyle = selected || district.hover ? "rgba(7,16,25,0.99)" : "rgba(7,16,25,0.94)";
+    context.beginPath();
+    context.roundRect(-78, 48, 156, 31, 10);
+    context.fill();
+    context.strokeStyle = "rgba(232,104,88,0.68)";
+    context.lineWidth = 1.5;
+    context.stroke();
+    context.fillStyle = "rgba(255,226,216,0.98)";
+    context.font = "800 11px Inter, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(`ROUTE ${district.blockedLane + 1} - BLOCKED`, 0, 64);
+    context.restore();
+  }
+
+  function p70DrawLaneLabel(x, y, label, blocked) {
+    context.save();
+    context.translate(x, y);
+    context.fillStyle = blocked ? "rgba(60,19,22,0.96)" : "rgba(7,17,27,0.94)";
+    context.beginPath();
+    context.roundRect(-30, -15, 60, 30, 8);
+    context.fill();
+    context.strokeStyle = blocked ? "rgba(231,105,91,0.8)" : "rgba(112,211,255,0.42)";
+    context.lineWidth = 1.5;
+    context.stroke();
+    context.fillStyle = blocked ? "rgba(255,180,158,0.98)" : "rgba(184,236,255,0.98)";
+    context.font = "800 10px Inter, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(blocked ? `${label} X` : label, 0, 1);
+    context.restore();
+  }
+
+  const drawPathBeforePass70 = drawPath;
+  drawPath = function drawPathPass70() {
+    if (currentMap()?.id !== "shatteredDistrict") {
+      drawPathBeforePass70();
+      return;
+    }
+
+    p70StrokeNetwork();
+    const district = p70DistrictState();
+    p70DrawLaneLabel(526, 132, "ROUTE 1", district.blockedLane === 0);
+    p70DrawLaneLabel(540, 438, "ROUTE 2", district.blockedLane === 1);
+    p70DrawLaneLabel(548, 614, "ROUTE 3", district.blockedLane === 2);
+
+    // Permanent roadside debris makes the shattered theme readable even before a lane collapses.
+    p70DrawDecorativeRubble(300, 214, 0.78, -0.2);
+    p70DrawDecorativeRubble(462, 612, 0.72, 0.14);
+    p70DrawDecorativeRubble(944, 108, 0.72, -0.08);
+    p70DrawDecorativeRubble(1080, 592, 0.76, 0.18);
+
+    p70DrawActiveRubble();
+  };
+
+  const startWaveBeforePass70 = startWave;
+  startWave = function startWavePass70() {
+    if (currentMap()?.id !== "shatteredDistrict" || state.runMode !== "campaign") {
+      startWaveBeforePass70();
+      return;
+    }
+    if (state.screen !== "game" || state.runningWave || state.stability <= 0 || state.runEnded || state.paused || isDraftOpen()) {
+      return;
+    }
+
+    p70UpdateBlockage();
+    const openRoutes = p70OpenRoutes();
+    const groups = p70AdjustedGroups(state.wave);
+    const routeCycle = [...openRoutes];
+    const rotation = state.wave % routeCycle.length;
+    routeCycle.push(...routeCycle.splice(0, rotation));
+
+    state.spawnQueue = [];
+    let cursor = 0;
+    let globalSpawnIndex = 0;
+    groups.forEach((group, groupIndex) => {
+      for (let index = 0; index < group.count; index += 1) {
+        // Deterministic round-robin guarantees that every open street receives enemies.
+        // The group offset prevents every enemy type from beginning on the same lane.
+        const routeIndex = routeCycle[(globalSpawnIndex + groupIndex) % routeCycle.length];
+        state.spawnQueue.push({
+          time: cursor,
+          type: group.type,
+          routeIndex
+        });
+        globalSpawnIndex += 1;
+        cursor += group.gap;
+      }
+      cursor += 0.72 + groupIndex * 0.08;
+    });
+
+    state.spawnQueue.sort((a, b) => a.time - b.time);
+    state.spawnTimer = 0;
+    state.autoStartTimer = 0;
+    state.runningWave = true;
+    ui.startWave.disabled = true;
+    const laneCounts = routeCycle.map(route => state.spawnQueue.filter(item => item.routeIndex === route).length);
+    pushBattleLog(`Mission wave ${state.wave + 1}/${currentMap().wavesToWin}`, `${openRoutes.length} ROUTES · ${laneCounts.join("/")}`, "");
+    syncUI();
+  };
+
+  const previewBeforePass70 = previewWaveGroups;
+  previewWaveGroups = function previewWaveGroupsPass70() {
+    if (currentMap()?.id === "shatteredDistrict" && state.runMode === "campaign") {
+      const offset = state.runningWave ? 1 : 0;
+      return p70AdjustedGroups(Math.min(currentMap().wavesToWin - 1, state.wave + offset));
+    }
+    return previewBeforePass70();
+  };
+
+  const placeTowerBeforePass70 = placeTower;
+  placeTower = function placeTowerPass70(world, options = {}) {
+    if (currentMap()?.id !== "shatteredDistrict") {
+      return placeTowerBeforePass70(world, options);
+    }
+
+    const district = p70DistrictState();
+    if (!state.abilityTargetingId && !state.deleteMode && district.blockedLane !== null) {
+      if (distance(world, p70RubblePositions[district.blockedLane]) <= 76) {
+        state.selectedPlacedTower = null;
+        state.selectedTowerId = null;
+        state.selectedMapStructure = { id: "streetRubble", name: "Street Rubble" };
+        state.placementGhost.visible = false;
+        buildTowerBar();
+        return;
+      }
+    }
+
+    // Prevent the previous pass from reacting to its obsolete rubble coordinates.
+    const blockedLane = district.blockedLane;
+    district.blockedLane = null;
+    const result = placeTowerBeforePass70(world, options);
+    district.blockedLane = blockedLane;
+    return result;
+  };
+
+  canvas.addEventListener("pointermove", event => {
+    if (state.screen !== "game" || currentMap()?.id !== "shatteredDistrict") return;
+    const district = p70DistrictState();
+    district.hover = district.blockedLane !== null && distance(canvasPoint(event), p70RubblePositions[district.blockedLane]) <= 76;
+    if (district.hover && !state.abilityTargetingId && !state.deleteMode) {
+      canvas.style.cursor = "pointer";
+    }
+  });
+
+  const resetBeforePass70 = resetRun;
+  resetRun = function resetRunPass70() {
+    resetBeforePass70();
+    state.shatteredDistrict = {
+      blockedLane: null,
+      blockedUntilWave: -1,
+      lastBlockedLane: -1,
+      hover: false,
+      inspectorSignature: ""
+    };
+  };
+})();
+
+/* === Pass 71: Shattered District city-block redesign and routing hard fix === */
+(() => {
+  const SPLIT = { x: 250, y: 360 };
+  const MERGE = { x: 1070, y: 360 };
+  const COMMON_START = [
+    { x: -360, y: 360 },
+    { x: 30, y: 360 },
+    { x: 118, y: 360 },
+    SPLIT
+  ];
+
+  // Route 1: long block-perimeter path through courtyards.
+  const TOP_ROUTE = [
+    SPLIT,
+    { x: 300, y: 270 },
+    { x: 300, y: 126 },
+    { x: 462, y: 126 },
+    { x: 462, y: 214 },
+    { x: 590, y: 214 },
+    { x: 590, y: 98 },
+    { x: 760, y: 98 },
+    { x: 760, y: 194 },
+    { x: 894, y: 194 },
+    { x: 894, y: 126 },
+    { x: 1008, y: 126 },
+    { x: 1008, y: 260 },
+    MERGE
+  ];
+
+  // Route 2: almost straight commercial avenue with only two broad bends.
+  const MID_ROUTE = [
+    SPLIT,
+    { x: 386, y: 342 },
+    { x: 548, y: 342 },
+    { x: 688, y: 370 },
+    { x: 830, y: 370 },
+    { x: 956, y: 342 },
+    MERGE
+  ];
+
+  // Route 3: metro detour, descending south and returning through an underpass.
+  const BOTTOM_ROUTE = [
+    SPLIT,
+    { x: 308, y: 452 },
+    { x: 382, y: 574 },
+    { x: 514, y: 632 },
+    { x: 668, y: 632 },
+    { x: 768, y: 560 },
+    { x: 768, y: 486 },
+    { x: 914, y: 486 },
+    { x: 914, y: 590 },
+    { x: 1018, y: 590 },
+    { x: 1018, y: 474 },
+    MERGE
+  ];
+
+  const COMMON_END = [
+    MERGE,
+    { x: 1148, y: 414 },
+    { x: 1218, y: 500 },
+    { x: 1288, y: 548 }
+  ];
+
+  const ROUTES = [TOP_ROUTE, MID_ROUTE, BOTTOM_ROUTE].map(branch => [
+    ...COMMON_START.slice(0, -1),
+    ...branch,
+    ...COMMON_END.slice(1)
+  ]);
+
+  const map = mapDefinitions.find(item => item.id === "shatteredDistrict");
+  if (map) {
+    map.battleCamera = { zoom: 0.68, offsetX: 0, offsetY: -18 };
+    map.terrain = "A large ruined district with three distinct routes: a courtyard block path, a near-straight avenue and a metro detour.";
+    map.type = "Adaptive Routing";
+    map.reward = "3 Technology Cores, adaptive-routing doctrine";
+    map.threats = "Every enemy independently chooses one of the three streets, so pressure can shift unpredictably between city blocks.";
+    map.mechanicTitle = "Unstable Routing";
+    map.mechanicText = "Each newly deployed enemy independently selects one of the three permanent routes. There are no blocked lanes and no predetermined route cycle.";
+    map.introText = "All three streets remain open for the entire mission. Every enemy independently receives a random route when its wave is formed, so watch the live distribution and maintain overlapping coverage across the district.";
+  }
+
+  function districtState() {
+    if (!state.shatteredDistrict) {
+      state.shatteredDistrict = {};
+    }
+    const district = state.shatteredDistrict;
+    district.blockedLane = null;
+    district.blockedUntilWave = -1;
+    district.lastBlockedLane = -1;
+    district.hover = false;
+    district.inspectorSignature = "";
+    return district;
+  }
+
+  const pathsBefore71 = activePathDefinitions;
+  activePathDefinitions = function activePathDefinitionsPass71() {
+    if (currentMap()?.id === "shatteredDistrict") return ROUTES;
+    return pathsBefore71();
+  };
+
+  function strokeRoad(route, width, color) {
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    traceRoute(route);
+    context.stroke();
+  }
+
+  function drawCityBlock(x, y, w, h, variant = 0) {
+    context.save();
+    const shadow = context.createLinearGradient(x, y, x + w, y + h);
+    shadow.addColorStop(0, variant % 2 ? "#293540" : "#303944");
+    shadow.addColorStop(1, "#111923");
+    context.fillStyle = "rgba(2,7,12,0.44)";
+    context.beginPath();
+    context.roundRect(x + 8, y + 10, w, h, 10);
+    context.fill();
+    context.fillStyle = shadow;
+    context.beginPath();
+    context.roundRect(x, y, w, h, 10);
+    context.fill();
+    context.strokeStyle = "rgba(132,190,219,0.12)";
+    context.lineWidth = 1.5;
+    context.stroke();
+    for (let col = 14; col < w - 10; col += 24) {
+      context.fillStyle = "rgba(102,203,235,0.12)";
+      context.beginPath();
+      context.roundRect(x + col, y + 12, 8, 4, 2);
+      context.fill();
+    }
+    context.restore();
+  }
+
+  function drawMetroEntrance(x, y, flip = 1) {
+    context.save();
+    context.translate(x, y);
+    context.scale(flip, 1);
+    const metal = context.createLinearGradient(-32, -22, 32, 24);
+    metal.addColorStop(0, "#e3e9ed");
+    metal.addColorStop(0.35, "#8995a1");
+    metal.addColorStop(1, "#303943");
+    context.fillStyle = metal;
+    context.beginPath();
+    context.roundRect(-38, -18, 76, 36, 8);
+    context.fill();
+    context.strokeStyle = "rgba(238,245,249,0.14)";
+    context.stroke();
+    context.fillStyle = "rgba(5,12,18,0.9)";
+    context.beginPath();
+    context.roundRect(-28, -9, 56, 23, 5);
+    context.fill();
+    context.strokeStyle = "rgba(96,215,255,0.38)";
+    context.lineWidth = 2;
+    context.stroke();
+    context.fillStyle = "rgba(116,225,255,0.72)";
+    context.fillRect(-24, -14, 48, 3);
+    context.restore();
+  }
+
+  function drawStaticDistrictDecor() {
+    // Courtyard blocks around the upper route.
+    drawCityBlock(342, 20, 92, 74, 0);
+    drawCityBlock(494, 112, 64, 72, 1);
+    drawCityBlock(618, 16, 108, 60, 0);
+    drawCityBlock(794, 108, 72, 58, 1);
+    drawCityBlock(924, 24, 62, 76, 0);
+
+    // Commercial blocks around the central avenue.
+    drawCityBlock(384, 406, 120, 72, 1);
+    drawCityBlock(538, 412, 108, 66, 0);
+    drawCityBlock(812, 410, 114, 66, 1);
+
+    // Metro infrastructure around the southern detour.
+    drawCityBlock(412, 526, 72, 66, 0);
+    drawCityBlock(540, 650, 102, 50, 1);
+    drawCityBlock(806, 620, 80, 70, 0);
+    drawCityBlock(936, 500, 58, 62, 1);
+    drawMetroEntrance(390, 566, 1);
+    drawMetroEntrance(940, 522, -1);
+  }
+
+  function drawRubble(position, active = true) {
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.008);
+    context.save();
+    context.translate(position.x, position.y);
+    context.rotate(position.angle || 0);
+
+    context.fillStyle = "rgba(2,6,10,0.62)";
+    context.beginPath();
+    context.ellipse(0, 22, 92, 34, 0, 0, Math.PI * 2);
+    context.fill();
+
+    const slab = context.createLinearGradient(-80, -36, 80, 38);
+    slab.addColorStop(0, "#e4e9ed");
+    slab.addColorStop(0.28, "#949ea7");
+    slab.addColorStop(0.66, "#525d68");
+    slab.addColorStop(1, "#242c35");
+    const pieces = [
+      [-54, 5, 68, 32, -0.18],
+      [-5, -8, 82, 42, 0.08],
+      [52, 4, 66, 34, 0.18],
+      [-20, 20, 58, 28, -0.06]
+    ];
+    pieces.forEach(([x, y, w, h, angle]) => {
+      context.save();
+      context.translate(x, y);
+      context.rotate(angle);
+      context.fillStyle = slab;
+      context.beginPath();
+      context.moveTo(-w * 0.5, -h * 0.3);
+      context.lineTo(w * 0.32, -h * 0.5);
+      context.lineTo(w * 0.5, h * 0.16);
+      context.lineTo(w * 0.22, h * 0.5);
+      context.lineTo(-w * 0.48, h * 0.3);
+      context.closePath();
+      context.fill();
+      context.strokeStyle = "rgba(248,251,252,0.13)";
+      context.stroke();
+      context.restore();
+    });
+
+    if (active) {
+      const beam = context.createLinearGradient(-86, -38, 86, -20);
+      beam.addColorStop(0, "#edf2f5");
+      beam.addColorStop(0.45, "#89949e");
+      beam.addColorStop(1, "#303943");
+      context.fillStyle = beam;
+      context.beginPath();
+      context.roundRect(-88, -42, 176, 18, 5);
+      context.fill();
+      context.strokeStyle = "rgba(245,248,250,0.18)";
+      context.stroke();
+      for (let x = -70; x <= 70; x += 28) {
+        context.fillStyle = `rgba(255,133,73,${0.58 + pulse * 0.32})`;
+        context.shadowColor = "rgba(255,105,50,0.8)";
+        context.shadowBlur = 12;
+        context.beginPath();
+        context.arc(x, -33, 4.5, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.shadowBlur = 0;
+    }
+    context.restore();
+  }
+
+  const drawPathBefore71 = drawPath;
+  drawPath = function drawPathPass71() {
+    if (currentMap()?.id !== "shatteredDistrict") {
+      drawPathBefore71();
+      return;
+    }
+
+    drawStaticDistrictDecor();
+    const network = [COMMON_START, TOP_ROUTE, MID_ROUTE, BOTTOM_ROUTE, COMMON_END];
+    [
+      [94, "rgba(5,9,14,0.98)"],
+      [78, "rgba(20,28,37,0.99)"],
+      [60, "#303d4b"]
+    ].forEach(([width, color]) => {
+      network.forEach(route => strokeRoad(route, width, color));
+      // Pure road-colored junction fills only. No arrows, icons or plates.
+      [SPLIT, MERGE].forEach(point => {
+        context.fillStyle = color;
+        context.beginPath();
+        context.arc(point.x, point.y, width * 0.58, 0, Math.PI * 2);
+        context.fill();
+      });
+    });
+
+    // Lane markings stop well before both junctions, so the connections remain clean.
+    const marked = [
+      trimRouteEnd(COMMON_START, 66),
+      trimRouteEnd(trimRouteStart(TOP_ROUTE, 72), 72),
+      trimRouteEnd(trimRouteStart(MID_ROUTE, 72), 72),
+      trimRouteEnd(trimRouteStart(BOTTOM_ROUTE, 72), 72),
+      trimRouteStart(COMMON_END, 66)
+    ];
+    context.setLineDash([18, 22]);
+    context.strokeStyle = "rgba(242,188,100,0.58)";
+    context.lineWidth = 4;
+    marked.forEach(route => {
+      traceRoute(route);
+      context.stroke();
+    });
+    context.setLineDash([]);
+
+    // Small permanent debris outside the carriageways.
+    drawRubble({ x: 198, y: 218, angle: -0.2 }, false);
+    drawRubble({ x: 1114, y: 244, angle: 0.18 }, false);
+    drawRubble({ x: 1120, y: 632, angle: -0.1 }, false);
+    districtState();
+  };
+
+  const placeBefore71 = placeTower;
+  placeTower = function placeTowerPass71(world, options = {}) {
+    if (currentMap()?.id !== "shatteredDistrict") return placeBefore71(world, options);
+    districtState();
+    return placeBefore71(world, options);
+  };
+
+  canvas.addEventListener("pointermove", () => {
+    if (state.screen !== "game" || currentMap()?.id !== "shatteredDistrict") return;
+    districtState();
+  });
+
+  const groupsFor71 = waveIndex => {
+    const source = [
+      [{ type: "rush", count: 8, gap: 0.74 }],
+      [{ type: "rush", count: 10, gap: 0.68 }, { type: "van", count: 2, gap: 1.25 }],
+      [{ type: "rush", count: 12, gap: 0.6 }, { type: "courier", count: 1, gap: 1.1 }],
+      [{ type: "breaker", count: 4, gap: 0.94 }, { type: "rush", count: 13, gap: 0.54 }],
+      [{ type: "shield", count: 3, gap: 1.05 }, { type: "rush", count: 15, gap: 0.48 }],
+      [{ type: "van", count: 6, gap: 0.78 }, { type: "courier", count: 2, gap: 0.94 }, { type: "rush", count: 14, gap: 0.44 }],
+      [{ type: "breaker", count: 8, gap: 0.7 }, { type: "burrower", count: 5, gap: 0.8 }, { type: "rush", count: 18, gap: 0.4 }],
+      [{ type: "shield", count: 6, gap: 0.78 }, { type: "courier", count: 3, gap: 0.82 }, { type: "van", count: 7, gap: 0.7 }],
+      [{ type: "breaker", count: 10, gap: 0.6 }, { type: "rush", count: 24, gap: 0.32 }, { type: "burrower", count: 7, gap: 0.68 }],
+      [{ type: "shield", count: 8, gap: 0.7 }, { type: "van", count: 10, gap: 0.58 }, { type: "courier", count: 4, gap: 0.74 }],
+      [{ type: "breaker", count: 14, gap: 0.48 }, { type: "burrower", count: 10, gap: 0.54 }, { type: "rush", count: 30, gap: 0.27 }],
+      [{ type: "convoy", count: 2, gap: 3.2 }, { type: "shield", count: 10, gap: 0.64 }, { type: "breaker", count: 16, gap: 0.44 }, { type: "rush", count: 32, gap: 0.24 }]
+    ];
+    return source[Math.min(waveIndex, source.length - 1)].map(group => ({ ...group }));
+  };
+
+  const startBefore71 = startWave;
+  startWave = function startWavePass71() {
+    if (currentMap()?.id !== "shatteredDistrict" || state.runMode !== "campaign") {
+      startBefore71();
+      return;
+    }
+    if (state.screen !== "game" || state.runningWave || state.stability <= 0 || state.runEnded || state.paused || isDraftOpen()) return;
+
+    const groups = groupsFor71(state.wave);
+    state.spawnQueue = [];
+    let cursor = 0;
+    groups.forEach(group => {
+      for (let index = 0; index < group.count; index += 1) {
+        state.spawnQueue.push({ time: cursor, type: group.type, routeIndex: -1 });
+        cursor += group.gap;
+      }
+      cursor += 0.76;
+    });
+    state.spawnQueue.sort((a, b) => a.time - b.time);
+    state.spawnTimer = 0;
+    state.autoStartTimer = 0;
+    state.runningWave = true;
+    ui.startWave.disabled = true;
+    pushBattleLog(`Mission wave ${state.wave + 1}/${currentMap().wavesToWin}`, "INDEPENDENT RANDOM ROUTES", "");
+    syncUI();
+  };
+
+  const previewBefore71 = previewWaveGroups;
+  previewWaveGroups = function previewWaveGroupsPass71() {
+    if (currentMap()?.id === "shatteredDistrict" && state.runMode === "campaign") {
+      const offset = state.runningWave ? 1 : 0;
+      return groupsFor71(Math.min(currentMap().wavesToWin - 1, state.wave + offset));
+    }
+    return previewBefore71();
+  };
+
+  const resetBefore71 = resetRun;
+  resetRun = function resetRunPass71() {
+    resetBefore71();
+    state.shatteredDistrict = {
+      blockedLane: null,
+      blockedUntilWave: -1,
+      lastBlockedLane: -1,
+      hover: false,
+      inspectorSignature: ""
+    };
+    if (state.selectedMapStructure?.id === "streetRubble") state.selectedMapStructure = null;
+  };
+})();
+
+/* === Pass 72: remove legacy duplicate campaign maps === */
+(() => {
+  const campaignOrder = [
+    "harbor",
+    "twinBreach",
+    "cryoCanyon",
+    "orbitalHighway",
+    "biomassRefinery",
+    "brokenMetro",
+    "shatteredDistrict"
+  ];
+
+  const campaignLinks = {
+    harbor: ["twinBreach"],
+    twinBreach: ["harbor", "cryoCanyon", "orbitalHighway"],
+    cryoCanyon: ["twinBreach", "biomassRefinery"],
+    orbitalHighway: ["twinBreach", "shatteredDistrict"],
+    biomassRefinery: ["cryoCanyon", "brokenMetro"],
+    brokenMetro: ["biomassRefinery", "shatteredDistrict"],
+    shatteredDistrict: ["brokenMetro", "orbitalHighway"]
+  };
+
+  const campaignPositions = {
+    harbor: { x: 12, y: 82 },
+    twinBreach: { x: 25, y: 70 },
+    cryoCanyon: { x: 37, y: 78 },
+    orbitalHighway: { x: 48, y: 45 },
+    biomassRefinery: { x: 55, y: 80 },
+    brokenMetro: { x: 73, y: 68 },
+    shatteredDistrict: { x: 86, y: 49 }
+  };
+
+  const legacyRedirects = {
+    refinerySite: "twinBreach",
+    midtown: "twinBreach",
+    frozenUnderpass: "cryoCanyon",
+    factoryPermit: "cryoCanyon",
+    convoyBoss: "orbitalHighway",
+    sniperRuins: "orbitalHighway",
+    teslaSubstation: "orbitalHighway",
+    brokenDistrict: "brokenMetro",
+    nightline: "shatteredDistrict",
+    bioNest: "biomassRefinery",
+    orbitalRoad: "orbitalHighway",
+    finalGate: "shatteredDistrict"
+  };
+
+  const availableMaps = new Map(mapDefinitions.map(map => [map.id, map]));
+  const uniqueMaps = campaignOrder.map(mapId => availableMaps.get(mapId)).filter(Boolean);
+  mapDefinitions.splice(0, mapDefinitions.length, ...uniqueMaps);
+
+  mapDefinitions.forEach(map => {
+    map.links = [...(campaignLinks[map.id] || [])];
+    const position = campaignPositions[map.id];
+    if (position) {
+      map.planetX = position.x;
+      map.planetY = position.y;
+    }
+  });
+
+  const orbitalHighway = availableMaps.get("orbitalHighway");
+  if (orbitalHighway) {
+    orbitalHighway.abilityUnlock = "orbitalLaser";
+    if (!orbitalHighway.reward.includes("Orbital Laser Protocol")) {
+      orbitalHighway.reward = `${orbitalHighway.reward}, Orbital Laser Protocol`;
+    }
+  }
+
+  const biomassRefinery = availableMaps.get("biomassRefinery");
+  if (biomassRefinery) {
+    biomassRefinery.abilityUnlock = "gravityWell";
+    if (!biomassRefinery.reward.includes("Gravity Well Protocol")) {
+      biomassRefinery.reward = `${biomassRefinery.reward}, Gravity Well Protocol`;
+    }
+  }
+
+  function normalizeCampaignMapId(mapId) {
+    if (availableMaps.has(mapId) && campaignOrder.includes(mapId)) return mapId;
+    const redirected = legacyRedirects[mapId];
+    return redirected && availableMaps.has(redirected) ? redirected : "harbor";
+  }
+
+  state.currentCampaignNodeId = normalizeCampaignMapId(state.currentCampaignNodeId);
+  state.selectedMapId = normalizeCampaignMapId(state.selectedMapId);
+  profile.currentCampaignNodeId = normalizeCampaignMapId(profile.currentCampaignNodeId);
+  profile.completedMaps = Math.min(Number(profile.completedMaps) || 0, mapDefinitions.length);
+  profile.completedDifficultyMaps = profile.completedDifficultyMaps || {};
+  Object.keys(profile.completedDifficultyMaps).forEach(difficultyId => {
+    profile.completedDifficultyMaps[difficultyId] = Math.min(
+      Number(profile.completedDifficultyMaps[difficultyId]) || 0,
+      mapDefinitions.length
+    );
+  });
+
+  const campaignMode = modeDefinitions.find(mode => mode.id === "campaign");
+  if (campaignMode) {
+    campaignMode.text = "Finite story campaign with seven unique battlefields. Every mission has its own route layout, mechanic and tactical lesson.";
+  }
+
+  const buildMapListBefore72 = buildMapList;
+  buildMapList = function buildMapListPass72() {
+    buildMapListBefore72();
+    if (state.runMode === "campaign") {
+      ui.selectedMapKicker.textContent = "Story Campaign";
+      ui.selectedMapName.textContent = "Planetary Liberation";
+      ui.selectedMapReward.textContent = `${mapDefinitions.length} unique missions. Duplicate battlefields have been removed from the campaign.`;
+    }
+  };
+
+  state.campaignCamera.fitted = false;
+  try {
+    saveProfile();
+  } catch {
+    // The game remains playable when persistent browser storage is unavailable.
+  }
+
+  if (state.screen === "campaign") {
+    buildCampaignMapV2();
+  } else if (state.screen === "menu") {
+    buildModeList();
+    buildDifficultyList();
+    buildMapList();
+  }
+})();
+
+/* Activate v74 only after every older wrapper has been installed. */
+globalThis.__activateBioCorePass74();
+
+/* === Pass 75: physical metro curves, station-only construction and wall occlusion === */
+function metroWallIntersection75(from, to, wall, padding = 3) {
+  if (!from || !to || !wall) return null;
+  const minX = wall.x - padding;
+  const maxX = wall.x + wall.width + padding;
+  const minY = wall.y - padding;
+  const maxY = wall.y + wall.height + padding;
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  let enter = 0;
+  let exit = 1;
+
+  const clipAxis = (origin, delta, minimum, maximum) => {
+    if (Math.abs(delta) < 0.000001) {
+      return origin >= minimum && origin <= maximum;
+    }
+    let first = (minimum - origin) / delta;
+    let second = (maximum - origin) / delta;
+    if (first > second) [first, second] = [second, first];
+    enter = Math.max(enter, first);
+    exit = Math.min(exit, second);
+    return enter <= exit;
+  };
+
+  if (!clipAxis(from.x, dx, minX, maxX)) return null;
+  if (!clipAxis(from.y, dy, minY, maxY)) return null;
+  return enter >= 0 && enter <= 1 ? enter : null;
+}
+
+function metroHasLineOfSight75(from, to) {
+  const blockers = activeLineOfSightBlockers77();
+  if (!blockers.length) return true;
+  return !blockers.some(blocker =>
+    !pointInsideLineBlocker77(from, blocker)
+    && metroWallIntersection75(from, to, blocker) != null
+  );
+}
+
+function towerHasLineOfSight75(tower, enemy) {
+  return metroHasLineOfSight75(tower, enemy?.pos || enemy);
+}
+
+function metroClipLineAtWall75(from, to, originReference = from) {
+  const walls = activeLineOfSightBlockers77();
+  if (!walls.length) return { ...to };
+  let closest = 1;
+  walls.forEach(wall => {
+    if (pointInsideLineBlocker77(originReference, wall)) return;
+    const intersection = metroWallIntersection75(from, to, wall);
+    if (intersection != null) closest = Math.min(closest, intersection);
+  });
+  if (closest >= 1) return { ...to };
+  const lineLength = Math.max(1, distance(from, to));
+  const safeProgress = Math.max(0, closest - 4 / lineLength);
+  return {
+    x: lerp(from.x, to.x, safeProgress),
+    y: lerp(from.y, to.y, safeProgress)
+  };
+}
+
+(() => {
+  const pass74 = globalThis.__bioCorePass74;
+  if (!pass74) return;
+
+  function cubicPoint75(segment, progress) {
+    const inverse = 1 - progress;
+    const inverse2 = inverse * inverse;
+    const progress2 = progress * progress;
+    return {
+      x: inverse2 * inverse * segment.from.x
+        + 3 * inverse2 * progress * segment.controlA.x
+        + 3 * inverse * progress2 * segment.controlB.x
+        + progress2 * progress * segment.to.x,
+      y: inverse2 * inverse * segment.from.y
+        + 3 * inverse2 * progress * segment.controlA.y
+        + 3 * inverse * progress2 * segment.controlB.y
+        + progress2 * progress * segment.to.y
+    };
+  }
+
+  function sampleMetroRoute75(segments) {
+    const points = [];
+    segments.forEach((segment, segmentIndex) => {
+      for (let step = 0; step <= segment.samples; step += 1) {
+        if (segmentIndex > 0 && step === 0) continue;
+        points.push(cubicPoint75(segment, step / segment.samples));
+      }
+    });
+    return points;
+  }
+
+  const METRO_CURVES_75 = [
+    { from: { x: -500, y: 930 }, controlA: { x: -320, y: 930 }, controlB: { x: -280, y: 620 }, to: { x: -100, y: 620 }, samples: 30 },
+    { from: { x: -100, y: 620 }, controlA: { x: -10, y: 620 }, controlB: { x: 110, y: 620 }, to: { x: 200, y: 620 }, samples: 14 },
+    { from: { x: 200, y: 620 }, controlA: { x: 380, y: 620 }, controlB: { x: 380, y: 160 }, to: { x: 560, y: 160 }, samples: 30 },
+    { from: { x: 560, y: 160 }, controlA: { x: 640, y: 160 }, controlB: { x: 740, y: 160 }, to: { x: 820, y: 160 }, samples: 14 },
+    { from: { x: 820, y: 160 }, controlA: { x: 1000, y: 160 }, controlB: { x: 1000, y: 600 }, to: { x: 1180, y: 600 }, samples: 30 },
+    { from: { x: 1180, y: 600 }, controlA: { x: 1260, y: 600 }, controlB: { x: 1360, y: 600 }, to: { x: 1440, y: 600 }, samples: 14 },
+    { from: { x: 1440, y: 600 }, controlA: { x: 1600, y: 600 }, controlB: { x: 1620, y: 280 }, to: { x: 1780, y: 280 }, samples: 26 },
+    { from: { x: 1780, y: 280 }, controlA: { x: 1880, y: 280 }, controlB: { x: 2000, y: 280 }, to: { x: 2100, y: 280 }, samples: 14 }
+  ];
+
+  const METRO_ROUTE_75 = [sampleMetroRoute75(METRO_CURVES_75)];
+  const METRO_STATIONS_75 = [
+    { code: "A1", name: "LOWER GATE", x: 50, y: 620, width: 380 },
+    { code: "B4", name: "NORTH EXCHANGE", x: 690, y: 160, width: 380 },
+    { code: "C7", name: "CENTRAL JUNCTION", x: 1310, y: 600, width: 380 },
+    { code: "R0", name: "BIOCORE TERMINAL", x: 1940, y: 280, width: 430, final: true }
+  ];
+
+  const METRO_PLATFORMS_75 = [
+    { id: "metro-platform-a-north", stationCode: "A1", x: -110, y: 400, width: 320, height: 160, levels: 2, rangeBonus: 1.14, variant: "metroPlatform", corner: "se", sideColor: "#344451", topColor: "#60798a" },
+    { id: "metro-platform-a-south", stationCode: "A1", x: -110, y: 680, width: 320, height: 160, levels: 2, rangeBonus: 1.14, variant: "metroPlatform", corner: "ne", sideColor: "#344451", topColor: "#60798a" },
+    { id: "metro-platform-b-north", stationCode: "B4", x: 530, y: -60, width: 320, height: 160, levels: 2, rangeBonus: 1.16, variant: "metroPlatform", corner: "sw", sideColor: "#384956", topColor: "#668397" },
+    { id: "metro-platform-b-south", stationCode: "B4", x: 530, y: 220, width: 320, height: 160, levels: 2, rangeBonus: 1.16, variant: "metroPlatform", corner: "nw", sideColor: "#384956", topColor: "#668397" },
+    { id: "metro-platform-c-north", stationCode: "C7", x: 1150, y: 380, width: 320, height: 160, levels: 2, rangeBonus: 1.16, variant: "metroPlatform", corner: "se", sideColor: "#394754", topColor: "#688094" },
+    { id: "metro-platform-c-south", stationCode: "C7", x: 1150, y: 660, width: 320, height: 160, levels: 2, rangeBonus: 1.16, variant: "metroPlatform", corner: "ne", sideColor: "#394754", topColor: "#688094" },
+    { id: "metro-platform-r-north", stationCode: "R0", x: 1780, y: 60, width: 320, height: 160, levels: 3, rangeBonus: 1.2, variant: "metroPlatform", corner: "sw", sideColor: "#405363", topColor: "#7594aa" },
+    { id: "metro-platform-r-south", stationCode: "R0", x: 1780, y: 340, width: 320, height: 160, levels: 3, rangeBonus: 1.2, variant: "metroPlatform", corner: "nw", sideColor: "#405363", topColor: "#7594aa" }
+  ];
+
+  function metroTowerSlots75() {
+    return METRO_PLATFORMS_75.flatMap(platform =>
+      Array.from({ length: 8 }, (_value, slotIndex) => ({
+        id: `${platform.id}:slot-${slotIndex + 1}`,
+        platformId: platform.id,
+        stationCode: platform.stationCode,
+        side: platform.id.includes("north") ? "north" : "south",
+        index: slotIndex,
+        x: platform.x + 40 + slotIndex % 4 * 80,
+        y: platform.y + 40 + Math.floor(slotIndex / 4) * 80,
+        size: 80,
+        hullSize: 72,
+        rangeBonus: platform.rangeBonus || 1
+      }))
+    );
+  }
+
+  function metroTowerSlotAt75(point) {
+    return metroTowerSlots75().find(slot =>
+      point.x >= slot.x - 40
+      && point.x <= slot.x + 40
+      && point.y >= slot.y - 40
+      && point.y <= slot.y + 40
+    ) || null;
+  }
+
+  function metroTowerSlotOccupied75(slot) {
+    if (!slot) return false;
+    return state.towers.some(tower =>
+      tower.metroSlotId75 === slot.id
+      || tower.buildingSlotId === slot.id
+      || (
+        tower.buildingId === slot.platformId
+        && distance(tower, slot) < 20
+      )
+    );
+  }
+
+  const METRO_WALLS_75 = [
+    { id: "a-east-upper", x: 210, y: 350, width: 28, height: 212, stationCode: "A1" },
+    { id: "a-east-lower", x: 210, y: 678, width: 28, height: 212, stationCode: "A1" },
+    { id: "b-west-upper", x: 502, y: -110, width: 28, height: 212, stationCode: "B4" },
+    { id: "b-west-lower", x: 502, y: 218, width: 28, height: 212, stationCode: "B4" },
+    { id: "b-east-upper", x: 850, y: -110, width: 28, height: 212, stationCode: "B4" },
+    { id: "b-east-lower", x: 850, y: 218, width: 28, height: 212, stationCode: "B4" },
+    { id: "c-west-upper", x: 1122, y: 330, width: 28, height: 212, stationCode: "C7" },
+    { id: "c-west-lower", x: 1122, y: 658, width: 28, height: 212, stationCode: "C7" },
+    { id: "c-east-upper", x: 1470, y: 330, width: 28, height: 212, stationCode: "C7" },
+    { id: "c-east-lower", x: 1470, y: 658, width: 28, height: 212, stationCode: "C7" },
+    { id: "r-west-upper", x: 1742, y: 10, width: 28, height: 212, stationCode: "R0" },
+    { id: "r-west-lower", x: 1742, y: 338, width: 28, height: 212, stationCode: "R0" }
+  ];
+
+  function drawMetroWall75(wall, index) {
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.005 + index * 0.71);
+    context.save();
+    context.fillStyle = "rgba(0,3,6,0.72)";
+    context.beginPath();
+    context.roundRect(wall.x + 7, wall.y + 7, wall.width, wall.height, 7);
+    context.fill();
+
+    const shell = context.createLinearGradient(wall.x, wall.y, wall.x + wall.width, wall.y);
+    shell.addColorStop(0, "#17232c");
+    shell.addColorStop(0.45, "#657681");
+    shell.addColorStop(0.62, "#364650");
+    shell.addColorStop(1, "#111b23");
+    context.fillStyle = shell;
+    context.beginPath();
+    context.roundRect(wall.x, wall.y, wall.width, wall.height, 6);
+    context.fill();
+    context.strokeStyle = "rgba(198,222,232,0.42)";
+    context.lineWidth = 2;
+    context.stroke();
+
+    context.fillStyle = "rgba(5,11,16,0.84)";
+    context.fillRect(wall.x + 7, wall.y + 10, wall.width - 14, wall.height - 20);
+    context.strokeStyle = "rgba(105,224,250,0.22)";
+    context.lineWidth = 1;
+    for (let y = wall.y + 20; y < wall.y + wall.height - 12; y += 18) {
+      context.beginPath();
+      context.moveTo(wall.x + 6, y);
+      context.lineTo(wall.x + wall.width - 6, y);
+      context.stroke();
+    }
+
+    context.fillStyle = `rgba(255,111,72,${0.48 + pulse * 0.42})`;
+    [wall.y + 8, wall.y + wall.height - 12].forEach(y => {
+      context.beginPath();
+      context.arc(wall.x + wall.width * 0.5, y, 3.2, 0, Math.PI * 2);
+      context.fill();
+    });
+    context.restore();
+  }
+
+  pass74.route = METRO_ROUTE_75;
+  pass74.stations = METRO_STATIONS_75;
+  pass74.platforms = METRO_PLATFORMS_75;
+
+  globalThis.__bioCorePass75 = {
+    route: METRO_ROUTE_75,
+    curves: METRO_CURVES_75,
+    stations: METRO_STATIONS_75,
+    platforms: METRO_PLATFORMS_75,
+    walls: METRO_WALLS_75,
+    towerSlots: metroTowerSlots75,
+    towerSlotAt: metroTowerSlotAt75,
+    towerSlotOccupied: metroTowerSlotOccupied75
+  };
+
+  const brokenMetro = mapDefinitions.find(map => map.id === "brokenMetro");
+  if (brokenMetro) {
+    brokenMetro.type = "Underground Line Defense";
+    brokenMetro.biome = "Deep Metro Network";
+    brokenMetro.terrain = "A long continuous rail line enters from the lower-left service tunnel, crosses the whole underground network through four stations and ends at the BioCore terminal.";
+    brokenMetro.threats = "Ground bioforms use wide physical rail bends, while full-depth station bulkheads divide tower sight lines into tactical firing lanes. Flying enemies never enter the underground network.";
+    brokenMetro.mechanicTitle = "Platforms and Bulkheads";
+    brokenMetro.mechanicText = "Combat towers snap only to eight full-size sockets arranged as a 2x4 deck on each side of every station. Full-depth reinforced bulkheads extend beyond the rear platform row and block targeting, projectiles, splash damage, chain lightning, piercing shots and Frost fields.";
+    brokenMetro.introText = "The infected enter through the lower-left service tunnel and travel across the entire metro. No flying enemies can appear underground. Each station has a 2x4 fixed socket deck on its north side and another on its south side. Use open bulkhead doorways for clean firing angles because no tower attack can pass around a closed wall section.";
+    brokenMetro.battleCamera = { zoom: 0.48, offsetX: -70, offsetY: -10 };
+  }
+
+  const isValidPlacementBefore75 = isValidPlacement;
+  isValidPlacement = function isValidPlacementPass75(point, definition = towerDefinitions[state.selectedTowerId]) {
+    if (currentMap()?.id !== "brokenMetro") return isValidPlacementBefore75(point, definition);
+    if (!definition || definition.kind === "infrastructure") {
+      return isValidPlacementBefore75(point, definition);
+    }
+    const slot = metroTowerSlotAt75(point);
+    if (!slot || metroTowerSlotOccupied75(slot)) return false;
+    return isValidPlacementBefore75({ x: slot.x, y: slot.y }, definition);
+  };
+
+  const placeTowerBefore75 = placeTower;
+  placeTower = function placeTowerPass75(world, options = {}) {
+    if (currentMap()?.id !== "brokenMetro") {
+      placeTowerBefore75(world, options);
+      return;
+    }
+    const definition = towerDefinitions[state.selectedTowerId];
+    if (definition?.kind === "infrastructure") {
+      placeTowerBefore75(world, options);
+      return;
+    }
+    const slot = metroTowerSlotAt75(world);
+    if (!slot) {
+      placeTowerBefore75(world, options);
+      return;
+    }
+    const existingTowers = new Set(state.towers);
+    placeTowerBefore75({ x: slot.x, y: slot.y }, options);
+    const tower = state.towers.find(item => !existingTowers.has(item));
+    if (!tower) return;
+    tower.x = slot.x;
+    tower.y = slot.y;
+    tower.buildingId = slot.platformId;
+    tower.buildingSlotId = slot.id;
+    tower.metroSlotId75 = slot.id;
+    tower.heightRangeBonus = slot.rangeBonus;
+    tower.siegeVisualScale = 1;
+    tower.siegeHostSize = slot.size;
+  };
+
+  const drawMapBefore75 = drawMap;
+  drawMap = function drawMapPass75() {
+    drawMapBefore75();
+    if (currentMap()?.id === "brokenMetro") {
+      METRO_WALLS_75.forEach(drawMetroWall75);
+    }
+  };
+
+  const drawPlacementGhostBefore75 = drawPlacementGhost;
+  drawPlacementGhost = function drawPlacementGhostPass75() {
+    let originalPoint = null;
+    const definition = towerDefinitions[state.selectedTowerId];
+    const fixedSlot = currentMap()?.id === "brokenMetro"
+      && definition
+      && definition.kind !== "infrastructure"
+      ? metroTowerSlotAt75(state.placementGhost)
+      : null;
+    if (fixedSlot) {
+      originalPoint = {
+        x: state.placementGhost.x,
+        y: state.placementGhost.y
+      };
+      state.placementGhost.x = fixedSlot.x;
+      state.placementGhost.y = fixedSlot.y;
+    }
+    drawPlacementGhostBefore75();
+    if (originalPoint) {
+      state.placementGhost.x = originalPoint.x;
+      state.placementGhost.y = originalPoint.y;
+    }
+    if (currentMap()?.id !== "brokenMetro" || !state.placementGhost.visible || !state.selectedTowerId) return;
+    if (fixedSlot) return;
+    const platform = buildingAt(state.placementGhost);
+    const factoryYard = state.selectedTowerId === "refinery"
+      ? globalThis.__bioCorePass76?.factoryYards?.find(yard =>
+        state.placementGhost.x >= yard.x + yard.buildInset
+        && state.placementGhost.x <= yard.x + yard.width - yard.buildInset
+        && state.placementGhost.y >= yard.y + yard.buildInset
+        && state.placementGhost.y <= yard.y + yard.height - yard.buildInset
+      )
+      : null;
+    if (platform?.variant === "metroPlatform" || factoryYard) return;
+    context.save();
+    context.fillStyle = "rgba(4,9,14,0.92)";
+    context.strokeStyle = "rgba(255,98,88,0.82)";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.roundRect(state.placementGhost.x + 24, state.placementGhost.y - 48, 188, 28, 7);
+    context.fill();
+    context.stroke();
+    context.fillStyle = "rgba(255,198,190,0.98)";
+    context.font = "800 11px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(
+      state.selectedTowerId === "refinery" ? "BIO FACTORY BAY REQUIRED" : "STATION PLATFORM REQUIRED",
+      state.placementGhost.x + 118,
+      state.placementGhost.y - 34
+    );
+    context.restore();
+  };
+
+  if (state.screen === "campaign") buildCampaignMapV2();
+  else if (state.screen === "menu") {
+    buildModeList();
+    buildDifficultyList();
+    buildMapList();
+  }
+})();
+
+/* === Pass 76: terminal framing and refinery annexes === */
+(() => {
+  const pass75 = globalThis.__bioCorePass75;
+  if (!pass75) return;
+
+  const METRO_FACTORY_YARDS_76 = [
+    { id: "r0-refinery-north", code: "R0-F1", x: 2110, y: 112, width: 165, height: 100, buildInset: 18 },
+    { id: "r0-refinery-south", code: "R0-F2", x: 2110, y: 348, width: 165, height: 100, buildInset: 18 }
+  ];
+
+  function factoryYardAt76(point) {
+    return METRO_FACTORY_YARDS_76.find(yard =>
+      point.x >= yard.x + yard.buildInset
+      && point.x <= yard.x + yard.width - yard.buildInset
+      && point.y >= yard.y + yard.buildInset
+      && point.y <= yard.y + yard.height - yard.buildInset
+    ) || null;
+  }
+
+  function drawMetroFactoryYard76(yard, index) {
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.0045 + index * 1.6);
+    context.save();
+
+    context.fillStyle = "rgba(0,4,7,0.76)";
+    context.beginPath();
+    context.roundRect(yard.x + 8, yard.y + 9, yard.width, yard.height, 14);
+    context.fill();
+
+    const floor = context.createLinearGradient(yard.x, yard.y, yard.x + yard.width, yard.y + yard.height);
+    floor.addColorStop(0, "#314b43");
+    floor.addColorStop(0.48, "#1d332d");
+    floor.addColorStop(1, "#0d1d1a");
+    context.fillStyle = floor;
+    context.beginPath();
+    context.roundRect(yard.x, yard.y, yard.width, yard.height, 13);
+    context.fill();
+    context.strokeStyle = `rgba(124,232,181,${0.44 + pulse * 0.3})`;
+    context.lineWidth = 3;
+    context.stroke();
+
+    context.strokeStyle = "rgba(178,226,204,0.12)";
+    context.lineWidth = 1;
+    for (let x = yard.x + 16; x < yard.x + yard.width - 12; x += 24) {
+      context.beginPath();
+      context.moveTo(x, yard.y + 10);
+      context.lineTo(x, yard.y + yard.height - 10);
+      context.stroke();
+    }
+
+    const innerX = yard.x + yard.buildInset;
+    const innerY = yard.y + yard.buildInset;
+    const innerWidth = yard.width - yard.buildInset * 2;
+    const innerHeight = yard.height - yard.buildInset * 2;
+    context.setLineDash([8, 6]);
+    context.strokeStyle = `rgba(154,245,202,${0.34 + pulse * 0.26})`;
+    context.lineWidth = 2;
+    context.beginPath();
+    context.roundRect(innerX, innerY, innerWidth, innerHeight, 8);
+    context.stroke();
+    context.setLineDash([]);
+
+    context.fillStyle = "rgba(4,14,12,0.92)";
+    context.beginPath();
+    context.roundRect(yard.x + 10, yard.y + 8, 62, 22, 6);
+    context.fill();
+    context.fillStyle = "rgba(171,244,210,0.96)";
+    context.font = "800 10px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(yard.code, yard.x + 41, yard.y + 19);
+
+    context.fillStyle = "rgba(158,235,199,0.18)";
+    context.beginPath();
+    context.arc(yard.x + yard.width - 28, yard.y + 24, 13 + pulse * 2, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = "rgba(151,241,199,0.6)";
+    context.lineWidth = 2;
+    context.stroke();
+    context.restore();
+  }
+
+  globalThis.__bioCorePass76 = {
+    factoryYards: METRO_FACTORY_YARDS_76,
+    factoryYardAt: factoryYardAt76
+  };
+
+  const brokenMetro = mapDefinitions.find(map => map.id === "brokenMetro");
+  if (brokenMetro) {
+    brokenMetro.mechanicText = "Combat towers snap only to eight full-size 80x80 sockets on each side of every station, arranged as two rows by four columns. Bio Refineries remain limited to the two green factory bays beside the terminal. Reinforced bulkheads block every tower attack. Orbital Laser is unavailable underground.";
+    brokenMetro.introText = "The service-tunnel entrance remains outside the combat frame. Every station provides a 2x4 fixed socket deck on its north side and another on its south side. Towers remain full size. Bio Refineries belong inside the two green R0 factory bays beside the reactor terminal. The Orbital Laser link is offline below ground, while researched subterranean abilities remain operational.";
+    brokenMetro.battleCamera = { zoom: 0.48, offsetX: -155, offsetY: -10 };
+  }
+
+  const isValidPlacementBefore76 = isValidPlacement;
+  isValidPlacement = function isValidPlacementPass76(point, definition = towerDefinitions[state.selectedTowerId]) {
+    if (currentMap()?.id !== "brokenMetro" || definition?.id !== "refinery") {
+      return isValidPlacementBefore76(point, definition);
+    }
+    if (!factoryYardAt76(point)) return false;
+    if (placedRefineryCount() >= maxRefineryCount()) return false;
+    if (distanceToPath(point) < 48) return false;
+    return state.towers.every(tower => distance(point, tower) > 56);
+  };
+
+  const drawMapBefore76 = drawMap;
+  drawMap = function drawMapPass76() {
+    drawMapBefore76();
+    if (currentMap()?.id === "brokenMetro") {
+      METRO_FACTORY_YARDS_76.forEach(drawMetroFactoryYard76);
+    }
+  };
+
+  if (state.screen === "campaign") buildCampaignMapV2();
+  else if (state.screen === "menu") {
+    buildModeList();
+    buildDifficultyList();
+    buildMapList();
+  }
+})();
+
+/* === Pass 80: longer separated city routes with a clean visual layer === */
+function pointInsideLineBlocker77(point, blocker, padding = 1) {
+  if (!point || !blocker) return false;
+  return point.x >= blocker.x - padding
+    && point.x <= blocker.x + blocker.width + padding
+    && point.y >= blocker.y - padding
+    && point.y <= blocker.y + blocker.height + padding;
+}
+
+function activeLineOfSightBlockers77() {
+  if (typeof currentMap !== "function") return [];
+  const mapId = currentMap()?.id;
+  if (mapId === "brokenMetro") return globalThis.__bioCorePass75?.walls || [];
+  if (mapId === "shatteredDistrict") return globalThis.__bioCorePass77?.shotBlockers || [];
+  return [];
+}
+
+(() => {
+  function cubicDistrictPoint77(segment, progress) {
+    const inverse = 1 - progress;
+    const inverse2 = inverse * inverse;
+    const progress2 = progress * progress;
+    return {
+      x: inverse2 * inverse * segment.from.x
+        + 3 * inverse2 * progress * segment.controlA.x
+        + 3 * inverse * progress2 * segment.controlB.x
+        + progress2 * progress * segment.to.x,
+      y: inverse2 * inverse * segment.from.y
+        + 3 * inverse2 * progress * segment.controlA.y
+        + 3 * inverse * progress2 * segment.controlB.y
+        + progress2 * progress * segment.to.y
+    };
+  }
+
+  function sampleDistrictCurve77(segments) {
+    const points = [];
+    segments.forEach((segment, segmentIndex) => {
+      for (let step = 0; step <= segment.samples; step += 1) {
+        if (segmentIndex > 0 && step === 0) continue;
+        points.push(cubicDistrictPoint77(segment, step / segment.samples));
+      }
+    });
+    return points;
+  }
+
+  const DISTRICT_SPLIT_77 = { x: -70, y: 370 };
+  const DISTRICT_MERGE_77 = { x: 1320, y: 400 };
+  const DISTRICT_COMMON_START_77 = sampleDistrictCurve77([
+    { from: { x: -500, y: 370 }, controlA: { x: -330, y: 370 }, controlB: { x: -150, y: 370 }, to: DISTRICT_SPLIT_77, samples: 18 }
+  ]);
+  const DISTRICT_TOP_77 = sampleDistrictCurve77([
+    { from: DISTRICT_SPLIT_77, controlA: { x: 65, y: 370 }, controlB: { x: 65, y: 95 }, to: { x: 250, y: 95 }, samples: 28 },
+    { from: { x: 250, y: 95 }, controlA: { x: 420, y: 95 }, controlB: { x: 560, y: 62 }, to: { x: 690, y: 80 }, samples: 20 },
+    { from: { x: 690, y: 80 }, controlA: { x: 840, y: 90 }, controlB: { x: 865, y: 175 }, to: { x: 1010, y: 165 }, samples: 20 },
+    { from: { x: 1010, y: 165 }, controlA: { x: 1170, y: 165 }, controlB: { x: 1160, y: 400 }, to: DISTRICT_MERGE_77, samples: 26 }
+  ]);
+  const DISTRICT_MIDDLE_77 = sampleDistrictCurve77([
+    { from: DISTRICT_SPLIT_77, controlA: { x: 120, y: 370 }, controlB: { x: 220, y: 295 }, to: { x: 400, y: 300 }, samples: 20 },
+    { from: { x: 400, y: 300 }, controlA: { x: 560, y: 305 }, controlB: { x: 680, y: 365 }, to: { x: 830, y: 345 }, samples: 20 },
+    { from: { x: 830, y: 345 }, controlA: { x: 1020, y: 320 }, controlB: { x: 1150, y: 400 }, to: DISTRICT_MERGE_77, samples: 24 }
+  ]);
+  const DISTRICT_BOTTOM_77 = sampleDistrictCurve77([
+    { from: DISTRICT_SPLIT_77, controlA: { x: 70, y: 370 }, controlB: { x: 75, y: 550 }, to: { x: 270, y: 560 }, samples: 22 },
+    { from: { x: 270, y: 560 }, controlA: { x: 400, y: 565 }, controlB: { x: 430, y: 660 }, to: { x: 570, y: 660 }, samples: 20 },
+    { from: { x: 570, y: 660 }, controlA: { x: 720, y: 660 }, controlB: { x: 780, y: 610 }, to: { x: 920, y: 630 }, samples: 20 },
+    { from: { x: 920, y: 630 }, controlA: { x: 1020, y: 645 }, controlB: { x: 1040, y: 585 }, to: { x: 1120, y: 590 }, samples: 16 },
+    { from: { x: 1120, y: 590 }, controlA: { x: 1230, y: 580 }, controlB: { x: 1200, y: 400 }, to: DISTRICT_MERGE_77, samples: 24 }
+  ]);
+  const DISTRICT_COMMON_END_77 = sampleDistrictCurve77([
+    { from: DISTRICT_MERGE_77, controlA: { x: 1440, y: 400 }, controlB: { x: 1520, y: 445 }, to: { x: 1670, y: 445 }, samples: 24 }
+  ]);
+  const DISTRICT_ROUTES_77 = [DISTRICT_TOP_77, DISTRICT_MIDDLE_77, DISTRICT_BOTTOM_77].map(branch => [
+    ...DISTRICT_COMMON_START_77.slice(0, -1),
+    ...branch,
+    ...DISTRICT_COMMON_END_77.slice(1)
+  ]);
+
+  const DISTRICT_CITY_BLOCKS_77 = [
+    { id: "district-west-office", code: "W-03", x: -230, y: 175, width: 135, height: 80, levels: 3, rangeBonus: 1.16, variant: "districtBlock", buildable: true, tone: 0 },
+    { id: "district-west-hab", code: "W-06", x: -230, y: 485, width: 140, height: 90, levels: 3, rangeBonus: 1.17, variant: "districtBlock", buildable: true, tone: 2 },
+    { id: "district-north-highrise-a", code: "N-12", x: 300, y: 175, width: 115, height: 55, levels: 6, rangeBonus: 1.34, variant: "districtHighRise", buildable: true, tone: 0 },
+    { id: "district-north-highrise-b", code: "N-18", x: 500, y: 165, width: 135, height: 55, levels: 7, rangeBonus: 1.38, variant: "districtHighRise", buildable: true, tone: 3 },
+    { id: "district-north-foundry", code: "N-24", x: 750, y: 205, width: 120, height: 60, levels: 4, rangeBonus: 1.2, variant: "districtBlock", buildable: true, tone: 1 },
+    { id: "district-civic-highrise", code: "C-08", x: 900, y: 225, width: 105, height: 45, levels: 6, rangeBonus: 1.33, variant: "districtHighRise", buildable: true, tone: 2 },
+    { id: "district-east-observer", code: "E-11", x: 1190, y: 40, width: 110, height: 70, levels: 4, rangeBonus: 1.22, variant: "districtBlock", buildable: true, tone: 0 },
+    { id: "district-south-hab", code: "S-04", x: 300, y: 420, width: 125, height: 70, levels: 4, rangeBonus: 1.2, variant: "districtBlock", buildable: true, tone: 2 },
+    { id: "district-south-highrise", code: "S-19", x: 550, y: 435, width: 130, height: 60, levels: 6, rangeBonus: 1.35, variant: "districtHighRise", buildable: true, tone: 1 },
+    { id: "district-south-tower", code: "S-27", x: 850, y: 450, width: 130, height: 65, levels: 5, rangeBonus: 1.3, variant: "districtHighRise", buildable: true, tone: 0 },
+    { id: "district-reactor-highrise", code: "R-01", x: 1420, y: 210, width: 140, height: 100, levels: 7, rangeBonus: 1.36, variant: "districtHighRise", buildable: true, tone: 3 },
+    { id: "district-reactor-logistics", code: "R-07", x: 1420, y: 560, width: 140, height: 95, levels: 3, rangeBonus: 1.18, variant: "districtBlock", buildable: true, tone: 2 },
+    { id: "district-ruin-west", code: "X-W", x: 0, y: 50, width: 105, height: 75, levels: 1, rangeBonus: 1.02, variant: "districtRuin", buildable: true, ruined: true, damage: "collapsed", blocksShots: false, tone: 1 },
+    { id: "district-ruin-north", code: "X-N", x: 1040, y: 20, width: 100, height: 78, levels: 2, rangeBonus: 1.05, variant: "districtRuin", buildable: true, ruined: true, damage: "heavy", blocksShots: false, tone: 0 },
+    { id: "district-ruin-civic", code: "X-C", x: 130, y: 20, width: 85, height: 60, levels: 1, rangeBonus: 1.02, variant: "districtRuin", buildable: true, ruined: true, damage: "collapsed", blocksShots: false, tone: 3 },
+    { id: "district-ruin-south-a", code: "X-S1", x: 70, y: 690, width: 120, height: 70, levels: 2, rangeBonus: 1.05, variant: "districtRuin", buildable: true, ruined: true, damage: "heavy", blocksShots: false, tone: 2 },
+    { id: "district-ruin-south-b", code: "X-S2", x: 710, y: 750, width: 110, height: 68, levels: 1, rangeBonus: 1.02, variant: "districtRuin", buildable: true, ruined: true, damage: "collapsed", blocksShots: false, tone: 1 },
+    { id: "district-ruin-east", code: "X-E", x: 1120, y: 720, width: 115, height: 75, levels: 2, rangeBonus: 1.05, variant: "districtRuin", buildable: true, ruined: true, damage: "heavy", blocksShots: false, tone: 3 },
+    { id: "district-ruin-far-east", code: "X-F", x: 1570, y: 610, width: 110, height: 72, levels: 1, rangeBonus: 1.02, variant: "districtRuin", buildable: true, ruined: true, damage: "collapsed", blocksShots: false, tone: 0 }
+  ];
+
+  const DISTRICT_NEIGHBORHOODS_77 = [];
+
+  const DISTRICT_AMBIENT_DECOR_79 = {
+    parkingPads: [],
+    trees: [],
+    rubble: [],
+    crates: [],
+    signs: []
+  };
+
+  const DISTRICT_COURTYARDS_77 = [];
+  const DISTRICT_SERVICE_YARDS_77 = [];
+
+  const DISTRICT_BUILD_ZONES_77 = [
+    ...DISTRICT_CITY_BLOCKS_77.filter(block => block.buildable !== false)
+  ];
+  const DISTRICT_SHOT_BLOCKERS_77 = DISTRICT_CITY_BLOCKS_77
+    .filter(block => block.blocksShots !== false && !block.ruined)
+    .map(block => ({
+    id: block.id,
+    x: block.x,
+    y: block.y,
+    width: block.width,
+    height: block.height
+    }));
+
+  function districtServiceYardAt77(point) {
+    return DISTRICT_SERVICE_YARDS_77.find(yard =>
+      point.x >= yard.x + yard.buildInset
+      && point.x <= yard.x + yard.width - yard.buildInset
+      && point.y >= yard.y + yard.buildInset
+      && point.y <= yard.y + yard.height - yard.buildInset
+    ) || null;
+  }
+
+  function drawDistrictBackdrop77() {
+    const bounds = currentBattleSceneBounds(190);
+    const field = context.createLinearGradient(bounds.left, bounds.top, bounds.right, bounds.bottom);
+    field.addColorStop(0, "#111923");
+    field.addColorStop(0.46, "#18212b");
+    field.addColorStop(1, "#090f16");
+    context.fillStyle = field;
+    context.fillRect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
+
+    DISTRICT_NEIGHBORHOODS_77.forEach((district, districtIndex) => {
+      context.save();
+      context.fillStyle = district.fill;
+      context.beginPath();
+      context.roundRect(district.x, district.y, district.width, district.height, 24);
+      context.fill();
+      context.setLineDash([14, 12]);
+      context.strokeStyle = district.stroke;
+      context.lineWidth = 2;
+      context.stroke();
+      context.setLineDash([]);
+
+      context.strokeStyle = district.stroke;
+      context.lineWidth = 1;
+      for (let x = district.x + 58; x < district.x + district.width - 30; x += 118) {
+        context.beginPath();
+        context.moveTo(x, district.y + 34);
+        context.lineTo(x - 22 + districtIndex * 5, district.y + district.height - 28);
+        context.stroke();
+      }
+
+      context.fillStyle = "rgba(4,10,15,0.8)";
+      context.beginPath();
+      context.roundRect(district.x + 20, district.y + 18, 142, 24, 7);
+      context.fill();
+      context.strokeStyle = district.stroke;
+      context.stroke();
+      context.fillStyle = district.accent;
+      context.font = "800 10px Inter, system-ui, sans-serif";
+      context.textAlign = "left";
+      context.textBaseline = "middle";
+      context.fillText(district.label, district.x + 31, district.y + 30);
+      context.restore();
+    });
+
+    context.strokeStyle = "rgba(107,148,173,0.055)";
+    context.lineWidth = 1;
+    for (let x = Math.floor(bounds.left / 88) * 88; x <= bounds.right; x += 88) {
+      context.beginPath();
+      context.moveTo(x, bounds.top);
+      context.lineTo(x, bounds.bottom);
+      context.stroke();
+    }
+    for (let y = Math.floor(bounds.top / 82) * 82; y <= bounds.bottom; y += 82) {
+      context.beginPath();
+      context.moveTo(bounds.left, y);
+      context.lineTo(bounds.right, y);
+      context.stroke();
+    }
+
+    for (let index = 0; index < 28; index += 1) {
+      const x = bounds.left + ((index * 173 + 89) % Math.max(1, bounds.right - bounds.left));
+      const y = bounds.top + ((index * 107 + 41) % Math.max(1, bounds.bottom - bounds.top));
+      context.strokeStyle = index % 3 === 0 ? "rgba(218,111,91,0.12)" : "rgba(125,174,202,0.08)";
+      context.lineWidth = index % 4 === 0 ? 2 : 1;
+      context.beginPath();
+      context.moveTo(x - 18, y - 5);
+      context.lineTo(x + 2, y + 4);
+      context.lineTo(x + 18, y - 2);
+      context.stroke();
+    }
+  }
+
+  function districtDecorOverlapsBuilding79(point, padding = 18) {
+    return DISTRICT_CITY_BLOCKS_77.some(block =>
+      point.x >= block.x - padding
+      && point.x <= block.x + block.width + padding
+      && point.y >= block.y - padding
+      && point.y <= block.y + block.height + padding
+    );
+  }
+
+  function drawDistrictParkingPad79(pad) {
+    context.save();
+    context.translate(pad.x + pad.width * 0.5, pad.y + pad.height * 0.5);
+    context.rotate(pad.angle || 0);
+    context.fillStyle = "rgba(10,17,23,0.76)";
+    context.beginPath();
+    context.roundRect(-pad.width * 0.5, -pad.height * 0.5, pad.width, pad.height, 8);
+    context.fill();
+    context.strokeStyle = "rgba(151,178,191,0.15)";
+    context.lineWidth = 1.5;
+    context.stroke();
+    context.strokeStyle = "rgba(219,191,128,0.22)";
+    context.lineWidth = 2;
+    for (let offset = -pad.width * 0.28; offset <= pad.width * 0.3; offset += 28) {
+      context.beginPath();
+      context.moveTo(offset, -pad.height * 0.38);
+      context.lineTo(offset - 10, pad.height * 0.38);
+      context.stroke();
+    }
+    context.restore();
+  }
+
+  function drawDistrictTree79(tree, index) {
+    const scale = tree.scale || 1;
+    context.save();
+    context.translate(tree.x, tree.y);
+    context.scale(scale, scale);
+    context.fillStyle = "rgba(1,5,7,0.48)";
+    context.beginPath();
+    context.ellipse(7, 8, 20, 11, 0.15, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#443d34";
+    context.beginPath();
+    context.roundRect(-3, -2, 6, 18, 3);
+    context.fill();
+    const foliage = context.createRadialGradient(-4, -8, 2, 0, -5, 20);
+    foliage.addColorStop(0, index % 2 === 0 ? "#66866f" : "#758269");
+    foliage.addColorStop(0.55, index % 2 === 0 ? "#354f43" : "#465141");
+    foliage.addColorStop(1, "#18261f");
+    context.fillStyle = foliage;
+    [[-8, -6, 12], [7, -7, 13], [0, -16, 12], [0, 1, 11]].forEach(([x, y, radius]) => {
+      context.beginPath();
+      context.arc(x, y, radius, 0, Math.PI * 2);
+      context.fill();
+    });
+    context.strokeStyle = "rgba(150,190,162,0.17)";
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.arc(0, -6, 19, 0.2, Math.PI * 1.5);
+    context.stroke();
+    context.restore();
+  }
+
+  function drawDistrictRubble79(pile, index) {
+    context.save();
+    context.translate(pile.x, pile.y);
+    context.rotate(pile.angle || 0);
+    context.fillStyle = "rgba(1,4,7,0.4)";
+    context.beginPath();
+    context.ellipse(0, 7, 30, 12, 0, 0, Math.PI * 2);
+    context.fill();
+    const colors = ["#56606a", "#3b454e", "#75675a"];
+    for (let piece = 0; piece < 8; piece += 1) {
+      const x = -24 + ((piece * 17 + index * 7) % 48);
+      const y = -4 + ((piece * 11) % 15);
+      context.save();
+      context.translate(x, y);
+      context.rotate((piece - 3) * 0.17);
+      context.fillStyle = colors[(piece + index) % colors.length];
+      context.fillRect(-5, -3, 10 + (piece % 3) * 3, 6 + (piece % 2) * 3);
+      context.restore();
+    }
+    context.restore();
+  }
+
+  function drawDistrictCrates79(stack) {
+    const palettes = [
+      ["#665744", "#3b3127"], ["#465c62", "#27383d"], ["#4d6251", "#293a2f"]
+    ];
+    const colors = palettes[stack.tone % palettes.length];
+    context.save();
+    context.translate(stack.x, stack.y);
+    [[0, 0, 20], [18, 5, 18], [7, -14, 17]].forEach(([x, y, size], index) => {
+      context.fillStyle = colors[index % 2];
+      context.beginPath();
+      context.roundRect(x - size * 0.5, y - size * 0.5, size, size, 3);
+      context.fill();
+      context.strokeStyle = "rgba(224,212,182,0.16)";
+      context.lineWidth = 1;
+      context.stroke();
+      context.beginPath();
+      context.moveTo(x - size * 0.32, y - size * 0.32);
+      context.lineTo(x + size * 0.32, y + size * 0.32);
+      context.moveTo(x + size * 0.32, y - size * 0.32);
+      context.lineTo(x - size * 0.32, y + size * 0.32);
+      context.stroke();
+    });
+    context.restore();
+  }
+
+  function drawDistrictSign79(sign, index) {
+    const colors = ["#6fd5ed", "#d4a6e1", "#82ddb9", "#efc077"];
+    const accent = colors[sign.tone % colors.length];
+    const pulse = 0.7 + Math.sin(performance.now() * 0.004 + index) * 0.18;
+    context.save();
+    context.translate(sign.x, sign.y);
+    context.rotate(sign.angle || 0);
+    context.fillStyle = "#323c45";
+    context.fillRect(-3, 3, 6, 28);
+    context.fillStyle = "rgba(5,12,18,0.92)";
+    context.beginPath();
+    context.roundRect(-27, -20, 54, 28, 6);
+    context.fill();
+    context.strokeStyle = accent;
+    context.globalAlpha = pulse;
+    context.lineWidth = 2;
+    context.stroke();
+    context.globalAlpha = 1;
+    context.fillStyle = accent;
+    context.fillRect(-18, -12, 23, 3);
+    context.fillRect(-18, -5, 35, 3);
+    context.fillRect(9, -12, 8, 3);
+    context.restore();
+  }
+
+  function drawDistrictGroundDecor79() {
+    DISTRICT_AMBIENT_DECOR_79.parkingPads.forEach(drawDistrictParkingPad79);
+    DISTRICT_AMBIENT_DECOR_79.trees.forEach(drawDistrictTree79);
+    DISTRICT_AMBIENT_DECOR_79.rubble.forEach(drawDistrictRubble79);
+    DISTRICT_AMBIENT_DECOR_79.crates.forEach(drawDistrictCrates79);
+    DISTRICT_AMBIENT_DECOR_79.signs.forEach(drawDistrictSign79);
+  }
+
+  function districtRoutePose79(route, progress, side, offset = 72) {
+    const index = Math.max(1, Math.min(route.length - 2, Math.round((route.length - 1) * progress)));
+    const before = route[index - 1];
+    const point = route[index];
+    const after = route[index + 1];
+    const angle = Math.atan2(after.y - before.y, after.x - before.x);
+    return {
+      x: point.x - Math.sin(angle) * offset * side,
+      y: point.y + Math.cos(angle) * offset * side,
+      angle
+    };
+  }
+
+  function drawDistrictLamp79(pose, index) {
+    if (districtDecorOverlapsBuilding79(pose, 14)) return;
+    const pulse = 0.72 + 0.2 * Math.sin(performance.now() * 0.004 + index * 0.8);
+    context.save();
+    context.translate(pose.x, pose.y);
+    context.fillStyle = "rgba(1,5,8,0.52)";
+    context.beginPath();
+    context.ellipse(5, 7, 12, 7, 0.2, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#46515a";
+    context.beginPath();
+    context.arc(0, 4, 6, 0, Math.PI * 2);
+    context.fill();
+    context.fillRect(-2, -18, 4, 23);
+    context.fillStyle = `rgba(151,229,248,${pulse})`;
+    context.shadowColor = "rgba(103,216,245,0.82)";
+    context.shadowBlur = 12;
+    context.beginPath();
+    context.arc(0, -20, 4, 0, Math.PI * 2);
+    context.fill();
+    context.shadowBlur = 0;
+    context.restore();
+  }
+
+  function drawDistrictParkedCar79(pose, color, index) {
+    if (districtDecorOverlapsBuilding79(pose, 20)) return;
+    context.save();
+    context.translate(pose.x, pose.y);
+    context.rotate(pose.angle);
+    context.fillStyle = "rgba(1,4,7,0.55)";
+    context.beginPath();
+    context.ellipse(3, 5, 22, 10, 0, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = color;
+    context.beginPath();
+    context.roundRect(-21, -9, 42, 18, 7);
+    context.fill();
+    context.strokeStyle = "rgba(222,235,240,0.18)";
+    context.lineWidth = 1.2;
+    context.stroke();
+    context.fillStyle = "rgba(8,18,25,0.88)";
+    context.beginPath();
+    context.roundRect(-9, -7, 20, 14, 5);
+    context.fill();
+    context.fillStyle = index % 2 === 0 ? "rgba(242,188,100,0.72)" : "rgba(126,222,245,0.66)";
+    context.fillRect(17, -5, 3, 4);
+    context.fillRect(17, 2, 3, 4);
+    context.restore();
+  }
+
+  function drawDistrictRoadsideDecor79() {
+    const branches = [DISTRICT_TOP_77, DISTRICT_MIDDLE_77, DISTRICT_BOTTOM_77];
+    let lampIndex = 0;
+    branches.forEach((route, routeIndex) => {
+      [0.12, 0.28, 0.44, 0.61, 0.78, 0.91].forEach((progress, index) => {
+        const side = (index + routeIndex) % 2 === 0 ? 1 : -1;
+        drawDistrictLamp79(districtRoutePose79(route, progress, side, 69), lampIndex);
+        lampIndex += 1;
+      });
+    });
+
+    const carColors = ["#556d7d", "#745662", "#6c704f", "#806446", "#49676a", "#665779"];
+    const cars = [
+      [DISTRICT_TOP_77, 0.2, -1], [DISTRICT_TOP_77, 0.48, 1], [DISTRICT_TOP_77, 0.77, -1],
+      [DISTRICT_MIDDLE_77, 0.18, 1], [DISTRICT_MIDDLE_77, 0.5, -1], [DISTRICT_MIDDLE_77, 0.8, 1],
+      [DISTRICT_BOTTOM_77, 0.2, -1], [DISTRICT_BOTTOM_77, 0.49, 1], [DISTRICT_BOTTOM_77, 0.76, -1],
+      [DISTRICT_COMMON_END_77, 0.48, 1]
+    ];
+    cars.forEach(([route, progress, side], index) => {
+      drawDistrictParkedCar79(districtRoutePose79(route, progress, side, 75), carColors[index % carColors.length], index);
+    });
+  }
+
+  function drawDistrictBuilding77(block, index) {
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.004 + index * 0.7);
+    const palettes = [
+      ["#52606c", "#26333e", "#111a22"],
+      ["#5b5664", "#302c39", "#17141d"],
+      ["#4d6270", "#253946", "#111d25"],
+      ["#615947", "#362f25", "#1c1712"]
+    ];
+    const palette = palettes[block.tone % palettes.length];
+    const accents = ["#72d7ef", "#c29cdb", "#82ddb9", "#efc077"];
+    const accent = accents[block.tone % accents.length];
+    const highRise = block.variant === "districtHighRise";
+    const ruined = block.variant === "districtRuin" || block.ruined;
+    context.save();
+
+    if (ruined) {
+      context.fillStyle = "rgba(0,3,7,0.64)";
+      context.beginPath();
+      context.roundRect(block.x + 9, block.y + 11, block.width, block.height, 8);
+      context.fill();
+
+      context.fillStyle = palette[2];
+      context.beginPath();
+      context.moveTo(block.x + 4, block.y + 8);
+      context.lineTo(block.x + block.width * 0.38, block.y + 2);
+      context.lineTo(block.x + block.width * 0.48, block.y + 12);
+      context.lineTo(block.x + block.width - 5, block.y + 3);
+      context.lineTo(block.x + block.width - 1, block.y + block.height * 0.58);
+      context.lineTo(block.x + block.width - 14, block.y + block.height - 3);
+      context.lineTo(block.x + block.width * 0.55, block.y + block.height - 10);
+      context.lineTo(block.x + block.width * 0.43, block.y + block.height);
+      context.lineTo(block.x + 3, block.y + block.height - 6);
+      context.closePath();
+      context.fill();
+      context.strokeStyle = "rgba(228,138,114,0.34)";
+      context.lineWidth = 2;
+      context.stroke();
+
+      context.fillStyle = palette[1];
+      context.beginPath();
+      context.roundRect(block.x + 12, block.y + 12, block.width * 0.38, block.height * 0.42, 4);
+      context.fill();
+      context.beginPath();
+      context.roundRect(block.x + block.width * 0.58, block.y + block.height * 0.48, block.width * 0.28, block.height * 0.32, 3);
+      context.fill();
+
+      context.strokeStyle = "rgba(231,196,173,0.28)";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(block.x + block.width * 0.46, block.y + 11);
+      context.lineTo(block.x + block.width * 0.39, block.y + block.height * 0.46);
+      context.lineTo(block.x + block.width * 0.52, block.y + block.height * 0.66);
+      context.lineTo(block.x + block.width * 0.45, block.y + block.height - 4);
+      context.moveTo(block.x + block.width * 0.72, block.y + 8);
+      context.lineTo(block.x + block.width * 0.65, block.y + block.height * 0.36);
+      context.lineTo(block.x + block.width * 0.8, block.y + block.height * 0.48);
+      context.stroke();
+
+      for (let rubble = 0; rubble < 6; rubble += 1) {
+        const pieceX = block.x + 7 + ((rubble * 29 + index * 13) % Math.max(12, block.width - 18));
+        const pieceY = block.y + block.height - 7 + (rubble % 2) * 7;
+        context.fillStyle = rubble % 2 === 0 ? palette[0] : palette[1];
+        context.fillRect(pieceX, pieceY, 7 + (rubble % 3) * 2, 5 + (rubble % 2) * 2);
+      }
+
+      context.fillStyle = "rgba(8,10,13,0.88)";
+      context.beginPath();
+      context.roundRect(block.x + 8, block.y + 7, 38, 18, 5);
+      context.fill();
+      context.fillStyle = "rgba(244,159,135,0.94)";
+      context.font = "800 9px Inter, system-ui, sans-serif";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(block.code, block.x + 27, block.y + 16);
+      context.restore();
+      return;
+    }
+
+    const depth = highRise ? 14 + (block.levels || 1) * 2.6 : 7 + (block.levels || 1) * 2;
+    context.fillStyle = "rgba(0,3,7,0.7)";
+    context.beginPath();
+    context.roundRect(block.x + depth + 6, block.y + depth + 8, block.width, block.height, 10);
+    context.fill();
+
+    const side = context.createLinearGradient(block.x, block.y, block.x + block.width, block.y + block.height + depth);
+    side.addColorStop(0, palette[1]);
+    side.addColorStop(1, palette[2]);
+    context.fillStyle = side;
+    context.beginPath();
+    context.roundRect(block.x + depth, block.y + depth, block.width, block.height, 10);
+    context.fill();
+
+    if (highRise) {
+      context.fillStyle = "rgba(120,210,235,0.11)";
+      for (let windowX = block.x + depth + 14; windowX < block.x + block.width + depth - 12; windowX += 22) {
+        context.fillRect(windowX, block.y + block.height + depth - 14, 10, 5);
+      }
+      context.fillStyle = "rgba(244,193,106,0.13)";
+      for (let windowY = block.y + depth + 12; windowY < block.y + block.height + depth - 14; windowY += 18) {
+        context.fillRect(block.x + block.width + depth - 13, windowY, 5, 9);
+      }
+    }
+
+    const roof = context.createLinearGradient(block.x, block.y, block.x + block.width, block.y + block.height);
+    roof.addColorStop(0, palette[0]);
+    roof.addColorStop(0.5, palette[1]);
+    roof.addColorStop(1, palette[2]);
+    context.fillStyle = roof;
+    context.beginPath();
+    context.roundRect(block.x, block.y, block.width, block.height, 10);
+    context.fill();
+    context.strokeStyle = highRise ? accent : `rgba(111,218,255,${0.22 + pulse * 0.15})`;
+    context.globalAlpha = highRise ? 0.58 + pulse * 0.24 : 1;
+    context.lineWidth = highRise ? 3 : 2;
+    context.stroke();
+    context.globalAlpha = 1;
+
+    context.strokeStyle = "rgba(219,234,241,0.12)";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.roundRect(block.x + 8, block.y + 8, block.width - 16, block.height - 16, 6);
+    context.stroke();
+
+    if (highRise) {
+      const coreWidth = Math.max(34, block.width * 0.34);
+      const coreHeight = Math.max(22, block.height * 0.32);
+      const coreX = block.x + block.width * 0.5 - coreWidth * 0.5;
+      const coreY = block.y + block.height * 0.5 - coreHeight * 0.5;
+      context.fillStyle = "rgba(8,18,25,0.88)";
+      context.beginPath();
+      context.roundRect(coreX, coreY, coreWidth, coreHeight, 5);
+      context.fill();
+      context.strokeStyle = `rgba(145,231,250,${0.38 + pulse * 0.22})`;
+      context.lineWidth = 2;
+      context.stroke();
+      context.beginPath();
+      context.moveTo(block.x + block.width * 0.5, coreY);
+      context.lineTo(block.x + block.width * 0.5, coreY - 14 - (block.levels || 1));
+      context.stroke();
+      context.fillStyle = accent;
+      context.beginPath();
+      context.arc(block.x + block.width * 0.5, coreY - 16 - (block.levels || 1), 3 + pulse, 0, Math.PI * 2);
+      context.fill();
+    }
+
+    for (let x = block.x + 18; x < block.x + block.width - 10; x += 30) {
+      context.fillStyle = index % 2 === 0 ? "rgba(102,215,244,0.2)" : "rgba(242,188,100,0.17)";
+      context.beginPath();
+      context.roundRect(x, block.y + block.height - 10, 13, 4, 2);
+      context.fill();
+    }
+
+    context.fillStyle = "rgba(5,12,18,0.86)";
+    context.beginPath();
+    context.roundRect(block.x + 10, block.y + 9, 36, 18, 5);
+    context.fill();
+    context.fillStyle = highRise ? accent : "rgba(173,233,250,0.94)";
+    context.font = "800 9px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(block.code, block.x + 28, block.y + 18);
+
+    if (highRise) {
+      context.fillStyle = "rgba(5,12,18,0.9)";
+      context.beginPath();
+      context.roundRect(block.x + block.width - 49, block.y + 8, 41, 18, 5);
+      context.fill();
+      context.fillStyle = accent;
+      context.font = "800 8px Inter, system-ui, sans-serif";
+      context.fillText(`+${Math.round((block.rangeBonus - 1) * 100)}%`, block.x + block.width - 28, block.y + 17);
+    }
+    context.restore();
+  }
+
+  function drawDistrictCourtyard77(court, index) {
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.005 + index * 1.2);
+    context.save();
+    const floor = context.createLinearGradient(court.x, court.y, court.x + court.width, court.y + court.height);
+    floor.addColorStop(0, "#34414b");
+    floor.addColorStop(1, "#17222b");
+    context.fillStyle = floor;
+    context.beginPath();
+    context.roundRect(court.x, court.y, court.width, court.height, 9);
+    context.fill();
+    context.setLineDash([7, 5]);
+    context.strokeStyle = `rgba(119,222,255,${0.4 + pulse * 0.24})`;
+    context.lineWidth = 2;
+    context.stroke();
+    context.setLineDash([]);
+    context.strokeStyle = "rgba(208,227,236,0.12)";
+    context.beginPath();
+    context.moveTo(court.x + 10, court.y + court.height * 0.5);
+    context.lineTo(court.x + court.width - 10, court.y + court.height * 0.5);
+    context.moveTo(court.x + court.width * 0.5, court.y + 10);
+    context.lineTo(court.x + court.width * 0.5, court.y + court.height - 10);
+    context.stroke();
+    context.restore();
+  }
+
+  function drawDistrictServiceYard77(yard) {
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.0045);
+    context.save();
+    const floor = context.createLinearGradient(yard.x, yard.y, yard.x + yard.width, yard.y + yard.height);
+    floor.addColorStop(0, "#345248");
+    floor.addColorStop(1, "#10231d");
+    context.fillStyle = floor;
+    context.beginPath();
+    context.roundRect(yard.x, yard.y, yard.width, yard.height, 12);
+    context.fill();
+    context.strokeStyle = `rgba(130,239,187,${0.46 + pulse * 0.3})`;
+    context.lineWidth = 3;
+    context.stroke();
+    context.setLineDash([8, 6]);
+    context.strokeStyle = "rgba(171,246,210,0.58)";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.roundRect(yard.x + yard.buildInset, yard.y + yard.buildInset, yard.width - yard.buildInset * 2, yard.height - yard.buildInset * 2, 8);
+    context.stroke();
+    context.setLineDash([]);
+    context.fillStyle = "rgba(6,18,15,0.9)";
+    context.beginPath();
+    context.roundRect(yard.x + 10, yard.y + 8, 72, 22, 6);
+    context.fill();
+    context.fillStyle = "rgba(178,246,215,0.96)";
+    context.font = "800 9px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(yard.code, yard.x + 46, yard.y + 19);
+    context.restore();
+  }
+
+  function strokeDistrictNetwork77(width, color) {
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    [DISTRICT_COMMON_START_77, DISTRICT_TOP_77, DISTRICT_MIDDLE_77, DISTRICT_BOTTOM_77, DISTRICT_COMMON_END_77].forEach(route => {
+      traceRoute(route);
+      context.stroke();
+    });
+    context.fillStyle = color;
+    [DISTRICT_SPLIT_77, DISTRICT_MERGE_77].forEach(point => {
+      context.beginPath();
+      context.arc(point.x, point.y, width * 0.56, 0, Math.PI * 2);
+      context.fill();
+    });
+  }
+
+  function drawDistrictLanePanel77(x, y, label, count, accent) {
+    context.save();
+    context.translate(x, y);
+    context.fillStyle = "rgba(5,12,18,0.94)";
+    context.beginPath();
+    context.roundRect(-57, -13, 114, 26, 7);
+    context.fill();
+    context.strokeStyle = accent;
+    context.lineWidth = 1.5;
+    context.stroke();
+    context.fillStyle = "rgba(225,239,245,0.96)";
+    context.font = "800 9px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(`${label}  ${count}`, 0, 1);
+    context.restore();
+  }
+
+  function drawDistrictPath77() {
+    [
+      [110, "rgba(3,7,11,0.98)"],
+      [94, "rgba(45,54,63,0.99)"],
+      [76, "#283541"]
+    ].forEach(([width, color]) => strokeDistrictNetwork77(width, color));
+
+    context.setLineDash([18, 22]);
+    context.strokeStyle = "rgba(242,188,100,0.62)";
+    context.lineWidth = 4;
+    [
+      trimRouteEnd(DISTRICT_COMMON_START_77, 70),
+      trimRouteEnd(trimRouteStart(DISTRICT_TOP_77, 76), 76),
+      trimRouteEnd(trimRouteStart(DISTRICT_MIDDLE_77, 76), 76),
+      trimRouteEnd(trimRouteStart(DISTRICT_BOTTOM_77, 76), 76),
+      trimRouteStart(DISTRICT_COMMON_END_77, 70)
+    ].forEach(route => {
+      traceRoute(route);
+      context.stroke();
+    });
+    context.setLineDash([]);
+
+    context.strokeStyle = "rgba(116,220,252,0.14)";
+    context.lineWidth = 2;
+    [DISTRICT_SPLIT_77, DISTRICT_MERGE_77].forEach(point => {
+      context.beginPath();
+      context.arc(point.x, point.y, 58, 0, Math.PI * 2);
+      context.stroke();
+    });
+
+    const counts = Array.isArray(state.shatteredDistrict?.actualRouteCounts)
+      ? state.shatteredDistrict.actualRouteCounts
+      : [0, 0, 0];
+    drawDistrictLanePanel77(430, 10, "UPPER", counts[0] || 0, "rgba(106,214,255,0.58)");
+    drawDistrictLanePanel77(520, 250, "CENTER", counts[1] || 0, "rgba(242,188,100,0.58)");
+    drawDistrictLanePanel77(500, 748, "LOWER", counts[2] || 0, "rgba(111,226,185,0.58)");
+  }
+
+  globalThis.__bioCorePass77 = {
+    routes: DISTRICT_ROUTES_77,
+    commonStart: DISTRICT_COMMON_START_77,
+    branches: [DISTRICT_TOP_77, DISTRICT_MIDDLE_77, DISTRICT_BOTTOM_77],
+    commonEnd: DISTRICT_COMMON_END_77,
+    split: DISTRICT_SPLIT_77,
+    merge: DISTRICT_MERGE_77,
+    neighborhoods: DISTRICT_NEIGHBORHOODS_77,
+    ambientDecor: DISTRICT_AMBIENT_DECOR_79,
+    cityBlocks: DISTRICT_CITY_BLOCKS_77,
+    courtyards: DISTRICT_COURTYARDS_77,
+    serviceYards: DISTRICT_SERVICE_YARDS_77,
+    buildZones: DISTRICT_BUILD_ZONES_77,
+    shotBlockers: DISTRICT_SHOT_BLOCKERS_77
+  };
+
+  const map = mapDefinitions.find(item => item.id === "shatteredDistrict");
+  if (map) {
+    map.type = "Extended Urban Routing";
+    map.biome = "Dense City Ruins";
+    map.terrain = "The entry avenue branches almost immediately. The upper and lower streets spread farther apart, remain separated across nearly the entire city and reconnect only near the distant reactor.";
+    map.threats = "Every enemy independently chooses a city street, while intact buildings break long firing lanes and collapsed structures create unusual tower positions.";
+    map.mechanicTitle = "Early Split, Late Merge";
+    map.mechanicText = "Build on any free ground as normal. Intact high-rises provide 30-38% extra range, ordinary roofs provide smaller bonuses, and solid buildings block tower fire. All three streets always remain open.";
+    map.introText = "The boulevard branches immediately after entering the city and every enemy independently chooses one of three unequal routes. The roads remain separated until the far side of the battlefield. Build anywhere outside the streets, claim high-rise roofs for major range bonuses, and use gaps between solid buildings to create crossfire.";
+    map.battleCamera = { zoom: 0.62, offsetX: -80, offsetY: -5 };
+  }
+
+  const activePathsBefore77 = activePathDefinitions;
+  activePathDefinitions = function activePathDefinitionsPass77() {
+    if (currentMap()?.id === "shatteredDistrict") return DISTRICT_ROUTES_77;
+    return activePathsBefore77();
+  };
+
+  const activeBuildingsBefore77 = activeBuildingDefinitions;
+  activeBuildingDefinitions = function activeBuildingDefinitionsPass77() {
+    if (currentMap()?.id === "shatteredDistrict") return DISTRICT_BUILD_ZONES_77;
+    return activeBuildingsBefore77();
+  };
+
+  const isValidPlacementBefore77 = isValidPlacement;
+  isValidPlacement = function isValidPlacementPass77(point, definition = towerDefinitions[state.selectedTowerId]) {
+    return isValidPlacementBefore77(point, definition);
+  };
+
+  const drawMapBefore77 = drawMap;
+  drawMap = function drawMapPass77() {
+    if (currentMap()?.id !== "shatteredDistrict") {
+      drawMapBefore77();
+      return;
+    }
+    drawDistrictBackdrop77();
+    DISTRICT_CITY_BLOCKS_77.forEach(drawDistrictBuilding77);
+    DISTRICT_COURTYARDS_77.forEach(drawDistrictCourtyard77);
+    DISTRICT_SERVICE_YARDS_77.forEach(drawDistrictServiceYard77);
+  };
+
+  const drawPathBefore77 = drawPath;
+  drawPath = function drawPathPass77() {
+    if (currentMap()?.id !== "shatteredDistrict") {
+      drawPathBefore77();
+      return;
+    }
+    drawDistrictPath77();
+  };
+
+  const drawPlacementGhostBefore77 = drawPlacementGhost;
+  drawPlacementGhost = function drawPlacementGhostPass77() {
+    drawPlacementGhostBefore77();
+  };
+
+  if (state.screen === "campaign") buildCampaignMapV2();
+  else if (state.screen === "menu") {
+    buildModeList();
+    buildDifficultyList();
+    buildMapList();
+  }
+})();
+
+/* === Pass 82 finalizer: apply Cryo additions after every legacy map wrapper === */
+(() => {
+  const pass82 = globalThis.__bioCorePass82;
+  if (!pass82) return;
+  const warmPadIds = new Set(pass82.warmPads.map(pad => pad.id));
+
+  const activeBuildingsBefore82Final = activeBuildingDefinitions;
+  activeBuildingDefinitions = function activeBuildingDefinitionsPass82Final() {
+    const buildings = activeBuildingsBefore82Final();
+    if (currentMap()?.id !== "cryoCanyon") return buildings;
+    return [
+      ...buildings.filter(building => !warmPadIds.has(building.id)),
+      ...pass82.warmPads
+    ];
+  };
+
+  const drawMapBefore82Final = drawMap;
+  drawMap = function drawMapPass82Final() {
+    drawMapBefore82Final();
+    if (currentMap()?.id === "cryoCanyon") pass82.drawIceWalls();
+  };
+
+  const updateBefore82Final = update;
+  update = function updatePass82Final(delta) {
+    updateBefore82Final(delta);
+    if (currentMap()?.id !== "cryoCanyon" || !state.cryoCanyon) return;
+    state.cryoCanyon.heat = pass82.ventHeat();
+    state.cryoCanyon.nextStormTimer = (state.cryoCanyon.clearTimer || 0) > 0
+      ? state.cryoCanyon.clearTimer
+      : state.cryoCanyon.active
+        ? 0
+        : Math.max(0, state.cryoCanyon.timer || 0);
+  };
+
+  const cryoMap = mapDefinitions.find(map => map.id === "cryoCanyon");
+  if (cryoMap) {
+    cryoMap.type = "Thermal Glacier Defense";
+    cryoMap.biome = "Cryogenic Pipe Canyon";
+    cryoMap.terrain = "A frozen canyon enclosed by ice walls and cliff faces. Heated pipes feed four protected construction pads around the winding route.";
+    cryoMap.threats = "Long ESE blizzard fronts reduce normal tower range, slow ground enemies and obscure the battlefield until the Thermal Vent clears the air.";
+    cryoMap.mechanicTitle = "Blizzard and Thermal Grid";
+    cryoMap.mechanicText = "Snowstorms reduce normal tower range. Towers placed on the four warm pads beside orange pipes ignore that range penalty. Watch the Thermal Vent heat gauge, purge an active storm and use the countdown to prepare for the next front.";
+    cryoMap.introText = "Wind crosses the canyon from west to east. Build freely on open ground, or use H-1 through H-4 to keep full range during a blizzard. The Thermal Vent heat bar shows when a purge is ready, and its expanding warm front visibly clears the map for 12 seconds.";
+  }
+
+  if (state.screen === "campaign") buildCampaignMapV2();
+  else if (state.screen === "menu") {
+    buildModeList();
+    buildDifficultyList();
+    buildMapList();
+  }
+})();
+
+/* === Pass 83 finalizer: restore Mother Nest after legacy campaign filtering === */
+(() => {
+  const pass83 = globalThis.__bioCorePass83;
+  if (!pass83?.mapDefinition) return;
+
+  if (!mapDefinitions.some(map => map.id === pass83.mapId)) {
+    mapDefinitions.push(pass83.mapDefinition);
+  }
+  const motherMap = mapDefinitions.find(map => map.id === pass83.mapId);
+  if (motherMap) {
+    motherMap.links = ["shatteredDistrict", "orbitalHighway"];
+    motherMap.planetX = 94;
+    motherMap.planetY = 68;
+  }
+  ["shatteredDistrict", "orbitalHighway"].forEach(mapId => {
+    const map = mapDefinitions.find(item => item.id === mapId);
+    if (map && !map.links.includes(pass83.mapId)) map.links.push(pass83.mapId);
+  });
+
+  const campaignMode = modeDefinitions.find(mode => mode.id === "campaign");
+  if (campaignMode) {
+    campaignMode.text = "Finite story campaign with eight unique battlefields. Every mission has its own route, mechanic and tactical lesson, ending with the Mother Nest brood-heart operation.";
+  }
+
+  const spawnEnemyBefore83Final = spawnEnemy;
+  spawnEnemy = function spawnEnemyPass83Final(type, routeIndex = 0) {
+    if (currentMap()?.id === pass83.mapId && type === "motherBeast") {
+      pass83.spawnBoss();
+      return;
+    }
+    spawnEnemyBefore83Final(type, routeIndex);
+  };
+
+  const startWaveBefore83Final = startWave;
+  startWave = function startWavePass83Final() {
+    if (currentMap()?.id === pass83.mapId && state.runMode === "campaign") {
+      pass83.startCampaignWave();
+      return;
+    }
+    startWaveBefore83Final();
+  };
+
+  const previewWaveGroupsBefore83Final = previewWaveGroups;
+  previewWaveGroups = function previewWaveGroupsPass83Final() {
+    if (currentMap()?.id === pass83.mapId && state.runMode === "campaign") {
+      const offset = state.runningWave ? 1 : 0;
+      return pass83.groupsForWave(Math.min(currentMap().wavesToWin - 1, state.wave + offset));
+    }
+    return previewWaveGroupsBefore83Final();
+  };
+
+  const wavesUntilBossBefore83Final = wavesUntilBoss;
+  wavesUntilBoss = function wavesUntilBossPass83Final() {
+    if (currentMap()?.id !== pass83.mapId || state.runMode !== "campaign") return wavesUntilBossBefore83Final();
+    const start = state.runningWave ? state.wave + 1 : state.wave;
+    return Math.max(0, currentMap().wavesToWin - start);
+  };
+
+  const buildCampaignMapBefore83Final = buildCampaignMapV2;
+  buildCampaignMapV2 = function buildCampaignMapV2Pass83Final() {
+    buildCampaignMapBefore83Final();
+    if (!state.campaignBriefingOpen || currentMap()?.id !== pass83.mapId) return;
+    const map = currentMap();
+    const difficulty = currentDifficulty();
+    const missionNumber = Math.max(1, mapDefinitions.findIndex(item => item.id === pass83.mapId) + 1);
+    ui.campaignKicker.textContent = `Final Chapter - The Brood Heart | Mission ${missionNumber}/${mapDefinitions.length}`;
+    ui.campaignMapText.innerHTML = `
+      <span><b>Mission length:</b> ${map.wavesToWin} waves plus the Colossus phase | approximately 26-31 min</span>
+      <span><b>Difficulty:</b> fixed sector rating x${(map.difficulty * difficulty.multiplier).toFixed(2)}</span>
+      <span><b>Biome:</b> ${map.biome}</span>
+      <span><b>Route:</b> ${map.terrain}</span>
+      <span><b>Threats:</b> ${map.threats}</span>
+      <span class="campaign-mechanic"><b>Primary objective:</b> ${map.mechanicText}</span>
+      <span class="campaign-mechanic"><b>Final boss:</b> After wave ${map.wavesToWin}, the central cocoon hatches a Colossus that ignores the road, crushes towers in its direct corridor and causes immediate defeat if it reaches the reactor.</span>
+      <span><b>Recommended systems:</b> Area damage, Sniper boss pressure, anti-air coverage and saved active abilities.</span>
+      <span><b>Mission reward:</b> ${map.reward}.</span>
+    `;
+  };
+
+  const buildMapListBefore83Final = buildMapList;
+  buildMapList = function buildMapListPass83Final() {
+    buildMapListBefore83Final();
+    if (state.runMode === "campaign") {
+      ui.selectedMapKicker.textContent = "Story Campaign";
+      ui.selectedMapName.textContent = "Planetary Liberation";
+      ui.selectedMapReward.textContent = `${mapDefinitions.length} unique story missions. Mother Nest combines spawning-window objectives, a final direct-path Colossus and a scaling Endless cocoon.`;
+    }
+  };
+
+  state.campaignCamera.fitted = false;
+  if (state.screen === "campaign") buildCampaignMapV2();
+  else if (state.screen === "menu") {
+    buildModeList();
+    buildDifficultyList();
+    buildMapList();
+  }
+})();
+
+/* === Pass 84: Mother Nest wave binding and exposed-core attack cycle === */
+(() => {
+  const pass83 = globalThis.__bioCorePass83;
+  if (!pass83?.startCampaignWave || !ui.startWave) return;
+
+  function startMotherWaveFromHud84(event) {
+    if (currentMap()?.id !== pass83.mapId || state.runMode !== "campaign") return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    pass83.startCampaignWave();
+  }
+
+  ui.startWave.addEventListener("click", startMotherWaveFromHud84, { capture: true });
+
+  globalThis.__bioCorePass84 = {
+    version: 84,
+    mapId: pass83.mapId,
+    waveButtonUsesCurrentMotherLogic: true,
+    statusPanelRemoved: true,
+    nestAttackRule: "open-during-spawn-only"
+  };
+})();
+
+/* === Pass 85: central cocoon colossus and Endless brood escalation === */
+(() => {
+  const pass83 = globalThis.__bioCorePass83;
+  if (!pass83?.ensureState || !pass83?.livingNests) return;
+
+  const MOTHER_MAP_ID_85 = pass83.mapId;
+  const CENTRAL_COCOON_85 = { x: 704, y: 404 };
+  const CENTRAL_JOIN_PROGRESS_85 = 0.54;
+  const COLOSSUS_HATCH_DURATION_87 = 4.8;
+  const COLOSSUS_SPEED_DIVISOR_87 = 3;
+
+  enemyDefinitions.motherColossus85 = {
+    name: "Mother Colossus",
+    shape: "titan",
+    radius: 66,
+    hp: 2600,
+    speed: 0,
+    reward: 180,
+    color: "#873659",
+    accent: "#ff809f",
+    damage: 100,
+    armor: 0.12,
+    boss: true,
+    large: true,
+    phases: true,
+    description: "Final central-cocoon organism that ignores roads, crushes towers and walks directly to the reactor."
+  };
+
+  function onMotherMap85() {
+    return currentMap()?.id === MOTHER_MAP_ID_85;
+  }
+
+  function ensureMotherState85() {
+    if (!onMotherMap85()) return null;
+    const mother = pass83.ensureState();
+    if (!mother) return null;
+    mother.centralEggHatched85 = Boolean(mother.centralEggHatched85);
+    mother.finalBossSpawned85 = Boolean(mother.finalBossSpawned85);
+    mother.finalBossDefeated85 = Boolean(mother.finalBossDefeated85);
+    mother.finalBoss85 = mother.finalBoss85 || null;
+    mother.hatchFxTimer85 = Math.max(0, mother.hatchFxTimer85 || 0);
+    mother.hatchFxTotal85 = Math.max(0.01, mother.hatchFxTotal85 || 2.4);
+    mother.crushMarks85 = Array.isArray(mother.crushMarks85) ? mother.crushMarks85 : [];
+    if (!mother.centralBrood85) {
+      mother.centralBrood85 = { active: false, timer: 4.5, serial: 0, lastCount: 0, lastScale: 1 };
+    }
+    return mother;
+  }
+
+  function endlessBroodPlan85(waveIndex = state.wave) {
+    const waveNumber = Math.max(1, Math.floor(waveIndex) + 1);
+    const types = ["rush", "breaker", "courier"];
+    if (waveNumber >= 4) types.push("van", "burrower");
+    if (waveNumber >= 7) types.push("shield", "skyWasp");
+    if (waveNumber >= 12) types.push("skyManta");
+    return {
+      waveNumber,
+      types,
+      count: Math.min(22, 3 + Math.floor((waveNumber - 1) * 0.45)),
+      interval: Math.max(5.8, 13.5 - waveNumber * 0.22),
+      healthScale: 1 + waveNumber * 0.018,
+      speedScale: 1 + Math.min(0.32, waveNumber * 0.009),
+      damageScale: 1 + waveNumber * 0.02,
+      armorBonus: Math.min(0.16, waveNumber * 0.004)
+    };
+  }
+
+  function spawnCentralBroodEnemy85(type, plan, memberIndex, serial) {
+    const beforeCount = state.enemies.length;
+    spawnEnemy(type, 0);
+    const enemy = state.enemies.length > beforeCount ? state.enemies[state.enemies.length - 1] : null;
+    if (!enemy || enemy.motherSpecial83) return null;
+
+    enemy.maxHp = Math.max(1, Math.round(enemy.maxHp * plan.healthScale));
+    enemy.hp = enemy.maxHp;
+    enemy.speed *= plan.speedScale;
+    enemy.damage = Math.max(1, Math.round(enemy.damage * plan.damageScale));
+    enemy.armor = Math.min(0.48, (enemy.armor || 0) + plan.armorBonus);
+    enemy.progress = CENTRAL_JOIN_PROGRESS_85;
+    enemy.routeIndex = 0;
+    enemy.pos = { ...CENTRAL_COCOON_85 };
+    enemy.motherCentralBrood85 = true;
+    enemy.motherCentralBroodSerial85 = serial;
+    enemy.centralIngressDuration85 = 0.9 + (memberIndex % 5) * 0.08;
+    enemy.centralIngressTimer85 = enemy.centralIngressDuration85;
+    enemy.centralIngressStart85 = { ...CENTRAL_COCOON_85 };
+    enemy.centralIngressTarget85 = samplePath(CENTRAL_JOIN_PROGRESS_85, 0);
+    return enemy;
+  }
+
+  function spawnEndlessCentralBrood85(force = false) {
+    if (!onMotherMap85() || state.runMode !== "endless" || state.runEnded) return [];
+    const mother = ensureMotherState85();
+    if (!mother || (!force && (!state.runningWave || pass83.livingNests().length > 0))) return [];
+
+    const brood = mother.centralBrood85;
+    const plan = endlessBroodPlan85(state.wave);
+    const serial = brood.serial++;
+    const spawned = [];
+    for (let index = 0; index < plan.count; index += 1) {
+      const type = plan.types[(serial * 3 + index * 5 + plan.waveNumber) % plan.types.length];
+      const enemy = spawnCentralBroodEnemy85(type, plan, index, serial);
+      if (enemy) spawned.push(enemy);
+    }
+
+    brood.active = true;
+    brood.lastCount = spawned.length;
+    brood.lastScale = plan.healthScale;
+    brood.timer = plan.interval + Math.random() * 1.6;
+    mother.hatchFxTimer85 = 1.35;
+    mother.hatchFxTotal85 = 1.35;
+    mother.status = `Central cocoon released ${spawned.length} scaled creatures`;
+    mother.statusTimer = 3;
+    pushBattleLog("Central cocoon eruption", `+${spawned.length} WAVE ${plan.waveNumber} CREATURES`, "danger");
+    return spawned;
+  }
+
+  function activateEndlessCocoon85() {
+    const mother = ensureMotherState85();
+    if (!mother || state.runMode !== "endless" || pass83.livingNests().length > 0) return false;
+    const brood = mother.centralBrood85;
+    if (brood.active) return true;
+    brood.active = true;
+    brood.timer = Math.min(4.5, Math.max(2.5, brood.timer || 4.5));
+    mother.status = "All peripheral nests destroyed - central cocoon is spawning";
+    mother.statusTimer = 5;
+    pushBattleLog("Central cocoon activated", "RECURRING BROODS", "danger");
+    return true;
+  }
+
+  function updateEndlessCocoon85(dt) {
+    if (state.runMode !== "endless") return;
+    const mother = ensureMotherState85();
+    if (!mother) return;
+    if (pass83.livingNests().length > 0) {
+      mother.centralBrood85.active = false;
+      return;
+    }
+    activateEndlessCocoon85();
+    if (!state.runningWave) return;
+    const brood = mother.centralBrood85;
+    brood.timer -= dt;
+    if (brood.timer <= 0) {
+      const activeEnemyCount = state.enemies.filter(enemy => !enemy.motherSpecial83).length;
+      if (activeEnemyCount < 125) spawnEndlessCentralBrood85();
+      else brood.timer = 0.8;
+    }
+  }
+
+  function spawnCampaignColossus85() {
+    if (!onMotherMap85() || state.runMode !== "campaign" || state.runEnded) return null;
+    const mother = ensureMotherState85();
+    if (!mother || mother.finalBossSpawned85) return mother?.finalBoss85 || null;
+
+    const definition = enemyDefinitions.motherColossus85;
+    const livingStacks = pass83.livingNests().length;
+    const difficultyScale = currentMap().difficulty * currentDifficulty().multiplier;
+    const maxHp = Math.round(definition.hp * difficultyScale * (1 + livingStacks * 0.13));
+    const target = { ...activeBasePoint() };
+    const boss = {
+      ...definition,
+      type: "motherColossus85",
+      hp: maxHp,
+      maxHp,
+      speed: 0,
+      armor: Math.min(0.28, definition.armor + livingStacks * 0.025),
+      progress: 0.54,
+      slowTimer: 0,
+      slowMultiplier: 1,
+      freezeTimer: 0,
+      freezeCooldown: 0,
+      phaseTimer: 0,
+      splitDepth: 0,
+      routeIndex: 0,
+      pos: { ...CENTRAL_COCOON_85 },
+      underground: false,
+      motherColossus85: true,
+      directProgress85: 0,
+      directSpeed85: (42 + livingStacks * 2.5) / COLOSSUS_SPEED_DIVISOR_87,
+      baseDirectSpeed85: 42 + livingStacks * 2.5,
+      directStart85: { ...CENTRAL_COCOON_85 },
+      directTarget85: target,
+      directAngle85: Math.atan2(target.y - CENTRAL_COCOON_85.y, target.x - CENTRAL_COCOON_85.x),
+      crushFlash85: 0,
+      survivingNestStacks85: livingStacks,
+      emerging87: true,
+      hatchTimer87: COLOSSUS_HATCH_DURATION_87,
+      hatchDuration87: COLOSSUS_HATCH_DURATION_87,
+      hatchProgress87: 0
+    };
+
+    state.enemies.push(boss);
+    state.spawnQueue = [];
+    state.runningWave = true;
+    state.autoStartTimer = 0;
+    ui.startWave.disabled = true;
+    mother.centralEggHatched85 = true;
+    mother.finalBossSpawned85 = true;
+    mother.finalBossDefeated85 = false;
+    mother.finalBoss85 = boss;
+    mother.hatchFxTimer85 = COLOSSUS_HATCH_DURATION_87;
+    mother.hatchFxTotal85 = COLOSSUS_HATCH_DURATION_87;
+    mother.status = "The central egg is cracking - Colossus emergence detected";
+    mother.statusTimer = 6;
+    pushBattleLog("CENTRAL EGG RUPTURING", `${livingStacks} MUTATIONS - HATCHING`, "danger");
+    syncUI();
+    return boss;
+  }
+
+  function pointSegmentDistance85(point, from, to) {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const lengthSquared = dx * dx + dy * dy;
+    if (lengthSquared < 0.001) return distance(point, from);
+    const t = clamp(((point.x - from.x) * dx + (point.y - from.y) * dy) / lengthSquared, 0, 1);
+    return Math.hypot(point.x - (from.x + dx * t), point.y - (from.y + dy * t));
+  }
+
+  function crushTowersAlongSegment85(boss, from, to) {
+    const mother = ensureMotherState85();
+    if (!mother || !state.towers.length) return [];
+    const crushed = state.towers.filter(tower => pointSegmentDistance85(tower, from, to) <= boss.radius + 24);
+    if (!crushed.length) return [];
+    const crushedSet = new Set(crushed);
+    state.towers = state.towers.filter(tower => !crushedSet.has(tower));
+    crushed.forEach(tower => {
+      mother.crushMarks85.push({ x: tower.x, y: tower.y, timer: 4.5, total: 4.5 });
+    });
+    if (state.selectedPlacedTower && crushedSet.has(state.selectedPlacedTower)) {
+      state.selectedPlacedTower = null;
+      clearInspector();
+    }
+    boss.crushFlash85 = 0.7;
+    pushBattleLog("Colossus crushed defenses", `${crushed.length} TOWER${crushed.length === 1 ? "" : "S"} DESTROYED`, "danger");
+    buildTowerBar();
+    return crushed;
+  }
+
+  function markColossusDefeated85(boss) {
+    const mother = ensureMotherState85();
+    if (!mother || mother.finalBossDefeated85) return;
+    mother.finalBossDefeated85 = true;
+    mother.status = "Mother Colossus destroyed - central organism collapsing";
+    mother.statusTimer = 8;
+    mother.hatchFxTimer85 = 1.8;
+    mother.hatchFxTotal85 = 1.8;
+    boss.hp = 0;
+    pushBattleLog("Mother Colossus destroyed", "FINAL THREAT ELIMINATED", "core");
+  }
+
+  function updateCampaignColossus85(boss, dt, previousDirectPos = null) {
+    if (!boss || boss.hp <= 0 || state.runEnded) return;
+    if (boss.emerging87) {
+      const mother = ensureMotherState85();
+      boss.hatchTimer87 = Math.max(0, (boss.hatchTimer87 || 0) - dt);
+      boss.hatchProgress87 = clamp(
+        1 - boss.hatchTimer87 / Math.max(0.01, boss.hatchDuration87 || COLOSSUS_HATCH_DURATION_87),
+        0,
+        1
+      );
+      boss.pos = { ...CENTRAL_COCOON_85 };
+      boss.progress = CENTRAL_JOIN_PROGRESS_85;
+      boss.phaseTimer += dt;
+      boss.crushFlash85 = 0;
+      if (boss.hatchTimer87 <= 0) {
+        boss.emerging87 = false;
+        boss.hatchProgress87 = 1;
+        if (mother) {
+          mother.status = `Mother Colossus emerged with ${boss.survivingNestStacks85 || 0} nest mutations`;
+          mother.statusTimer = 6;
+        }
+        pushBattleLog(
+          "MOTHER COLOSSUS EMERGED",
+          `${boss.survivingNestStacks85 || 0} MUTATIONS - DIRECT BREACH`,
+          "danger"
+        );
+      }
+      return;
+    }
+    const movementMultiplier = (boss.freezeTimer || 0) > 0 ? 0 : Math.max(0.2, boss.slowMultiplier || 1);
+    const phaseSpeed = boss.hp < boss.maxHp * 0.5 ? 1.16 : 1;
+    const totalDistance = Math.max(1, distance(boss.directStart85, boss.directTarget85));
+    const previousPos = previousDirectPos ? { ...previousDirectPos } : { ...boss.pos };
+    boss.directProgress85 = clamp(
+      boss.directProgress85 + boss.directSpeed85 * movementMultiplier * phaseSpeed * dt / totalDistance,
+      0,
+      1
+    );
+    boss.pos = {
+      x: lerp(boss.directStart85.x, boss.directTarget85.x, boss.directProgress85),
+      y: lerp(boss.directStart85.y, boss.directTarget85.y, boss.directProgress85)
+    };
+    boss.progress = Math.min(0.985, 0.54 + boss.directProgress85 * 0.445);
+    boss.phaseTimer += dt;
+    boss.crushFlash85 = Math.max(0, (boss.crushFlash85 || 0) - dt);
+    crushTowersAlongSegment85(boss, previousPos, boss.pos);
+
+    if (boss.directProgress85 >= 1) {
+      state.stability = 0;
+      state.baseHitPulse = 1.4;
+      const index = state.enemies.indexOf(boss);
+      if (index >= 0) state.enemies.splice(index, 1);
+      const mother = ensureMotherState85();
+      if (mother) mother.finalBossReachedBase85 = true;
+      pushBattleLog("Mother Colossus reached reactor", "TOTAL BREACH", "danger");
+      completeRun(false);
+    }
+  }
+
+  function updateCentralIngress85(enemy, dt) {
+    if (!enemy || enemy.hp <= 0 || (enemy.centralIngressTimer85 || 0) <= 0) return;
+    enemy.centralIngressTimer85 = Math.max(0, enemy.centralIngressTimer85 - dt);
+    const progress = 1 - enemy.centralIngressTimer85 / Math.max(0.01, enemy.centralIngressDuration85);
+    const eased = 1 - Math.pow(1 - clamp(progress, 0, 1), 2);
+    enemy.pos = {
+      x: lerp(enemy.centralIngressStart85.x, enemy.centralIngressTarget85.x, eased),
+      y: lerp(enemy.centralIngressStart85.y, enemy.centralIngressTarget85.y, eased)
+    };
+    if (enemy.centralIngressTimer85 <= 0) enemy.pos = { ...enemy.centralIngressTarget85 };
+  }
+
+  const updateEnemiesBefore85 = updateEnemies;
+  updateEnemies = function updateEnemiesPass85(dt) {
+    if (!onMotherMap85()) {
+      updateEnemiesBefore85(dt);
+      return;
+    }
+
+    const mother = ensureMotherState85();
+    const boss = mother?.finalBoss85;
+    const bossWasPresent = Boolean(boss && state.enemies.includes(boss));
+    const previousBossPos = bossWasPresent ? { ...boss.pos } : null;
+    if (bossWasPresent) boss.speed = 0;
+
+    const ingressEnemies = state.enemies.filter(enemy => enemy.motherCentralBrood85 && (enemy.centralIngressTimer85 || 0) > 0);
+    ingressEnemies.forEach(enemy => {
+      enemy.centralIngressSpeed85 = enemy.speed;
+      enemy.speed = 0;
+    });
+
+    updateEnemiesBefore85(dt);
+
+    ingressEnemies.forEach(enemy => {
+      if (enemy.hp <= 0 || !state.enemies.includes(enemy)) return;
+      enemy.speed = enemy.centralIngressSpeed85 || enemy.speed;
+      updateCentralIngress85(enemy, dt);
+    });
+
+    if (!bossWasPresent) return;
+    if (boss.hp <= 0 || !state.enemies.includes(boss)) {
+      markColossusDefeated85(boss);
+      return;
+    }
+    updateCampaignColossus85(boss, dt, previousBossPos);
+  };
+
+  const completeWaveBefore85 = completeWave;
+  completeWave = function completeWavePass85() {
+    if (
+      onMotherMap85() &&
+      state.runMode === "campaign" &&
+      !state.runEnded &&
+      state.wave === currentMap().wavesToWin - 1
+    ) {
+      const mother = ensureMotherState85();
+      if (!mother.finalBossSpawned85) {
+        spawnCampaignColossus85();
+        return;
+      }
+      if (!mother.finalBossDefeated85) {
+        state.runningWave = true;
+        ui.startWave.disabled = true;
+        return;
+      }
+    }
+    completeWaveBefore85();
+  };
+
+  function drawCrushMark85(mark) {
+    const life = clamp(mark.timer / mark.total, 0, 1);
+    context.save();
+    context.globalAlpha = life * 0.72;
+    context.translate(mark.x, mark.y);
+    context.fillStyle = "rgba(8,5,10,0.76)";
+    context.beginPath();
+    context.arc(0, 0, 30, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = "rgba(255,91,126,0.68)";
+    context.lineWidth = 2;
+    for (let index = 0; index < 8; index += 1) {
+      const angle = index / 8 * Math.PI * 2;
+      context.beginPath();
+      context.moveTo(Math.cos(angle) * 4, Math.sin(angle) * 4);
+      context.lineTo(Math.cos(angle + 0.18) * 19, Math.sin(angle + 0.18) * 19);
+      context.lineTo(Math.cos(angle - 0.08) * 31, Math.sin(angle - 0.08) * 31);
+      context.stroke();
+    }
+    context.restore();
+  }
+
+  function drawColossusCorridor85(boss) {
+    if (!boss || boss.hp <= 0) return;
+    context.save();
+    context.setLineDash([18, 15]);
+    context.strokeStyle = "rgba(255,83,122,0.24)";
+    context.lineWidth = boss.radius * 2 + 50;
+    context.beginPath();
+    context.moveTo(boss.directStart85.x, boss.directStart85.y);
+    context.lineTo(boss.directTarget85.x, boss.directTarget85.y);
+    context.stroke();
+    context.strokeStyle = "rgba(255,152,176,0.62)";
+    context.lineWidth = 3;
+    context.stroke();
+    context.setLineDash([]);
+    context.restore();
+  }
+
+  const drawPathBefore85 = drawPath;
+  drawPath = function drawPathPass85() {
+    drawPathBefore85();
+    if (!onMotherMap85()) return;
+    const mother = ensureMotherState85();
+    if (mother.finalBoss85 && !mother.finalBossDefeated85) drawColossusCorridor85(mother.finalBoss85);
+    mother.crushMarks85.forEach(drawCrushMark85);
+  };
+
+  function drawHatchPulse85(mother) {
+    if (!mother || mother.hatchFxTimer85 <= 0) return;
+    const life = clamp(mother.hatchFxTimer85 / mother.hatchFxTotal85, 0, 1);
+    const progress = 1 - life;
+    context.save();
+    context.translate(CENTRAL_COCOON_85.x, CENTRAL_COCOON_85.y);
+    context.globalCompositeOperation = "screen";
+    for (let ring = 0; ring < 4; ring += 1) {
+      const radius = 44 + progress * 180 + ring * 22;
+      context.strokeStyle = `rgba(255,94,148,${life * (0.58 - ring * 0.1)})`;
+      context.lineWidth = 5 - ring * 0.7;
+      context.beginPath();
+      context.arc(0, 0, radius, 0, Math.PI * 2);
+      context.stroke();
+    }
+    context.restore();
+  }
+
+  function drawHatchingCocoon85(mother, boss) {
+    if (!mother || !boss?.emerging87) return;
+    const progress = clamp(
+      boss.hatchProgress87 ?? 1 - (boss.hatchTimer87 || 0) / Math.max(0.01, boss.hatchDuration87 || COLOSSUS_HATCH_DURATION_87),
+      0,
+      1
+    );
+    const crackProgress = clamp(progress / 0.34, 0, 1);
+    const rawOpen = clamp((progress - 0.24) / 0.5, 0, 1);
+    const openProgress = 1 - Math.pow(1 - rawOpen, 3);
+    const shellFade = 1 - clamp((progress - 0.8) / 0.2, 0, 1);
+    const shakeIntensity = globalThis.__bioCoreOptions139?.get("screenShake") ?? 0.72;
+    const shake = Math.sin(performance.now() * (0.018 + crackProgress * 0.025)) * crackProgress * (1 - openProgress) * 7 * shakeIntensity;
+    const lift = Math.sin(performance.now() * 0.011) * 2.5 * (1 - openProgress);
+
+    context.save();
+    context.translate(CENTRAL_COCOON_85.x + shake, CENTRAL_COCOON_85.y + lift);
+
+    const glow = context.createRadialGradient(0, 0, 8, 0, 0, 132);
+    glow.addColorStop(0, `rgba(255,225,230,${0.22 + openProgress * 0.42})`);
+    glow.addColorStop(0.36, `rgba(255,94,148,${0.2 + openProgress * 0.26})`);
+    glow.addColorStop(1, "rgba(123,35,83,0)");
+    context.fillStyle = glow;
+    context.beginPath();
+    context.arc(0, 0, 132, 0, Math.PI * 2);
+    context.fill();
+
+    const drawHalf = side => {
+      context.save();
+      context.globalAlpha = shellFade;
+      context.translate(side * openProgress * 76, -openProgress * 14);
+      context.rotate(side * openProgress * 0.46);
+      const shell = context.createRadialGradient(-side * 22, -34, 6, 0, 0, 112);
+      shell.addColorStop(0, "rgba(222,119,159,0.98)");
+      shell.addColorStop(0.46, "rgba(126,48,91,0.99)");
+      shell.addColorStop(1, "rgba(42,20,39,1)");
+      context.fillStyle = shell;
+      context.beginPath();
+      context.moveTo(0, -69);
+      context.bezierCurveTo(side * 58, -74, side * 98, -39, side * 95, 4);
+      context.bezierCurveTo(side * 92, 47, side * 54, 72, 0, 68);
+      context.lineTo(side * 14, 49);
+      context.lineTo(side * -7, 31);
+      context.lineTo(side * 12, 13);
+      context.lineTo(side * -7, -6);
+      context.lineTo(side * 13, -24);
+      context.lineTo(side * -5, -42);
+      context.closePath();
+      context.fill();
+      context.strokeStyle = "rgba(255,155,187,0.55)";
+      context.lineWidth = 3;
+      context.stroke();
+
+      context.strokeStyle = `rgba(255,180,202,${0.18 + crackProgress * 0.34})`;
+      context.lineWidth = 2;
+      for (let index = 0; index < 4; index += 1) {
+        const y = -43 + index * 28;
+        context.beginPath();
+        context.moveTo(side * 12, y);
+        context.quadraticCurveTo(side * (42 + index * 5), y - 15, side * (76 + index * 3), y + 8);
+        context.stroke();
+      }
+      context.restore();
+    };
+
+    drawHalf(-1);
+    drawHalf(1);
+
+    context.globalAlpha = (1 - openProgress) * crackProgress;
+    context.strokeStyle = "rgba(255,226,232,0.96)";
+    context.lineWidth = 3;
+    context.shadowColor = "rgba(255,99,153,0.92)";
+    context.shadowBlur = 14;
+    context.beginPath();
+    context.moveTo(0, -58);
+    context.lineTo(-10, -40);
+    context.lineTo(8, -23);
+    context.lineTo(-9, -5);
+    context.lineTo(11, 14);
+    context.lineTo(-7, 32);
+    context.lineTo(2, 54);
+    context.stroke();
+    context.shadowBlur = 0;
+
+    const strandAlpha = Math.sin(clamp((progress - 0.28) / 0.66, 0, 1) * Math.PI);
+    context.globalAlpha = strandAlpha * 0.72;
+    context.strokeStyle = "rgba(255,119,165,0.86)";
+    context.lineWidth = 4;
+    for (let index = -2; index <= 2; index += 1) {
+      context.beginPath();
+      context.moveTo(index * 12, -42 + Math.abs(index) * 9);
+      context.quadraticCurveTo(index * 25, -10, index * 19, 30 + Math.abs(index) * 5);
+      context.stroke();
+    }
+
+    const particleProgress = clamp((progress - 0.26) / 0.7, 0, 1);
+    context.globalAlpha = Math.sin(particleProgress * Math.PI) * 0.88;
+    for (let index = 0; index < 16; index += 1) {
+      const angle = index / 16 * Math.PI * 2 + 0.24;
+      const radius = 52 + particleProgress * (72 + index % 4 * 11);
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius * 0.68 - particleProgress * 18;
+      context.fillStyle = index % 3 === 0 ? "#ffd2df" : index % 2 ? "#c95b91" : "#713052";
+      context.beginPath();
+      context.arc(x, y, 2.5 + index % 3, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.restore();
+
+    context.save();
+    context.fillStyle = "rgba(7,6,11,0.93)";
+    context.beginPath();
+    context.roundRect(CENTRAL_COCOON_85.x - 116, CENTRAL_COCOON_85.y + 126, 232, 29, 9);
+    context.fill();
+    context.strokeStyle = "rgba(255,113,159,0.62)";
+    context.lineWidth = 2;
+    context.stroke();
+    context.fillStyle = "rgba(255,221,230,0.98)";
+    context.font = "800 10px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    const phaseLabel = progress < 0.34 ? "CENTRAL EGG CRACKING" : "MOTHER COLOSSUS EMERGING";
+    context.fillText(`${phaseLabel} - ${Math.max(0, boss.hatchTimer87 || 0).toFixed(1)}s`, CENTRAL_COCOON_85.x, CENTRAL_COCOON_85.y + 141);
+    context.restore();
+  }
+
+  function drawMotherColossus85(boss) {
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.007 + boss.phaseTimer * 2);
+    const stride = Math.sin(performance.now() * 0.006 + boss.directProgress85 * 40);
+    const hatchProgress = boss.emerging87 ? clamp(boss.hatchProgress87 || 0, 0, 1) : 1;
+    const rawRise = boss.emerging87 ? clamp((hatchProgress - 0.23) / 0.64, 0, 1) : 1;
+    const riseProgress = 1 - Math.pow(1 - rawRise, 3);
+    const revealAlpha = boss.emerging87 ? clamp((hatchProgress - 0.18) / 0.3, 0, 1) : 1;
+    context.save();
+    context.translate(boss.pos.x, boss.pos.y + (1 - riseProgress) * 72);
+    context.rotate(boss.directAngle85);
+    context.scale(0.58 + riseProgress * 0.42, 0.36 + riseProgress * 0.64);
+    context.globalAlpha = revealAlpha;
+
+    context.fillStyle = "rgba(4,3,7,0.58)";
+    context.beginPath();
+    context.ellipse(-4, 32, 92, 34, 0, 0, Math.PI * 2);
+    context.fill();
+
+    for (let index = 0; index < 6; index += 1) {
+      const side = index % 2 ? 1 : -1;
+      const row = Math.floor(index / 2) - 1;
+      const step = stride * side * (8 + Math.abs(row) * 2);
+      context.strokeStyle = index % 2 ? "#54213f" : "#6c2949";
+      context.lineWidth = 17 - Math.abs(row) * 2;
+      context.lineCap = "round";
+      context.beginPath();
+      context.moveTo(row * 24 - 4, side * 28);
+      context.quadraticCurveTo(row * 30 + step, side * 68, row * 46 + step, side * 91);
+      context.stroke();
+      context.strokeStyle = "rgba(255,123,159,0.24)";
+      context.lineWidth = 3;
+      context.stroke();
+    }
+
+    const aura = context.createRadialGradient(-24, -22, 8, 0, 0, 112);
+    aura.addColorStop(0, `rgba(255,112,154,${0.28 + pulse * 0.12})`);
+    aura.addColorStop(1, "rgba(117,34,78,0)");
+    context.fillStyle = aura;
+    context.beginPath();
+    context.arc(0, 0, 112, 0, Math.PI * 2);
+    context.fill();
+
+    const body = context.createRadialGradient(-28, -32, 4, 0, 0, 86);
+    body.addColorStop(0, "rgba(255,193,207,0.98)");
+    body.addColorStop(0.18, `rgba(208,72,122,${0.9 + pulse * 0.08})`);
+    body.addColorStop(0.62, "rgba(112,36,79,0.98)");
+    body.addColorStop(1, "rgba(32,13,31,1)");
+    context.fillStyle = body;
+    context.beginPath();
+    context.ellipse(0, -4, 78 + pulse * 3, 60 + pulse * 2, 0, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = boss.crushFlash85 > 0 ? "rgba(255,238,225,0.96)" : "rgba(255,132,169,0.54)";
+    context.lineWidth = boss.crushFlash85 > 0 ? 6 : 4;
+    context.stroke();
+
+    for (let index = -2; index <= 2; index += 1) {
+      context.fillStyle = "rgba(238,210,216,0.94)";
+      context.beginPath();
+      context.moveTo(54, index * 18 - 7);
+      context.lineTo(88 + Math.abs(index) * 6, index * 18);
+      context.lineTo(54, index * 18 + 8);
+      context.closePath();
+      context.fill();
+    }
+
+    context.fillStyle = "rgba(255,230,234,0.96)";
+    context.beginPath();
+    context.ellipse(26, -21, 9, 5, 0.1, 0, Math.PI * 2);
+    context.ellipse(28, 13, 9, 5, -0.1, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "rgba(28,5,21,0.98)";
+    context.beginPath();
+    context.arc(29, -21, 3, 0, Math.PI * 2);
+    context.arc(31, 13, 3, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+
+    if (boss.emerging87) return;
+    const width = 270;
+    const ratio = clamp(boss.hp / Math.max(1, boss.maxHp), 0, 1);
+    const x = boss.pos.x - width * 0.5;
+    const y = boss.pos.y - boss.radius - 38;
+    context.fillStyle = "rgba(4,5,9,0.92)";
+    context.fillRect(x, y, width, 11);
+    context.fillStyle = "#ff759c";
+    context.fillRect(x + 2, y + 2, (width - 4) * ratio, 7);
+    context.fillStyle = "rgba(255,225,234,0.98)";
+    context.font = "800 11px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "bottom";
+    context.fillText(`MOTHER COLOSSUS - ${Math.ceil(boss.hp)} HP - CRUSH PATH`, boss.pos.x, y - 5);
+  }
+
+  const drawEnemiesBefore85 = drawEnemies;
+  drawEnemies = function drawEnemiesPass85() {
+    if (!onMotherMap85()) {
+      drawEnemiesBefore85();
+      return;
+    }
+    const mother = ensureMotherState85();
+    const boss = mother?.finalBoss85;
+    if (!boss || boss.hp <= 0 || !state.enemies.includes(boss)) {
+      drawEnemiesBefore85();
+      drawHatchPulse85(mother);
+      return;
+    }
+    const originalEnemies = state.enemies;
+    state.enemies = originalEnemies.filter(enemy => enemy !== boss);
+    try {
+      drawEnemiesBefore85();
+    } finally {
+      state.enemies = originalEnemies;
+    }
+    drawHatchPulse85(mother);
+    drawHatchingCocoon85(mother, boss);
+    drawMotherColossus85(boss);
+  };
+
+  const updateBefore85 = update;
+  update = function updatePass85(delta) {
+    updateBefore85(delta);
+    if (!onMotherMap85() || state.screen !== "game" || state.runEnded || state.paused || state.baseOverlayOpen || isDraftOpen()) return;
+    const mother = ensureMotherState85();
+    const dt = delta * Math.max(1, state.speed || 1);
+    mother.hatchFxTimer85 = Math.max(0, mother.hatchFxTimer85 - dt);
+    mother.crushMarks85.forEach(mark => { mark.timer -= dt; });
+    mother.crushMarks85 = mother.crushMarks85.filter(mark => mark.timer > 0);
+    updateEndlessCocoon85(dt);
+  };
+
+  const resetRunBefore85 = resetRun;
+  resetRun = function resetRunPass85() {
+    resetRunBefore85();
+    ensureMotherState85();
+  };
+
+  globalThis.__bioCorePass85 = {
+    version: 85,
+    mapId: MOTHER_MAP_ID_85,
+    center: CENTRAL_COCOON_85,
+    ensureState: ensureMotherState85,
+    broodPlan: endlessBroodPlan85,
+    spawnEndlessBrood: spawnEndlessCentralBrood85,
+    activateEndlessCocoon: activateEndlessCocoon85,
+    spawnCampaignColossus: spawnCampaignColossus85,
+    crushTowers: crushTowersAlongSegment85,
+    updateColossus: updateCampaignColossus85
+  };
+})();
+
+/* === Pass 86: Orbital Highway Survivor campaign enemy count reduction === */
+(() => {
+  const ORBITAL_MAP_ID_86 = "orbitalHighway";
+  const CAMPAIGN_DIFFICULTY_ID_86 = difficultyDefinitions[0]?.id || "survivor";
+  const ENEMY_COUNT_DIVISOR_86 = 3;
+
+  function shouldReduceOrbitalCampaign86() {
+    return (
+      currentMap()?.id === ORBITAL_MAP_ID_86 &&
+      state.runMode === "campaign" &&
+      currentDifficulty().id === CAMPAIGN_DIFFICULTY_ID_86
+    );
+  }
+
+  function allocateThirdCounts86(counts) {
+    const normalized = counts.map(count => Math.max(0, Math.floor(Number(count) || 0)));
+    const activeCount = normalized.filter(count => count > 0).length;
+    const total = normalized.reduce((sum, count) => sum + count, 0);
+    if (total <= 0) return normalized.map(() => 0);
+
+    const target = Math.max(activeCount, Math.round(total / ENEMY_COUNT_DIVISOR_86));
+    const quotas = normalized.map(count => count > 0 ? 1 : 0);
+    let assigned = quotas.reduce((sum, count) => sum + count, 0);
+
+    while (assigned < target) {
+      let bestIndex = -1;
+      let bestDeficit = -Infinity;
+      normalized.forEach((count, index) => {
+        if (quotas[index] >= count) return;
+        const ideal = count / total * target;
+        const deficit = ideal - quotas[index];
+        if (deficit > bestDeficit) {
+          bestDeficit = deficit;
+          bestIndex = index;
+        }
+      });
+      if (bestIndex < 0) break;
+      quotas[bestIndex] += 1;
+      assigned += 1;
+    }
+
+    return quotas;
+  }
+
+  function reduceSpawnQueue86(queue) {
+    if (!Array.isArray(queue) || queue.length <= 1) return queue;
+
+    const buckets = new Map();
+    queue.forEach((spawn, index) => {
+      const key = spawn.type || `unknown-${index}`;
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(index);
+    });
+
+    const entries = [...buckets.values()];
+    const quotas = allocateThirdCounts86(entries.map(indices => indices.length));
+    const selectedIndices = new Set();
+
+    entries.forEach((indices, entryIndex) => {
+      const quota = quotas[entryIndex];
+      for (let slot = 0; slot < quota; slot += 1) {
+        const position = Math.min(
+          indices.length - 1,
+          Math.floor((slot + 0.5) * indices.length / quota)
+        );
+        selectedIndices.add(indices[position]);
+      }
+    });
+
+    return queue
+      .filter((_spawn, index) => selectedIndices.has(index))
+      .map(spawn => ({
+        ...spawn,
+        time: Math.max(0, (Number(spawn.time) || 0) / ENEMY_COUNT_DIVISOR_86)
+      }));
+  }
+
+  function reducePreviewGroups86(groups) {
+    if (!Array.isArray(groups) || groups.length === 0) return groups;
+    const quotas = allocateThirdCounts86(groups.map(group => group.count));
+    return groups.map((group, index) => ({
+      ...group,
+      count: quotas[index]
+    })).filter(group => group.count > 0);
+  }
+
+  const startWaveBefore86 = startWave;
+  startWave = function startWavePass86() {
+    const shouldReduce = shouldReduceOrbitalCampaign86();
+    const wasRunning = state.runningWave;
+    startWaveBefore86();
+    if (!shouldReduce || wasRunning || !state.runningWave) return;
+    state.spawnQueue = reduceSpawnQueue86(state.spawnQueue);
+    syncUI();
+  };
+
+  const previewWaveGroupsBefore86 = previewWaveGroups;
+  previewWaveGroups = function previewWaveGroupsPass86() {
+    const groups = previewWaveGroupsBefore86();
+    return shouldReduceOrbitalCampaign86() ? reducePreviewGroups86(groups) : groups;
+  };
+
+  function startOrbitalCampaignFromHud86(event) {
+    if (!shouldReduceOrbitalCampaign86()) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    startWave();
+  }
+
+  ui.startWave.addEventListener("click", startOrbitalCampaignFromHud86, { capture: true });
+
+  globalThis.__bioCorePass86 = {
+    version: 86,
+    mapId: ORBITAL_MAP_ID_86,
+    campaignDifficultyId: CAMPAIGN_DIFFICULTY_ID_86,
+    enemyCountDivisor: ENEMY_COUNT_DIVISOR_86,
+    allocateCounts: allocateThirdCounts86,
+    reduceQueue: reduceSpawnQueue86
+  };
+})();
+
+/* === Pass 87: staged Mother Colossus hatch and reduced movement speed === */
+(() => {
+  const canTowerTargetEnemyBefore87 = canTowerTargetEnemy;
+  canTowerTargetEnemy = function canTowerTargetEnemyPass87(definition, enemy) {
+    if (enemy?.motherColossus85 && enemy.emerging87) return false;
+    return canTowerTargetEnemyBefore87(definition, enemy);
+  };
+
+  const enemyDamageMultiplierBefore87 = enemyDamageMultiplier;
+  enemyDamageMultiplier = function enemyDamageMultiplierPass87(enemy, sourceTower = null) {
+    if (enemy?.motherColossus85 && enemy.emerging87) return 0;
+    return enemyDamageMultiplierBefore87(enemy, sourceTower);
+  };
+
+  globalThis.__bioCorePass87 = {
+    version: 87,
+    colossusSpeedDivisor: 3,
+    hatchDuration: 4.8,
+    emergenceInvulnerable: true
+  };
+})();
+
+/* === Pass 88: Reactor Ring battlefield and escalating multi-gate assaults === */
+(() => {
+  const REACTOR_RING_MAP_ID_88 = "reactorRing";
+  const REACTOR_RING_CENTER_88 = { x: 640, y: 360 };
+  const REACTOR_RING_RADIUS_88 = { x: 455, y: 285 };
+  const TAU_88 = Math.PI * 2;
+
+  function angle88(degrees) {
+    return degrees * Math.PI / 180;
+  }
+
+  function ellipsePoint88(degrees, scale = 1) {
+    const radians = angle88(degrees);
+    return {
+      x: REACTOR_RING_CENTER_88.x + Math.cos(radians) * REACTOR_RING_RADIUS_88.x * scale,
+      y: REACTOR_RING_CENTER_88.y + Math.sin(radians) * REACTOR_RING_RADIUS_88.y * scale
+    };
+  }
+
+  function cubicPoint88(p0, p1, p2, p3, t) {
+    const inverse = 1 - t;
+    const inverse2 = inverse * inverse;
+    const t2 = t * t;
+    return {
+      x: inverse2 * inverse * p0.x + 3 * inverse2 * t * p1.x + 3 * inverse * t2 * p2.x + t2 * t * p3.x,
+      y: inverse2 * inverse * p0.y + 3 * inverse2 * t * p1.y + 3 * inverse * t2 * p2.y + t2 * t * p3.y
+    };
+  }
+
+  function cubicRoute88(p0, p1, p2, p3, steps = 10) {
+    return Array.from({ length: steps + 1 }, (_value, index) =>
+      cubicPoint88(p0, p1, p2, p3, index / steps)
+    );
+  }
+
+  function ringArc88(startDegrees, endDegrees, steps = 18) {
+    return Array.from({ length: steps + 1 }, (_value, index) => {
+      const degrees = startDegrees + (endDegrees - startDegrees) * index / steps;
+      return ellipsePoint88(degrees);
+    });
+  }
+
+  function inwardSpiral88(startDegrees, endDegrees, steps = 14) {
+    const points = [];
+    for (let index = 0; index <= steps; index += 1) {
+      const progress = index / steps;
+      const eased = progress * progress * (3 - 2 * progress);
+      const degrees = startDegrees + (endDegrees - startDegrees) * eased;
+      const scale = 1 - eased * 0.82;
+      points.push(ellipsePoint88(degrees, scale));
+    }
+    points.push({ ...REACTOR_RING_CENTER_88 });
+    return points;
+  }
+
+  const REACTOR_RING_ENTRANCES_88 = [
+    {
+      id: "north",
+      label: "NORTH GATE",
+      shortLabel: "NORTH",
+      startDegrees: -90,
+      join: ellipsePoint88(-90),
+      entry: cubicRoute88(
+        { x: 640, y: -575 },
+        { x: 640, y: -340 },
+        { x: 640, y: -120 },
+        ellipsePoint88(-90),
+        11
+      ),
+      heading: Math.PI / 2,
+      labelPoint: { x: 740, y: 122 }
+    },
+    {
+      id: "southeast",
+      label: "SOUTHEAST GATE",
+      shortLabel: "SOUTHEAST",
+      startDegrees: 30,
+      join: ellipsePoint88(30),
+      entry: cubicRoute88(
+        { x: 1645, y: 710 },
+        { x: 1425, y: 686 },
+        { x: 1225, y: 605 },
+        ellipsePoint88(30),
+        11
+      ),
+      heading: Math.atan2(ellipsePoint88(30).y - 605, ellipsePoint88(30).x - 1225),
+      labelPoint: { x: 1090, y: 570 }
+    },
+    {
+      id: "southwest",
+      label: "SOUTHWEST GATE",
+      shortLabel: "SOUTHWEST",
+      startDegrees: 150,
+      join: ellipsePoint88(150),
+      entry: cubicRoute88(
+        { x: -510, y: 710 },
+        { x: -290, y: 686 },
+        { x: 55, y: 605 },
+        ellipsePoint88(150),
+        11
+      ),
+      heading: Math.atan2(ellipsePoint88(150).y - 605, ellipsePoint88(150).x - 55),
+      labelPoint: { x: 190, y: 570 }
+    },
+    {
+      id: "northeast",
+      label: "NORTHEAST GATE",
+      shortLabel: "NORTHEAST",
+      startDegrees: -30,
+      join: ellipsePoint88(-30),
+      entry: cubicRoute88(
+        { x: 1645, y: 10 },
+        { x: 1425, y: 34 },
+        { x: 1225, y: 115 },
+        ellipsePoint88(-30),
+        11
+      ),
+      heading: Math.atan2(ellipsePoint88(-30).y - 115, ellipsePoint88(-30).x - 1225),
+      labelPoint: { x: 1090, y: 150 }
+    }
+  ];
+
+  const REACTOR_RING_ROUTES_88 = REACTOR_RING_ENTRANCES_88.map(entrance => {
+    const ringEnd = entrance.startDegrees + 90;
+    const approachEnd = entrance.startDegrees + 145;
+    return [
+      ...entrance.entry.slice(0, -1),
+      ...ringArc88(entrance.startDegrees, ringEnd, 20),
+      ...inwardSpiral88(ringEnd, approachEnd, 16).slice(1)
+    ];
+  });
+
+  const REACTOR_RING_APPROACHES_88 = REACTOR_RING_ENTRANCES_88.map(entrance => {
+    const ringEnd = entrance.startDegrees + 90;
+    const approachEnd = entrance.startDegrees + 145;
+    return [
+      ...ringArc88(ringEnd, ringEnd, 1),
+      ...inwardSpiral88(ringEnd, approachEnd, 16).slice(1)
+    ];
+  });
+
+  const REACTOR_RING_PADS_88 = [
+    {
+      id: "ring-sight-west",
+      x: 399,
+      y: 230,
+      width: 86,
+      height: 60,
+      rangeBonus: 1.22,
+      variant: "ringSight",
+      buildable: true
+    },
+    {
+      id: "ring-sight-south",
+      x: 557,
+      y: 488,
+      width: 86,
+      height: 60,
+      rangeBonus: 1.22,
+      variant: "ringSight",
+      buildable: true
+    },
+    {
+      id: "ring-sight-east",
+      x: 835,
+      y: 273,
+      width: 86,
+      height: 60,
+      rangeBonus: 1.22,
+      variant: "ringSight",
+      buildable: true
+    }
+  ];
+
+  const reactorRingMap88 = {
+    id: REACTOR_RING_MAP_ID_88,
+    name: "Reactor Ring",
+    wavesToWin: 12,
+    difficulty: 1.96,
+    medalReward: 22,
+    type: "Final Multi-Sector Defense",
+    biome: "Reactor Containment Ring",
+    battleTheme: "final",
+    risk: "Catastrophic",
+    reward: "5 Technology Cores and the Ring Defense archive",
+    terrain: "The reactor stands in the center of a fortified circular basin. Four outer breach gates feed separate sectors into the core.",
+    threats: "Random single-gate attacks escalate into synchronized two-gate, three-gate and final four-gate assaults, with mixed swarms, armor, burrowers and late Bio-Titans.",
+    mechanicTitle: "Rotating Gate Pressure",
+    mechanicText: "Waves 1-3 activate one random gate. Waves 4-7 activate two gates together. Waves 8-9 activate three gates, then waves 10-12 attack from all four gates at once. Enemy groups enter simultaneously across every active sector without increasing the listed wave count.",
+    introText: "The reactor is surrounded by four breach gates. One random gate opens during the first three waves, two synchronize from wave 4, three attack during waves 8-9, and all four attack together from wave 10. Use the inner observation pads for long Sniper sightlines, assign Frost and Cannon coverage to separate sectors, redirect a collapsing sector with Plasma Wall and reserve Bombardment for the heaviest breach.",
+    battleCamera: { zoom: 0.72, offsetX: 0, offsetY: -6 },
+    planetX: 96,
+    planetY: 30,
+    links: ["motherNest"]
+  };
+
+  const motherIndex88 = mapDefinitions.findIndex(map => map.id === "motherNest");
+  if (!mapDefinitions.some(map => map.id === REACTOR_RING_MAP_ID_88)) {
+    mapDefinitions.splice(motherIndex88 >= 0 ? motherIndex88 + 1 : mapDefinitions.length, 0, reactorRingMap88);
+  }
+
+  const motherMap88 = mapDefinitions.find(map => map.id === "motherNest");
+  if (motherMap88 && !motherMap88.links.includes(REACTOR_RING_MAP_ID_88)) {
+    motherMap88.links.push(REACTOR_RING_MAP_ID_88);
+  }
+
+  const campaignMode88 = modeDefinitions.find(mode => mode.id === "campaign");
+  if (campaignMode88) {
+    campaignMode88.text = "Finite story campaign with nine unique battlefields. Mother Nest breaks the brood heart, then Reactor Ring tests the complete arsenal in a final multi-sector defense.";
+  }
+
+  function onReactorRing88() {
+    return currentMap()?.id === REACTOR_RING_MAP_ID_88;
+  }
+
+  function createReactorRingState88() {
+    return {
+      activeEntrances: [],
+      previousEntrances: [],
+      waveIndex: -1,
+      activationSerial: 0,
+      activatedAt: 0
+    };
+  }
+
+  function ensureReactorRingState88() {
+    if (!state.reactorRing88) state.reactorRing88 = createReactorRingState88();
+    return state.reactorRing88;
+  }
+
+  function activeEntranceCount88(waveIndex) {
+    if (waveIndex < 3) return 1;
+    if (waveIndex < 7) return 2;
+    if (waveIndex < 9) return 3;
+    return 4;
+  }
+
+  function shuffledEntrances88() {
+    const values = REACTOR_RING_ENTRANCES_88.map((_entry, index) => index);
+    for (let index = values.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [values[index], values[swapIndex]] = [values[swapIndex], values[index]];
+    }
+    return values;
+  }
+
+  function chooseActiveEntrances88(waveIndex) {
+    const ring = ensureReactorRingState88();
+    const count = activeEntranceCount88(waveIndex);
+    let selected = shuffledEntrances88().slice(0, count);
+
+    if (count === 1 && ring.previousEntrances.length === 1 && selected[0] === ring.previousEntrances[0]) {
+      selected = shuffledEntrances88().filter(index => index !== ring.previousEntrances[0]).slice(0, 1);
+    } else if (
+      count === 2 &&
+      ring.previousEntrances.length === 2 &&
+      selected.slice().sort().join(",") === ring.previousEntrances.slice().sort().join(",")
+    ) {
+      const replacement = shuffledEntrances88().find(
+        index => !ring.previousEntrances.includes(index)
+      );
+      if (Number.isInteger(replacement)) selected[1] = replacement;
+    }
+
+    ring.previousEntrances = [...selected];
+    ring.activeEntrances = [...selected];
+    ring.waveIndex = waveIndex;
+    ring.activationSerial += 1;
+    ring.activatedAt = performance.now();
+    return selected;
+  }
+
+  const REACTOR_RING_CAMPAIGN_WAVES_88 = [
+    [{ type: "rush", count: 5, gap: 0.76 }],
+    [{ type: "rush", count: 7, gap: 0.7 }, { type: "courier", count: 1, gap: 1.12 }],
+    [{ type: "rush", count: 8, gap: 0.64 }, { type: "van", count: 2, gap: 1.16 }],
+    [{ type: "rush", count: 10, gap: 0.58 }, { type: "van", count: 4, gap: 1.02 }],
+    [{ type: "rush", count: 11, gap: 0.52 }, { type: "breaker", count: 4, gap: 0.94 }],
+    [{ type: "rush", count: 13, gap: 0.48 }, { type: "courier", count: 2, gap: 0.84 }, { type: "shield", count: 3, gap: 1.08 }],
+    [{ type: "rush", count: 14, gap: 0.44 }, { type: "van", count: 6, gap: 0.78 }, { type: "breaker", count: 4, gap: 0.86 }],
+    [{ type: "rush", count: 16, gap: 0.4 }, { type: "breaker", count: 7, gap: 0.7 }, { type: "burrower", count: 4, gap: 0.82 }],
+    [{ type: "rush", count: 18, gap: 0.36 }, { type: "shield", count: 8, gap: 0.66 }, { type: "courier", count: 2, gap: 0.66 }],
+    [{ type: "rush", count: 20, gap: 0.32 }, { type: "breaker", count: 10, gap: 0.58 }, { type: "van", count: 6, gap: 0.7 }],
+    [{ type: "rush", count: 22, gap: 0.29 }, { type: "burrower", count: 8, gap: 0.6 }, { type: "shield", count: 8, gap: 0.62 }, { type: "courier", count: 2, gap: 0.62 }],
+    [{ type: "rush", count: 24, gap: 0.26 }, { type: "breaker", count: 12, gap: 0.52 }, { type: "shield", count: 10, gap: 0.56 }, { type: "convoy", count: 2, gap: 2.6 }]
+  ];
+
+  function reactorRingCampaignGroups88(waveIndex) {
+    const normalized = Math.max(0, Math.min(REACTOR_RING_CAMPAIGN_WAVES_88.length - 1, waveIndex));
+    return REACTOR_RING_CAMPAIGN_WAVES_88[normalized].map(group => ({ ...group }));
+  }
+
+  function reactorRingWaveGroups88(waveIndex) {
+    if (state.runMode === "campaign") return reactorRingCampaignGroups88(waveIndex);
+    const source = waves[waveIndex % waves.length] || waves[0] || [];
+    return survivalWaveGroups(waveIndex, source);
+  }
+
+  function queueReactorRingGroups88(groups, entranceIndices) {
+    const queue = [];
+    let cursor = 0;
+    groups.forEach((group, groupIndex) => {
+      let remaining = Math.max(0, Math.floor(group.count));
+      let round = 0;
+      while (remaining > 0) {
+        const order = [...entranceIndices];
+        if (order.length > 1 && (round + groupIndex) % 2 === 1) order.reverse();
+        order.forEach(routeIndex => {
+          if (remaining <= 0) return;
+          queue.push({ time: cursor, type: group.type, routeIndex });
+          remaining -= 1;
+        });
+        cursor += group.gap;
+        round += 1;
+      }
+      cursor += 0.86;
+    });
+    return queue.sort((a, b) => a.time - b.time);
+  }
+
+  function startReactorRingWave88() {
+    if (
+      state.screen !== "game" ||
+      state.runningWave ||
+      state.stability <= 0 ||
+      state.runEnded ||
+      state.paused ||
+      isDraftOpen()
+    ) {
+      return;
+    }
+
+    const activeEntrances = chooseActiveEntrances88(state.wave);
+    const groups = reactorRingWaveGroups88(state.wave);
+    state.spawnQueue = queueReactorRingGroups88(groups, activeEntrances);
+    state.spawnTimer = 0;
+    state.autoStartTimer = 0;
+    state.runningWave = true;
+    ui.startWave.disabled = true;
+
+    const gateNames = activeEntrances
+      .map(index => REACTOR_RING_ENTRANCES_88[index].shortLabel)
+      .join(" + ");
+    const pressure = activeEntrances.length === 1
+      ? "SINGLE SECTOR"
+      : activeEntrances.length === 2
+        ? "DUAL SECTOR"
+        : activeEntrances.length === 3
+          ? "TRIPLE LOCK"
+          : "FULL RING";
+    pushBattleLog(`Wave ${state.wave + 1} gates`, gateNames, "");
+    pushBattleLog("Reactor Ring pressure", pressure, activeEntrances.length >= 3 ? "core" : "");
+    syncUI();
+  }
+
+  const activePathDefinitionsBefore88 = activePathDefinitions;
+  activePathDefinitions = function activePathDefinitionsPass88() {
+    if (onReactorRing88()) return REACTOR_RING_ROUTES_88;
+    return activePathDefinitionsBefore88();
+  };
+
+  const activeBuildingDefinitionsBefore88 = activeBuildingDefinitions;
+  activeBuildingDefinitions = function activeBuildingDefinitionsPass88() {
+    if (onReactorRing88()) return REACTOR_RING_PADS_88;
+    return activeBuildingDefinitionsBefore88();
+  };
+
+  function tracePolyline88(points) {
+    context.beginPath();
+    points.forEach((point, index) => {
+      if (index === 0) context.moveTo(point.x, point.y);
+      else context.lineTo(point.x, point.y);
+    });
+  }
+
+  function sectorPolygon88(startDegrees, endDegrees, radiusX, radiusY) {
+    context.beginPath();
+    context.moveTo(REACTOR_RING_CENTER_88.x, REACTOR_RING_CENTER_88.y);
+    const steps = 16;
+    for (let index = 0; index <= steps; index += 1) {
+      const radians = angle88(startDegrees + (endDegrees - startDegrees) * index / steps);
+      context.lineTo(
+        REACTOR_RING_CENTER_88.x + Math.cos(radians) * radiusX,
+        REACTOR_RING_CENTER_88.y + Math.sin(radians) * radiusY
+      );
+    }
+    context.closePath();
+  }
+
+  function drawRingSightPad88(pad, index) {
+    const x = pad.x;
+    const y = pad.y;
+    const width = pad.width;
+    const height = pad.height;
+    const cut = 12;
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.0035 + index * 1.7);
+
+    context.save();
+    context.fillStyle = "rgba(3,8,14,0.58)";
+    context.beginPath();
+    context.roundRect(x + 5, y + 7, width, height, 13);
+    context.fill();
+
+    const gradient = context.createLinearGradient(x, y, x + width, y + height);
+    gradient.addColorStop(0, "#4b5d70");
+    gradient.addColorStop(0.5, "#263645");
+    gradient.addColorStop(1, "#121e29");
+    context.fillStyle = gradient;
+    context.beginPath();
+    context.moveTo(x + cut, y);
+    context.lineTo(x + width - cut, y);
+    context.lineTo(x + width, y + cut);
+    context.lineTo(x + width, y + height - cut);
+    context.lineTo(x + width - cut, y + height);
+    context.lineTo(x + cut, y + height);
+    context.lineTo(x, y + height - cut);
+    context.lineTo(x, y + cut);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = `rgba(105,218,255,${0.34 + pulse * 0.22})`;
+    context.lineWidth = 2;
+    context.stroke();
+
+    const centerX = x + width * 0.5;
+    const centerY = y + height * 0.5;
+    context.strokeStyle = "rgba(154,231,255,0.42)";
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.arc(centerX, centerY, 14, 0, TAU_88);
+    context.moveTo(centerX - 22, centerY);
+    context.lineTo(centerX - 8, centerY);
+    context.moveTo(centerX + 8, centerY);
+    context.lineTo(centerX + 22, centerY);
+    context.moveTo(centerX, centerY - 22);
+    context.lineTo(centerX, centerY - 8);
+    context.moveTo(centerX, centerY + 8);
+    context.lineTo(centerX, centerY + 22);
+    context.stroke();
+    context.restore();
+  }
+
+  function drawReactorRingMap88() {
+    const bounds = currentBattleSceneBounds(180);
+    const background = context.createRadialGradient(
+      REACTOR_RING_CENTER_88.x,
+      REACTOR_RING_CENTER_88.y,
+      40,
+      REACTOR_RING_CENTER_88.x,
+      REACTOR_RING_CENTER_88.y,
+      760
+    );
+    background.addColorStop(0, "#141b2d");
+    background.addColorStop(0.5, "#0c1522");
+    background.addColorStop(1, "#050a11");
+    context.fillStyle = background;
+    context.fillRect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
+
+    context.save();
+    context.strokeStyle = "rgba(112,176,222,0.055)";
+    context.lineWidth = 1;
+    for (let x = Math.floor(bounds.left / 72) * 72; x <= bounds.right; x += 72) {
+      context.beginPath();
+      context.moveTo(x, bounds.top);
+      context.lineTo(x, bounds.bottom);
+      context.stroke();
+    }
+    for (let y = Math.floor(bounds.top / 72) * 72; y <= bounds.bottom; y += 72) {
+      context.beginPath();
+      context.moveTo(bounds.left, y);
+      context.lineTo(bounds.right, y);
+      context.stroke();
+    }
+
+    const sectorColors = [
+      "rgba(76,150,210,0.045)",
+      "rgba(145,105,200,0.05)",
+      "rgba(220,132,90,0.04)",
+      "rgba(92,188,185,0.045)"
+    ];
+    REACTOR_RING_ENTRANCES_88.forEach((entrance, index) => {
+      sectorPolygon88(entrance.startDegrees - 15, entrance.startDegrees + 105, 600, 390);
+      context.fillStyle = sectorColors[index];
+      context.fill();
+    });
+
+    context.strokeStyle = "rgba(87,141,186,0.18)";
+    context.lineWidth = 28;
+    context.beginPath();
+    context.ellipse(
+      REACTOR_RING_CENTER_88.x,
+      REACTOR_RING_CENTER_88.y,
+      REACTOR_RING_RADIUS_88.x + 58,
+      REACTOR_RING_RADIUS_88.y + 42,
+      0,
+      0,
+      TAU_88
+    );
+    context.stroke();
+    context.strokeStyle = "rgba(4,9,15,0.84)";
+    context.lineWidth = 17;
+    context.stroke();
+
+    const innerFloor = context.createRadialGradient(
+      REACTOR_RING_CENTER_88.x - 24,
+      REACTOR_RING_CENTER_88.y - 28,
+      14,
+      REACTOR_RING_CENTER_88.x,
+      REACTOR_RING_CENTER_88.y,
+      286
+    );
+    innerFloor.addColorStop(0, "rgba(45,61,84,0.88)");
+    innerFloor.addColorStop(0.62, "rgba(20,31,45,0.92)");
+    innerFloor.addColorStop(1, "rgba(7,13,21,0.97)");
+    context.fillStyle = innerFloor;
+    context.beginPath();
+    context.ellipse(REACTOR_RING_CENTER_88.x, REACTOR_RING_CENTER_88.y, 310, 200, 0, 0, TAU_88);
+    context.fill();
+    context.strokeStyle = "rgba(117,210,255,0.17)";
+    context.lineWidth = 3;
+    context.stroke();
+
+    [110, 156, 204].forEach((radius, index) => {
+      context.strokeStyle = `rgba(112,199,240,${0.12 - index * 0.025})`;
+      context.lineWidth = 2;
+      context.setLineDash(index === 1 ? [8, 9] : []);
+      context.beginPath();
+      context.ellipse(
+        REACTOR_RING_CENTER_88.x,
+        REACTOR_RING_CENTER_88.y,
+        radius,
+        radius * 0.68,
+        0,
+        0,
+        TAU_88
+      );
+      context.stroke();
+    });
+    context.setLineDash([]);
+
+    REACTOR_RING_PADS_88.forEach(drawRingSightPad88);
+    context.restore();
+  }
+
+  const drawMapBefore88 = drawMap;
+  drawMap = function drawMapPass88() {
+    if (onReactorRing88()) {
+      drawReactorRingMap88();
+      return;
+    }
+    drawMapBefore88();
+  };
+
+  function strokeRingNetwork88(width, color) {
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.beginPath();
+    context.ellipse(
+      REACTOR_RING_CENTER_88.x,
+      REACTOR_RING_CENTER_88.y,
+      REACTOR_RING_RADIUS_88.x,
+      REACTOR_RING_RADIUS_88.y,
+      0,
+      0,
+      TAU_88
+    );
+    context.stroke();
+    REACTOR_RING_ENTRANCES_88.forEach(entrance => {
+      tracePolyline88(entrance.entry);
+      context.stroke();
+    });
+    REACTOR_RING_APPROACHES_88.forEach(approach => {
+      tracePolyline88(approach);
+      context.stroke();
+    });
+  }
+
+  function drawReactorGate88(entrance, index, active) {
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.01 + index * 1.4);
+
+    if (active) {
+      context.save();
+      context.translate(entrance.join.x, entrance.join.y);
+      context.rotate(entrance.heading);
+      context.strokeStyle = `rgba(255,182,95,${0.3 + pulse * 0.42})`;
+      context.lineWidth = 4;
+      context.setLineDash([9, 7]);
+      context.beginPath();
+      context.moveTo(-54, 0);
+      context.lineTo(32, 0);
+      context.stroke();
+      context.setLineDash([]);
+      context.restore();
+    }
+
+    const label = entrance.labelPoint;
+    context.save();
+    context.fillStyle = active ? "rgba(25,14,10,0.94)" : "rgba(5,12,20,0.9)";
+    context.beginPath();
+    context.roundRect(label.x - 58, label.y - 16, 116, 32, 9);
+    context.fill();
+    context.strokeStyle = active ? `rgba(255,182,95,${0.55 + pulse * 0.35})` : "rgba(95,200,238,0.3)";
+    context.lineWidth = active ? 2 : 1.4;
+    context.stroke();
+    context.fillStyle = active ? "#ffd29a" : "rgba(164,222,244,0.82)";
+    context.font = "800 9px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(`${entrance.shortLabel} - ${active ? "ACTIVE" : "STANDBY"}`, label.x, label.y + 1);
+    context.restore();
+  }
+
+  function drawReactorRingPath88() {
+    context.save();
+    context.lineCap = "round";
+    context.lineJoin = "round";
+
+    [
+      { width: 88, color: "rgba(2,6,11,0.98)" },
+      { width: 72, color: "rgba(21,30,43,0.99)" },
+      { width: 54, color: "#2e3c50" }
+    ].forEach(layer => strokeRingNetwork88(layer.width, layer.color));
+
+    context.strokeStyle = "rgba(111,211,255,0.14)";
+    context.lineWidth = 3;
+    strokeRingNetwork88(3, "rgba(111,211,255,0.14)");
+
+    context.setLineDash([18, 20]);
+    strokeRingNetwork88(4, "rgba(244,197,111,0.68)");
+    context.setLineDash([]);
+
+    const ring = ensureReactorRingState88();
+    REACTOR_RING_ENTRANCES_88.forEach((entrance, index) => {
+      const active = ring.activeEntrances.includes(index) && state.runningWave;
+      if (active) {
+        const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.009 + index);
+        context.strokeStyle = `rgba(255,175,84,${0.22 + pulse * 0.22})`;
+        context.lineWidth = 10;
+        context.beginPath();
+        context.ellipse(
+          REACTOR_RING_CENTER_88.x,
+          REACTOR_RING_CENTER_88.y,
+          REACTOR_RING_RADIUS_88.x,
+          REACTOR_RING_RADIUS_88.y,
+          0,
+          angle88(entrance.startDegrees),
+          angle88(entrance.startDegrees + 90)
+        );
+        context.stroke();
+      }
+      drawReactorGate88(entrance, index, active);
+    });
+
+    context.restore();
+  }
+
+  const drawPathBefore88 = drawPath;
+  drawPath = function drawPathPass88() {
+    if (onReactorRing88()) {
+      drawReactorRingPath88();
+      return;
+    }
+    drawPathBefore88();
+  };
+
+  const startWaveBefore88 = startWave;
+  startWave = function startWavePass88() {
+    if (onReactorRing88()) {
+      startReactorRingWave88();
+      return;
+    }
+    startWaveBefore88();
+  };
+
+  const previewWaveGroupsBefore88 = previewWaveGroups;
+  previewWaveGroups = function previewWaveGroupsPass88() {
+    if (!onReactorRing88()) return previewWaveGroupsBefore88();
+    const offset = state.runningWave ? 1 : 0;
+    const waveIndex = state.runMode === "campaign"
+      ? Math.min(currentMap().wavesToWin - 1, state.wave + offset)
+      : state.wave + offset;
+    return reactorRingWaveGroups88(waveIndex);
+  };
+
+  const wavesUntilBossBefore88 = wavesUntilBoss;
+  wavesUntilBoss = function wavesUntilBossPass88() {
+    if (!onReactorRing88()) return wavesUntilBossBefore88();
+    const start = state.runningWave ? state.wave + 1 : state.wave;
+    const limit = state.runMode === "campaign"
+      ? currentMap().wavesToWin
+      : start + 24;
+    for (let waveIndex = start; waveIndex < limit; waveIndex += 1) {
+      if (reactorRingWaveGroups88(waveIndex).some(group => enemyDefinitions[group.type]?.boss)) {
+        return waveIndex - start + 1;
+      }
+    }
+    return "-";
+  };
+
+  const completeWaveBefore88 = completeWave;
+  completeWave = function completeWavePass88() {
+    const ring = onReactorRing88() ? ensureReactorRingState88() : null;
+    completeWaveBefore88();
+    if (ring) ring.activeEntrances = [];
+  };
+
+  const resetRunBefore88 = resetRun;
+  resetRun = function resetRunPass88() {
+    resetRunBefore88();
+    state.reactorRing88 = createReactorRingState88();
+  };
+
+  function startReactorRingFromHud88(event) {
+    if (!onReactorRing88()) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    startWave();
+  }
+
+  ui.startWave.addEventListener("click", startReactorRingFromHud88, { capture: true });
+
+  const buildCampaignMapBefore88 = buildCampaignMapV2;
+  buildCampaignMapV2 = function buildCampaignMapV2Pass88() {
+    buildCampaignMapBefore88();
+    if (!state.campaignBriefingOpen || currentMap()?.id !== REACTOR_RING_MAP_ID_88) return;
+    const map = currentMap();
+    const difficulty = currentDifficulty();
+    const missionNumber = Math.max(1, mapDefinitions.findIndex(item => item.id === REACTOR_RING_MAP_ID_88) + 1);
+    ui.campaignKicker.textContent = `Final Chapter - Encirclement | Mission ${missionNumber}/${mapDefinitions.length}`;
+    ui.campaignMapText.innerHTML = `
+      <span><b>Mission length:</b> ${map.wavesToWin} waves | approximately 23-28 min</span>
+      <span><b>Difficulty:</b> fixed sector rating x${(map.difficulty * difficulty.multiplier).toFixed(2)}</span>
+      <span><b>Biome:</b> ${map.biome}</span>
+      <span><b>Route:</b> ${map.terrain}</span>
+      <span><b>Threats:</b> ${map.threats}</span>
+      <span class="campaign-mechanic"><b>Gate escalation:</b> ${map.mechanicText}</span>
+      <span class="campaign-mechanic"><b>Tactical focus:</b> Central Sniper sightlines, sector-specific Frost and Cannon coverage, Plasma Wall redirection and emergency Gravity Well containment.</span>
+      <span><b>Mission reward:</b> ${map.reward}.</span>
+      <span><b>Completion:</b> clear wave ${map.wavesToWin} while defending the same central reactor from every active sector.</span>
+    `;
+  };
+
+  const buildMapListBefore88 = buildMapList;
+  buildMapList = function buildMapListPass88() {
+    buildMapListBefore88();
+    if (state.runMode === "campaign") {
+      ui.selectedMapKicker.textContent = "Story Campaign";
+      ui.selectedMapName.textContent = "Planetary Liberation";
+      ui.selectedMapReward.textContent = `${mapDefinitions.length} unique story missions. Reactor Ring adds random gate activation, synchronized multi-sector waves and a final full-ring defense after the Mother Nest operation.`;
+    }
+  };
+
+  state.campaignCamera.fitted = false;
+  if (state.screen === "campaign") buildCampaignMapV2();
+  else if (state.screen === "menu") {
+    buildModeList();
+    buildDifficultyList();
+    buildMapList();
+  }
+
+  globalThis.__bioCorePass88 = {
+    version: 88,
+    mapId: REACTOR_RING_MAP_ID_88,
+    mapDefinition: reactorRingMap88,
+    center: REACTOR_RING_CENTER_88,
+    radius: REACTOR_RING_RADIUS_88,
+    routes: REACTOR_RING_ROUTES_88,
+    entrances: REACTOR_RING_ENTRANCES_88,
+    pads: REACTOR_RING_PADS_88,
+    ensureState: ensureReactorRingState88,
+    activeEntranceCount: activeEntranceCount88,
+    chooseEntrances: chooseActiveEntrances88,
+    groupsForWave: reactorRingWaveGroups88,
+    queueGroups: queueReactorRingGroups88,
+    startWave: startReactorRingWave88
+  };
+})();
+
+/* === Pass 89: expanded Reactor Ring, cleaner gates and rare disruptors === */
+(() => {
+  const pass88 = globalThis.__bioCorePass88;
+  if (!pass88) return;
+
+  const CAMPAIGN_DEBUFF_CAP_89 = 5;
+  const ENDLESS_DEBUFF_CAP_89 = 9;
+  const REGULAR_ENEMIES_PER_DEBUFF_89 = 6;
+
+  function isDebuffType89(type) {
+    return Boolean(enemyDefinitions[type]?.weakensTowers);
+  }
+
+  function allowedDebuffCount89(debuffCount, regularCount) {
+    if (debuffCount <= 0) return 0;
+    const ratioCap = Math.max(1, Math.ceil(regularCount / REGULAR_ENEMIES_PER_DEBUFF_89));
+    const progressionCap = state.runMode === "campaign"
+      ? 1 + Math.floor(Math.max(0, state.wave) / 3)
+      : 2 + Math.floor(Math.max(0, state.wave) / 3);
+    const modeCap = state.runMode === "campaign"
+      ? Math.min(CAMPAIGN_DEBUFF_CAP_89, progressionCap)
+      : Math.min(ENDLESS_DEBUFF_CAP_89, progressionCap);
+    return Math.min(debuffCount, ratioCap, modeCap);
+  }
+
+  function reduceDebuffGroups89(groups) {
+    const adjusted = (groups || []).map(group => ({
+      ...group,
+      count: Math.max(0, Math.floor(Number(group.count) || 0))
+    }));
+    const debuffGroups = adjusted
+      .map((group, index) => ({ group, index }))
+      .filter(item => isDebuffType89(item.group.type) && item.group.count > 0);
+    const debuffCount = debuffGroups.reduce((sum, item) => sum + item.group.count, 0);
+    const regularCount = adjusted.reduce(
+      (sum, group) => sum + (isDebuffType89(group.type) ? 0 : group.count),
+      0
+    );
+    const allowed = allowedDebuffCount89(debuffCount, regularCount);
+    if (allowed >= debuffCount) return adjusted.filter(group => group.count > 0);
+
+    const allocation = new Map();
+    const shares = debuffGroups.map(item => {
+      const exact = item.group.count * allowed / debuffCount;
+      const base = Math.floor(exact);
+      allocation.set(item.index, base);
+      return { index: item.index, fraction: exact - base };
+    });
+    let remaining = allowed - [...allocation.values()].reduce((sum, value) => sum + value, 0);
+    shares
+      .sort((left, right) => right.fraction - left.fraction || left.index - right.index)
+      .forEach(item => {
+        if (remaining <= 0) return;
+        allocation.set(item.index, (allocation.get(item.index) || 0) + 1);
+        remaining -= 1;
+      });
+
+    return adjusted
+      .map((group, index) => isDebuffType89(group.type)
+        ? { ...group, count: allocation.get(index) || 0 }
+        : group)
+      .filter(group => group.count > 0);
+  }
+
+  function reduceDebuffQueue89(queue) {
+    const entries = Array.isArray(queue) ? queue : [];
+    const debuffEntries = entries.filter(entry => isDebuffType89(entry.type));
+    const regularCount = entries.length - debuffEntries.length;
+    const allowed = allowedDebuffCount89(debuffEntries.length, regularCount);
+    if (allowed >= debuffEntries.length) return entries;
+
+    const keepDebuffSerials = new Set(
+      Array.from({ length: allowed }, (_value, index) =>
+        Math.min(
+          debuffEntries.length - 1,
+          Math.floor((index + 0.5) * debuffEntries.length / allowed)
+        )
+      )
+    );
+    let debuffSerial = 0;
+    return entries.filter(entry => {
+      if (!isDebuffType89(entry.type)) return true;
+      const keep = keepDebuffSerials.has(debuffSerial);
+      debuffSerial += 1;
+      return keep;
+    });
+  }
+
+  const previewWaveGroupsBefore89 = previewWaveGroups;
+  previewWaveGroups = function previewWaveGroupsPass89() {
+    return reduceDebuffGroups89(previewWaveGroupsBefore89());
+  };
+
+  const startWaveBefore89 = startWave;
+  startWave = function startWavePass89() {
+    const wasRunning = state.runningWave;
+    startWaveBefore89();
+    if (wasRunning || !state.runningWave || !Array.isArray(state.spawnQueue)) return;
+    state.spawnQueue = reduceDebuffQueue89(state.spawnQueue);
+  };
+
+  globalThis.__bioCorePass89 = {
+    version: 89,
+    mapId: pass88.mapId,
+    cameraZoom: pass88.mapDefinition.battleCamera.zoom,
+    radius: pass88.radius,
+    pads: pass88.pads,
+    campaignDebuffCap: CAMPAIGN_DEBUFF_CAP_89,
+    endlessDebuffCap: ENDLESS_DEBUFF_CAP_89,
+    regularEnemiesPerDebuff: REGULAR_ENEMIES_PER_DEBUFF_89,
+    reduceDebuffGroups: reduceDebuffGroups89,
+    reduceDebuffQueue: reduceDebuffQueue89
+  };
+})();
+
+/* === Pass 90: Moving Convoy mobile battlefield and progressive disruptor balance === */
+(() => {
+  const pass89 = globalThis.__bioCorePass89;
+  const MOVING_CONVOY_MAP_ID_90 = "movingConvoy";
+  const CONVOY_BASE_90 = { x: 930, y: 360 };
+  const CONVOY_PLATFORM_90 = { x: 668, y: 230, width: 532, height: 260 };
+  const CONVOY_TEMP_PAD_SPACING_90 = 310;
+  const CONVOY_TEMP_PAD_COUNT_90 = 6;
+  const CONVOY_MOBILE_SURCHARGE_90 = 0.45;
+  const CONVOY_BASE_SCROLL_SPEED_90 = 8.2;
+  const CONVOY_PURSUIT_ROUTE_COUNT_91 = 24;
+  const CONVOY_ROUTE_90 = [
+    { x: -210, y: 156 },
+    { ...CONVOY_BASE_90 }
+  ];
+
+  const CONVOY_MOBILE_PADS_90 = [
+    {
+      id: "convoy-mobile-rear-1",
+      x: 680,
+      y: 240,
+      width: 80,
+      height: 80,
+      rangeBonus: 1,
+      variant: "convoyMobilePad",
+      buildable: true,
+      label: "R-1"
+    },
+    {
+      id: "convoy-mobile-rear-2",
+      x: 760,
+      y: 240,
+      width: 80,
+      height: 80,
+      rangeBonus: 1,
+      variant: "convoyMobilePad",
+      buildable: true,
+      label: "R-2"
+    },
+    {
+      id: "convoy-mobile-rear-3",
+      x: 680,
+      y: 320,
+      width: 80,
+      height: 80,
+      rangeBonus: 1,
+      variant: "convoyMobilePad",
+      buildable: true,
+      label: "R-3"
+    },
+    {
+      id: "convoy-mobile-rear-4",
+      x: 760,
+      y: 320,
+      width: 80,
+      height: 80,
+      rangeBonus: 1,
+      variant: "convoyMobilePad",
+      buildable: true,
+      label: "R-4"
+    },
+    {
+      id: "convoy-mobile-rear-5",
+      x: 680,
+      y: 400,
+      width: 80,
+      height: 80,
+      rangeBonus: 1,
+      variant: "convoyMobilePad",
+      buildable: true,
+      label: "R-5"
+    },
+    {
+      id: "convoy-mobile-rear-6",
+      x: 760,
+      y: 400,
+      width: 80,
+      height: 80,
+      rangeBonus: 1,
+      variant: "convoyMobilePad",
+      buildable: true,
+      label: "R-6"
+    },
+    {
+      id: "convoy-mobile-front-1",
+      x: 1020,
+      y: 240,
+      width: 80,
+      height: 80,
+      rangeBonus: 1,
+      variant: "convoyMobilePad",
+      buildable: true,
+      label: "F-1"
+    },
+    {
+      id: "convoy-mobile-front-2",
+      x: 1100,
+      y: 240,
+      width: 80,
+      height: 80,
+      rangeBonus: 1,
+      variant: "convoyMobilePad",
+      buildable: true,
+      label: "F-2"
+    },
+    {
+      id: "convoy-mobile-front-3",
+      x: 1020,
+      y: 320,
+      width: 80,
+      height: 80,
+      rangeBonus: 1,
+      variant: "convoyMobilePad",
+      buildable: true,
+      label: "F-3"
+    },
+    {
+      id: "convoy-mobile-front-4",
+      x: 1100,
+      y: 320,
+      width: 80,
+      height: 80,
+      rangeBonus: 1,
+      variant: "convoyMobilePad",
+      buildable: true,
+      label: "F-4"
+    },
+    {
+      id: "convoy-mobile-front-5",
+      x: 1020,
+      y: 400,
+      width: 80,
+      height: 80,
+      rangeBonus: 1,
+      variant: "convoyMobilePad",
+      buildable: true,
+      label: "F-5"
+    },
+    {
+      id: "convoy-mobile-front-6",
+      x: 1100,
+      y: 400,
+      width: 80,
+      height: 80,
+      rangeBonus: 1,
+      variant: "convoyMobilePad",
+      buildable: true,
+      label: "F-6"
+    }
+  ];
+
+  const MOVING_CONVOY_CAMPAIGN_WAVES_90 = [
+    [{ type: "rush", count: 5, gap: 0.78 }],
+    [{ type: "rush", count: 7, gap: 0.72 }, { type: "courier", count: 1, gap: 1.2 }],
+    [{ type: "rush", count: 8, gap: 0.66 }, { type: "van", count: 2, gap: 1.18 }],
+    [{ type: "rush", count: 10, gap: 0.6 }, { type: "courier", count: 2, gap: 1 }, { type: "van", count: 3, gap: 1.06 }],
+    [{ type: "rush", count: 12, gap: 0.54 }, { type: "breaker", count: 4, gap: 0.94 }],
+    [{ type: "rush", count: 14, gap: 0.49 }, { type: "courier", count: 3, gap: 0.86 }, { type: "shield", count: 2, gap: 1.08 }],
+    [{ type: "van", count: 6, gap: 0.78 }, { type: "breaker", count: 5, gap: 0.82 }, { type: "rush", count: 14, gap: 0.44 }],
+    [{ type: "rush", count: 17, gap: 0.4 }, { type: "burrower", count: 5, gap: 0.74 }, { type: "courier", count: 3, gap: 0.74 }],
+    [{ type: "shield", count: 6, gap: 0.7 }, { type: "rush", count: 18, gap: 0.36 }, { type: "courier", count: 4, gap: 0.68 }],
+    [{ type: "breaker", count: 9, gap: 0.62 }, { type: "van", count: 7, gap: 0.68 }, { type: "courier", count: 4, gap: 0.64 }],
+    [{ type: "rush", count: 22, gap: 0.31 }, { type: "shield", count: 7, gap: 0.62 }, { type: "burrower", count: 7, gap: 0.58 }, { type: "courier", count: 5, gap: 0.58 }],
+    [{ type: "rush", count: 24, gap: 0.28 }, { type: "breaker", count: 10, gap: 0.54 }, { type: "shield", count: 8, gap: 0.56 }, { type: "courier", count: 5, gap: 0.54 }, { type: "convoy", count: 1, gap: 2.8 }]
+  ];
+
+  const movingConvoyMap90 = {
+    id: MOVING_CONVOY_MAP_ID_90,
+    name: "Moving Convoy",
+    wavesToWin: MOVING_CONVOY_CAMPAIGN_WAVES_90.length,
+    difficulty: 2.05,
+    medalReward: 24,
+    type: "Mobile Defense Operation",
+    biome: "Migrating Ash Corridor",
+    battleTheme: "convoy",
+    risk: "Catastrophic",
+    reward: "5 Technology Cores and the Mobile Fortress archive",
+    terrain: "The reactor crosses an open ash plain with no fixed road. Pursuit swarms enter from random positions in the upper-left and lower-left sectors while temporary construction zones fall behind.",
+    threats: "Two-sided pursuit packs, armored pressure, growing Spitter support and a final Bio-Titan chase group.",
+    mechanicTitle: "Open-Field Pursuit",
+    mechanicText: "Enemies chase the moving reactor from random upper and lower rear sectors. Bio Factories are integrated into the crawler hull and visibly expand with factory capacity. All combat towers gain triple attack range, while twelve fixed mobile sockets form vertical 2-column by 3-row decks at the front and rear.",
+    introText: "There is no road and no stable frontline. Enemies emerge from random points behind the convoy in the upper-left and lower-left sectors, then move directly toward the reactor. The crawler starts with its available Bio Factories already built into the hull, so they process biomass without occupying a tower mount. Every additional factory slot adds another visible processing module and exhaust stack. All combat towers have 3x attack range. Six fixed sockets in a vertical 2-column by 3-row deck at the front and six in a matching rear deck travel with the core and cost 45% more. Temporary field pads grant another 18% range and are permanently abandoned if not recycled in time.",
+    battleCamera: { zoom: 0.82, offsetX: -18, offsetY: -4 },
+    planetX: 97,
+    planetY: 68,
+    links: ["reactorRing"]
+  };
+
+  const reactorIndex90 = mapDefinitions.findIndex(map => map.id === "reactorRing");
+  if (!mapDefinitions.some(map => map.id === MOVING_CONVOY_MAP_ID_90)) {
+    mapDefinitions.splice(
+      reactorIndex90 >= 0 ? reactorIndex90 + 1 : mapDefinitions.length,
+      0,
+      movingConvoyMap90
+    );
+  }
+
+  const reactorMap90 = mapDefinitions.find(map => map.id === "reactorRing");
+  if (reactorMap90 && !reactorMap90.links.includes(MOVING_CONVOY_MAP_ID_90)) {
+    reactorMap90.links.push(MOVING_CONVOY_MAP_ID_90);
+  }
+
+  const campaignMode90 = modeDefinitions.find(mode => mode.id === "campaign");
+  if (campaignMode90) {
+    campaignMode90.text = "Finite story campaign with ten unique battlefields. Moving Convoy becomes an open-field pursuit where enemies chase the reactor from two random rear sectors and tower range is tripled.";
+  }
+
+  function onMovingConvoy90() {
+    return currentMap()?.id === MOVING_CONVOY_MAP_ID_90;
+  }
+
+  function tempPadLaneY90(serial) {
+    return serial % 2 === 0 ? 165 : 487;
+  }
+
+  function makeTemporaryPad90(serial, x) {
+    return {
+      id: `convoy-temp-${serial}`,
+      serial,
+      x,
+      y: tempPadLaneY90(serial),
+      width: 80,
+      height: 80,
+      rangeBonus: 1.18,
+      variant: "convoyTemporaryPad",
+      buildable: true,
+      label: `T-${serial + 1}`
+    };
+  }
+
+  function createConvoyPursuitRoutes91() {
+    const bounds = currentBattleSceneBounds(0);
+    const upperMin = bounds.top + 118;
+    const upperMax = Math.max(upperMin + 24, Math.min(CONVOY_BASE_90.y - 132, bounds.top + 302));
+    const lowerMin = Math.min(bounds.bottom - 142, CONVOY_BASE_90.y + 132);
+    const lowerMax = Math.max(lowerMin + 24, bounds.bottom - 118);
+
+    return Array.from({ length: CONVOY_PURSUIT_ROUTE_COUNT_91 }, (_value, index) => {
+      const upper = index % 2 === 0;
+      const laneMin = upper ? upperMin : lowerMin;
+      const laneMax = upper ? upperMax : lowerMax;
+      const startY = laneMin + Math.random() * Math.max(24, laneMax - laneMin);
+      const startX = bounds.left - 92 - Math.random() * 82;
+      return [
+        { x: startX, y: startY },
+        { ...CONVOY_BASE_90 }
+      ];
+    });
+  }
+
+  function createMovingConvoyState90() {
+    return {
+      distance: 0,
+      scrollSpeed: CONVOY_BASE_SCROLL_SPEED_90,
+      nextPadSerial: CONVOY_TEMP_PAD_COUNT_90,
+      recycledZones: 0,
+      abandonedTowers: 0,
+      started: false,
+      lastSectionLog: -1,
+      pursuitRoutes91: createConvoyPursuitRoutes91(),
+      lastPursuitLane91: Math.random() < 0.5 ? 0 : 1,
+      tempPads: Array.from(
+        { length: CONVOY_TEMP_PAD_COUNT_90 },
+        (_value, index) => makeTemporaryPad90(index, 80 + index * CONVOY_TEMP_PAD_SPACING_90)
+      )
+    };
+  }
+
+  function ensureMovingConvoyState90() {
+    if (!state.movingConvoy90) {
+      state.movingConvoy90 = createMovingConvoyState90();
+    }
+    if (!Array.isArray(state.movingConvoy90.pursuitRoutes91) || state.movingConvoy90.pursuitRoutes91.length === 0) {
+      state.movingConvoy90.pursuitRoutes91 = createConvoyPursuitRoutes91();
+    }
+    return state.movingConvoy90;
+  }
+
+  function refreshConvoyPursuitRoutes91() {
+    const convoy = ensureMovingConvoyState90();
+    convoy.pursuitRoutes91 = createConvoyPursuitRoutes91();
+    convoy.lastPursuitLane91 = Math.random() < 0.5 ? 0 : 1;
+    return convoy.pursuitRoutes91;
+  }
+
+  function randomConvoyPursuitRoute91(forcedLane = null) {
+    const convoy = ensureMovingConvoyState90();
+    const routes = convoy.pursuitRoutes91;
+    const lane = Number.isInteger(forcedLane)
+      ? Math.max(0, Math.min(1, forcedLane))
+      : Math.random() < 0.56
+        ? 1 - (convoy.lastPursuitLane91 || 0)
+        : Math.floor(Math.random() * 2);
+    convoy.lastPursuitLane91 = lane;
+    const candidates = routes
+      .map((_route, index) => index)
+      .filter(index => index % 2 === lane);
+    return candidates[Math.floor(Math.random() * candidates.length)] || lane;
+  }
+
+  function currentConvoyScrollSpeed90() {
+    const endlessBonus = state.runMode === "endless"
+      ? Math.min(4.2, Math.max(0, state.wave) * 0.16)
+      : Math.min(2.4, Math.max(0, state.wave) * 0.12);
+    return CONVOY_BASE_SCROLL_SPEED_90 + endlessBonus;
+  }
+
+  function allConvoyPads90() {
+    const convoy = ensureMovingConvoyState90();
+    return [...CONVOY_MOBILE_PADS_90, ...convoy.tempPads];
+  }
+
+  function convoyPadAt90(point) {
+    return allConvoyPads90().find(pad =>
+      point.x >= pad.x
+      && point.x <= pad.x + pad.width
+      && point.y >= pad.y
+      && point.y <= pad.y + pad.height
+    ) || null;
+  }
+
+  function mobileSurcharge90(definition, baseCost = towerCost(definition)) {
+    if (!definition || definition.kind === "infrastructure") return 0;
+    return Math.max(15, Math.round(baseCost * CONVOY_MOBILE_SURCHARGE_90 / 5) * 5);
+  }
+
+  function convoyCostNotice139() {
+    let notice = document.getElementById("convoyCostNotice139");
+    if (notice) return notice;
+    notice = document.createElement("aside");
+    notice.id = "convoyCostNotice139";
+    notice.className = "convoy-cost-notice hidden";
+    notice.setAttribute("aria-live", "polite");
+    document.getElementById("gameHud")?.appendChild(notice);
+    return notice;
+  }
+
+  function showConvoyCostNotice139(kicker, title, detail, affordable = true) {
+    const notice = convoyCostNotice139();
+    notice.classList.remove("hidden");
+    notice.classList.toggle("unaffordable", !affordable);
+    notice.innerHTML = `<small>${kicker}</small><b>${title}</b><span>${detail}</span>`;
+  }
+
+  function syncConvoyCostNotice139() {
+    const notice = convoyCostNotice139();
+    if (!onMovingConvoy90() || state.screen !== "game") {
+      notice.classList.add("hidden");
+      return;
+    }
+
+    const selectedDefinition = towerDefinitions[state.selectedTowerId];
+    const hoveredPad = state.placementGhost.visible && selectedDefinition
+      ? convoyPadAt90(state.placementGhost)
+      : null;
+    if (hoveredPad?.variant === "convoyMobilePad" && selectedDefinition.kind !== "infrastructure") {
+      const baseCost = towerCost(selectedDefinition);
+      const surcharge = mobileSurcharge90(selectedDefinition, baseCost);
+      const total = baseCost + surcharge;
+      showConvoyCostNotice139(
+        `MOBILE SOCKET ${hoveredPad.label}`,
+        `CONVOY MOUNT +45% - ${total} MATERIALS`,
+        `Tower ${baseCost} + mobile surcharge ${surcharge}. The tower travels with the reactor.`,
+        state.coins >= total
+      );
+      return;
+    }
+
+    const selectedTower = state.selectedPlacedTower;
+    if (selectedTower?.convoyAnchor90 === "mobile") {
+      showConvoyCostNotice139(
+        "MOBILE MOUNT ACTIVE",
+        `${towerDefinitions[selectedTower.id]?.name || "TOWER"} TRAVELS WITH THE CONVOY`,
+        `Paid surcharge: ${selectedTower.convoyMobileSurcharge90 || 0} materials. Map range bonus: 3x.`
+      );
+      return;
+    }
+    if (selectedTower?.convoyAnchor90 === "temporary") {
+      const pad = ensureMovingConvoyState90().tempPads.find(item => item.id === selectedTower.buildingId);
+      const bounds = currentBattleSceneBounds(0);
+      const seconds = pad
+        ? Math.max(0, Math.ceil((pad.x + pad.width - bounds.left + 82) / Math.max(0.1, ensureMovingConvoyState90().scrollSpeed)))
+        : 0;
+      showConvoyCostNotice139(
+        "TEMPORARY FIELD PAD",
+        `NO MOBILE SURCHARGE - ${seconds}s REMAINING`,
+        "This position grants an additional 18% range but will be left behind."
+      );
+      return;
+    }
+
+    const recent = state.convoyLastCostNotice139;
+    if (recent && performance.now() < recent.until) {
+      showConvoyCostNotice139(
+        `MOUNTED ON ${recent.padLabel}`,
+        `${recent.name.toUpperCase()} - ${recent.total} MATERIALS`,
+        `Base ${recent.baseCost} + convoy surcharge ${recent.surcharge}.`
+      );
+      return;
+    }
+    notice.classList.add("hidden");
+  }
+
+  function abandonPadTowers90(padId) {
+    const abandoned = state.towers.filter(tower => tower.buildingId === padId);
+    if (!abandoned.length) return;
+    const abandonedSet = new Set(abandoned);
+    state.towers = state.towers.filter(tower => !abandonedSet.has(tower));
+    const convoy = ensureMovingConvoyState90();
+    convoy.abandonedTowers += abandoned.length;
+    if (state.selectedPlacedTower && abandonedSet.has(state.selectedPlacedTower)) {
+      state.selectedPlacedTower = null;
+      ui.towerInspector.classList.add("hidden");
+    }
+    pushBattleLog(
+      abandoned.length === 1 ? "Stationary tower left behind" : `${abandoned.length} stationary towers left behind`,
+      "NO REFUND",
+      "core"
+    );
+  }
+
+  function recycleTemporaryPad90(pad, bounds) {
+    const convoy = ensureMovingConvoyState90();
+    const oldId = pad.id;
+    abandonPadTowers90(oldId);
+    const farthestX = Math.max(...convoy.tempPads.map(item => item === pad ? bounds.right : item.x));
+    const serial = convoy.nextPadSerial;
+    convoy.nextPadSerial += 1;
+    convoy.recycledZones += 1;
+    pad.serial = serial;
+    pad.id = `convoy-temp-${serial}`;
+    pad.label = `T-${serial + 1}`;
+    pad.x = farthestX + CONVOY_TEMP_PAD_SPACING_90;
+    pad.y = tempPadLaneY90(serial);
+    pad.rangeBonus = 1.18;
+    pushBattleLog("New field position", pad.label, "");
+  }
+
+  function updateMovingConvoy90(dt) {
+    if (!onMovingConvoy90() || state.screen !== "game" || state.runEnded || state.paused || isDraftOpen()) {
+      return;
+    }
+    if (!state.runningWave && state.wave === 0) {
+      return;
+    }
+
+    const convoy = ensureMovingConvoyState90();
+    convoy.started = true;
+    convoy.scrollSpeed = currentConvoyScrollSpeed90();
+    const shift = convoy.scrollSpeed * Math.max(0, dt);
+    convoy.distance += shift;
+    convoy.tempPads.forEach(pad => {
+      pad.x -= shift;
+    });
+
+    state.towers.forEach(tower => {
+      if (tower.convoyAnchor90 === "temporary") {
+        const pad = convoy.tempPads.find(item => item.id === tower.buildingId);
+        if (pad) {
+          tower.x = pad.x + tower.convoyOffsetX90;
+          tower.y = pad.y + tower.convoyOffsetY90;
+        }
+      } else if (tower.convoyAnchor90 === "mobile") {
+        const pad = CONVOY_MOBILE_PADS_90.find(item => item.id === tower.buildingId);
+        if (pad) {
+          tower.x = pad.x + tower.convoyOffsetX90;
+          tower.y = pad.y + tower.convoyOffsetY90;
+        }
+      }
+    });
+
+    const bounds = currentBattleSceneBounds(0);
+    convoy.tempPads
+      .filter(pad => pad.x + pad.width < bounds.left - 82)
+      .sort((left, right) => left.x - right.x)
+      .forEach(pad => recycleTemporaryPad90(pad, bounds));
+  }
+
+  function movingConvoyCampaignGroups90(waveIndex) {
+    const normalized = Math.max(0, Math.min(MOVING_CONVOY_CAMPAIGN_WAVES_90.length - 1, waveIndex));
+    return MOVING_CONVOY_CAMPAIGN_WAVES_90[normalized].map(group => ({ ...group }));
+  }
+
+  function movingConvoyWaveGroups90(waveIndex) {
+    if (state.runMode === "campaign") {
+      return movingConvoyCampaignGroups90(waveIndex);
+    }
+    const source = waves[waveIndex % waves.length] || waves[0] || [];
+    return survivalWaveGroups(waveIndex, source);
+  }
+
+  function queueMovingConvoyGroups90(groups) {
+    const queue = [];
+    let cursor = 0;
+    let spawnSerial = 0;
+    const openingLane = Math.random() < 0.5 ? 0 : 1;
+    (groups || []).forEach(group => {
+      const count = Math.max(0, Math.floor(Number(group.count) || 0));
+      for (let index = 0; index < count; index += 1) {
+        const forcedLane = spawnSerial < 2 ? (openingLane + spawnSerial) % 2 : null;
+        queue.push({
+          time: cursor,
+          type: group.type,
+          routeIndex: randomConvoyPursuitRoute91(forcedLane)
+        });
+        spawnSerial += 1;
+        cursor += Math.max(0.12, Number(group.gap) || 0.6);
+      }
+      cursor += 0.92;
+    });
+    return queue;
+  }
+
+  function startMovingConvoyWave90() {
+    if (
+      state.screen !== "game"
+      || state.runningWave
+      || state.stability <= 0
+      || state.runEnded
+      || state.paused
+      || isDraftOpen()
+    ) {
+      return;
+    }
+
+    const groups = movingConvoyWaveGroups90(state.wave);
+    refreshConvoyPursuitRoutes91();
+    let queue = queueMovingConvoyGroups90(groups);
+    if (pass89?.reduceDebuffQueue) {
+      queue = pass89.reduceDebuffQueue(queue);
+    }
+    state.spawnQueue = queue;
+    state.spawnTimer = 0;
+    state.autoStartTimer = 0;
+    state.runningWave = true;
+    ui.startWave.disabled = true;
+    ensureMovingConvoyState90().started = true;
+    pushBattleLog(`Pursuit wave ${state.wave + 1}`, `SECTION ${Math.floor(ensureMovingConvoyState90().distance / 320) + 1}`, "");
+    pushBattleLog("Threats entering from upper and lower rear sectors", "RANDOM PURSUIT", "danger");
+    pushBattleLog("Mobile mounts remain with core", "+45% COST", "core");
+    syncUI();
+  }
+
+  const activePathDefinitionsBefore90 = activePathDefinitions;
+  activePathDefinitions = function activePathDefinitionsPass90() {
+    if (onMovingConvoy90()) return ensureMovingConvoyState90().pursuitRoutes91;
+    return activePathDefinitionsBefore90();
+  };
+
+  const activeBuildingDefinitionsBefore90 = activeBuildingDefinitions;
+  activeBuildingDefinitions = function activeBuildingDefinitionsPass90() {
+    if (onMovingConvoy90()) return allConvoyPads90();
+    return activeBuildingDefinitionsBefore90();
+  };
+
+  const isValidPlacementBefore90 = isValidPlacement;
+  isValidPlacement = function isValidPlacementPass90(point, definition = towerDefinitions[state.selectedTowerId]) {
+    if (!onMovingConvoy90()) {
+      return isValidPlacementBefore90(point, definition);
+    }
+    if (!definition) return false;
+    const pad = convoyPadAt90(point);
+    if (!pad) return false;
+    if (definition.id === "refinery" && placedRefineryCount() >= maxRefineryCount()) {
+      return false;
+    }
+    const padCenter = {
+      x: pad.x + pad.width * 0.5,
+      y: pad.y + pad.height * 0.5
+    };
+    if (state.towers.some(tower =>
+      tower.buildingId === pad.id
+      || distance(padCenter, tower) <= 56
+    )) {
+      return false;
+    }
+    if (pad.variant === "convoyMobilePad") {
+      const baseCost = towerCost(definition);
+      if (state.coins < baseCost + mobileSurcharge90(definition, baseCost)) {
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const placeTowerBefore90 = placeTower;
+  placeTower = function placeTowerPass90(world, options = {}) {
+    if (!onMovingConvoy90() || !state.selectedTowerId || state.deleteMode) {
+      placeTowerBefore90(world, options);
+      return;
+    }
+
+    const definition = towerDefinitions[state.selectedTowerId];
+    const pad = convoyPadAt90(world);
+    const existingTowers = new Set(state.towers);
+    const baseCost = definition ? towerCost(definition) : 0;
+    const surcharge = pad?.variant === "convoyMobilePad"
+      ? mobileSurcharge90(definition, baseCost)
+      : 0;
+    const snappedWorld = pad
+      ? {
+          x: pad.x + pad.width * 0.5,
+          y: pad.y + pad.height * 0.5
+        }
+      : world;
+    placeTowerBefore90(snappedWorld, options);
+
+    const tower = state.towers.find(item => !existingTowers.has(item));
+    if (!tower || !pad) return;
+    tower.buildingId = pad.id;
+    tower.heightRangeBonus = pad.rangeBonus || 1;
+    tower.convoyOffsetX90 = tower.x - pad.x;
+    tower.convoyOffsetY90 = tower.y - pad.y;
+    tower.convoyAnchor90 = pad.variant === "convoyMobilePad" ? "mobile" : "temporary";
+    tower.siegeVisualScale = 1;
+    tower.siegeHostSize = 80;
+
+    if (surcharge > 0) {
+      state.coins = Math.max(0, state.coins - surcharge);
+      tower.costPaid = (tower.costPaid || baseCost) + surcharge;
+      tower.convoyMobileSurcharge90 = surcharge;
+      state.convoyLastCostNotice139 = {
+        until: performance.now() + 2600,
+        name: definition.name,
+        baseCost,
+        surcharge,
+        total: baseCost + surcharge,
+        padLabel: pad.label
+      };
+      pushBattleLog(`${definition.name} mounted to convoy`, `+${surcharge}`, "core");
+    } else if (tower.convoyAnchor90 === "temporary") {
+      pushBattleLog(`${definition.name} on temporary position`, pad.label, "");
+    }
+    syncUI();
+  };
+
+  const drawPlacementGhostBefore90 = drawPlacementGhost;
+  drawPlacementGhost = function drawPlacementGhostPass90() {
+    syncConvoyCostNotice139();
+    if (
+      !onMovingConvoy90()
+      || !state.placementGhost.visible
+      || !state.selectedTowerId
+    ) {
+      drawPlacementGhostBefore90();
+      return;
+    }
+    const pad = convoyPadAt90(state.placementGhost);
+    if (!pad) {
+      drawPlacementGhostBefore90();
+      return;
+    }
+    const original = {
+      x: state.placementGhost.x,
+      y: state.placementGhost.y
+    };
+    state.placementGhost.x = pad.x + pad.width * 0.5;
+    state.placementGhost.y = pad.y + pad.height * 0.5;
+    drawPlacementGhostBefore90();
+    state.placementGhost.x = original.x;
+    state.placementGhost.y = original.y;
+  };
+
+  const buildTowerInspectorBefore90 = buildTowerInspector;
+  buildTowerInspector = function buildTowerInspectorPass90() {
+    buildTowerInspectorBefore90();
+    syncConvoyCostNotice139();
+  };
+
+  function traceConvoyRoute90() {
+    context.beginPath();
+    CONVOY_ROUTE_90.forEach((point, index) => {
+      if (index === 0) context.moveTo(point.x, point.y);
+      else context.lineTo(point.x, point.y);
+    });
+  }
+
+  function drawConvoyLandmark90(x, serial, upper) {
+    const y = upper ? 82 : 638;
+    const height = 36 + Math.abs(serial % 4) * 10;
+    const width = 58 + Math.abs(serial % 3) * 18;
+    context.save();
+    context.translate(x, y);
+    context.fillStyle = "rgba(5,9,14,0.46)";
+    context.beginPath();
+    context.ellipse(0, upper ? 18 : -12, width * 0.78, 17, 0, 0, Math.PI * 2);
+    context.fill();
+
+    const gradient = context.createLinearGradient(-width * 0.5, -height, width * 0.5, height);
+    gradient.addColorStop(0, upper ? "#38454c" : "#4b4145");
+    gradient.addColorStop(0.58, "#222b31");
+    gradient.addColorStop(1, "#11181e");
+    context.fillStyle = gradient;
+    context.beginPath();
+    if (upper) {
+      context.moveTo(-width * 0.5, 22);
+      context.lineTo(-width * 0.36, -height);
+      context.lineTo(width * 0.18, -height * 0.74);
+      context.lineTo(width * 0.5, 22);
+    } else {
+      context.moveTo(-width * 0.5, -22);
+      context.lineTo(-width * 0.24, -height * 0.82);
+      context.lineTo(width * 0.32, -height);
+      context.lineTo(width * 0.5, -22);
+    }
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "rgba(143,190,204,0.12)";
+    context.lineWidth = 1.5;
+    context.stroke();
+
+    context.strokeStyle = serial % 2 === 0 ? "rgba(102,215,235,0.32)" : "rgba(242,166,92,0.28)";
+    context.lineWidth = 3;
+    context.beginPath();
+    context.moveTo(-width * 0.22, upper ? -height * 0.56 : -height * 0.5);
+    context.lineTo(width * 0.22, upper ? -height * 0.42 : -height * 0.64);
+    context.stroke();
+    context.restore();
+  }
+
+  function drawTemporaryPad90(pad, bounds) {
+    if (pad.x + pad.width < bounds.left - 20 || pad.x > bounds.right + 20) return;
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.004 + pad.serial);
+    const seconds = Math.max(
+      0,
+      Math.ceil((pad.x + pad.width - bounds.left + 82) / Math.max(0.1, ensureMovingConvoyState90().scrollSpeed))
+    );
+    context.save();
+    context.fillStyle = "rgba(3,7,12,0.58)";
+    context.beginPath();
+    context.roundRect(pad.x + 6, pad.y + 7, pad.width, pad.height, 13);
+    context.fill();
+
+    const gradient = context.createLinearGradient(pad.x, pad.y, pad.x + pad.width, pad.y + pad.height);
+    gradient.addColorStop(0, "#51605d");
+    gradient.addColorStop(0.5, "#2b3b3c");
+    gradient.addColorStop(1, "#162326");
+    context.fillStyle = gradient;
+    context.beginPath();
+    context.roundRect(pad.x + 4, pad.y + 4, 72, 72, 9);
+    context.fill();
+    context.strokeStyle = `rgba(129,235,190,${0.46 + pulse * 0.28})`;
+    context.lineWidth = 2;
+    context.stroke();
+
+    context.strokeStyle = "rgba(173,246,217,0.32)";
+    context.lineWidth = 1.2;
+    context.beginPath();
+    context.moveTo(pad.x + 18, pad.y + 40);
+    context.lineTo(pad.x + 62, pad.y + 40);
+    context.moveTo(pad.x + 40, pad.y + 18);
+    context.lineTo(pad.x + 40, pad.y + 62);
+    context.stroke();
+
+    context.fillStyle = "#bdf4d8";
+    context.font = "800 9px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(`${pad.label} TEMP`, pad.x + pad.width * 0.5, pad.y + 13);
+    context.fillStyle = "rgba(218,250,236,0.8)";
+    context.font = "700 8px Inter, system-ui, sans-serif";
+    context.fillText(`EXIT ${seconds}s`, pad.x + pad.width * 0.5, pad.y + pad.height - 12);
+    context.restore();
+  }
+
+  function drawMobilePad90(pad, index) {
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.0045 + index * 1.6);
+    context.save();
+    const gradient = context.createLinearGradient(pad.x, pad.y, pad.x + pad.width, pad.y + pad.height);
+    gradient.addColorStop(0, "#53606a");
+    gradient.addColorStop(0.52, "#2e3a45");
+    gradient.addColorStop(1, "#18232d");
+    context.fillStyle = gradient;
+    context.beginPath();
+    context.roundRect(pad.x + 4, pad.y + 4, 72, 72, 9);
+    context.fill();
+    context.strokeStyle = `rgba(105,218,255,${0.42 + pulse * 0.3})`;
+    context.lineWidth = 2;
+    context.stroke();
+    context.strokeStyle = "rgba(167,231,250,0.26)";
+    context.lineWidth = 1.2;
+    context.beginPath();
+    context.moveTo(pad.x + 18, pad.y + 40);
+    context.lineTo(pad.x + 62, pad.y + 40);
+    context.moveTo(pad.x + 40, pad.y + 18);
+    context.lineTo(pad.x + 40, pad.y + 62);
+    context.stroke();
+    context.fillStyle = "#bceeff";
+    context.font = "800 8px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(
+      `${pad.label} ${pad.id.includes("front") ? "FRONT" : "REAR"}`,
+      pad.x + pad.width * 0.5,
+      pad.y + 12
+    );
+    context.restore();
+  }
+
+  function drawConvoyIndustrialChassis92(platform, convoy) {
+    const treadOffset = convoy.distance % 26;
+
+    context.fillStyle = "rgba(2,5,8,0.64)";
+    context.beginPath();
+    context.roundRect(666, 286, 98, 166, 25);
+    context.fill();
+
+    [286, 420].forEach((trackY, trackIndex) => {
+      context.fillStyle = "#111920";
+      context.beginPath();
+      context.roundRect(670, trackY, 94, 26, 12);
+      context.fill();
+      context.strokeStyle = "rgba(141,181,193,0.18)";
+      context.lineWidth = 1.5;
+      context.stroke();
+      for (let x = 666 - treadOffset; x < 770; x += 26) {
+        context.fillStyle = trackIndex === 0 ? "#354249" : "#2d3941";
+        context.beginPath();
+        context.roundRect(x, trackY + 5, 18, 16, 4);
+        context.fill();
+      }
+    });
+
+    const factoryHull = context.createLinearGradient(674, 300, 758, 438);
+    factoryHull.addColorStop(0, "#58685f");
+    factoryHull.addColorStop(0.34, "#34463f");
+    factoryHull.addColorStop(0.72, "#22312f");
+    factoryHull.addColorStop(1, "#111b1e");
+    context.fillStyle = factoryHull;
+    context.beginPath();
+    context.moveTo(688, 300);
+    context.lineTo(752, 300);
+    context.lineTo(764, 316);
+    context.lineTo(764, 420);
+    context.lineTo(750, 438);
+    context.lineTo(686, 438);
+    context.lineTo(674, 424);
+    context.lineTo(674, 316);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "rgba(145,231,194,0.24)";
+    context.lineWidth = 2;
+    context.stroke();
+
+    const noseShadow = context.createLinearGradient(1102, 296, 1182, 428);
+    noseShadow.addColorStop(0, "rgba(3,7,11,0.76)");
+    noseShadow.addColorStop(1, "rgba(3,7,11,0.16)");
+    context.fillStyle = noseShadow;
+    context.beginPath();
+    context.moveTo(1094, 294);
+    context.lineTo(1152, 310);
+    context.lineTo(1182, 360);
+    context.lineTo(1150, 428);
+    context.lineTo(1094, 442);
+    context.closePath();
+    context.fill();
+
+    const nose = context.createLinearGradient(1096, 300, 1174, 426);
+    nose.addColorStop(0, "#667078");
+    nose.addColorStop(0.32, "#3d4a54");
+    nose.addColorStop(0.72, "#24313b");
+    nose.addColorStop(1, "#121c24");
+    context.fillStyle = nose;
+    context.beginPath();
+    context.moveTo(1094, 302);
+    context.lineTo(1144, 314);
+    context.lineTo(1170, 348);
+    context.lineTo(1170, 390);
+    context.lineTo(1142, 426);
+    context.lineTo(1094, 438);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "rgba(151,214,233,0.24)";
+    context.lineWidth = 2;
+    context.stroke();
+
+    context.fillStyle = "rgba(7,16,23,0.92)";
+    context.beginPath();
+    context.moveTo(1110, 319);
+    context.lineTo(1140, 327);
+    context.lineTo(1158, 352);
+    context.lineTo(1110, 352);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "rgba(113,221,246,0.28)";
+    context.lineWidth = 1.2;
+    context.stroke();
+
+    context.fillStyle = "rgba(98,221,244,0.18)";
+    context.beginPath();
+    context.moveTo(1118, 325);
+    context.lineTo(1138, 331);
+    context.lineTo(1147, 343);
+    context.lineTo(1118, 343);
+    context.closePath();
+    context.fill();
+
+    const headlightPulse = 0.56 + 0.44 * Math.sin(performance.now() * 0.006);
+    [350, 390].forEach(y => {
+      context.fillStyle = `rgba(124,231,255,${0.58 + headlightPulse * 0.28})`;
+      context.shadowColor = "rgba(94,222,255,0.9)";
+      context.shadowBlur = 12;
+      context.beginPath();
+      context.roundRect(1161, y, 8, 16, 3);
+      context.fill();
+      context.shadowBlur = 0;
+    });
+
+    context.strokeStyle = "rgba(101,204,225,0.16)";
+    context.lineWidth = 3;
+    context.beginPath();
+    context.moveTo(platform.x + platform.width - 8, 334);
+    context.lineTo(1143, 344);
+    context.moveTo(platform.x + platform.width - 8, 410);
+    context.lineTo(1141, 402);
+    context.stroke();
+  }
+
+  function drawConvoyExpandedChassis122(platform, convoy) {
+    const treadOffset = convoy.distance % 26;
+    const podX = platform.x - 108;
+    const podY = 286;
+    const podWidth = 102;
+    const podHeight = 166;
+    const noseX = platform.x + platform.width - 6;
+
+    context.fillStyle = "rgba(2,5,8,0.64)";
+    context.beginPath();
+    context.roundRect(podX - 4, podY, podWidth + 8, podHeight, 25);
+    context.fill();
+
+    [podY, podY + podHeight - 32].forEach((trackY, trackIndex) => {
+      context.fillStyle = "#111920";
+      context.beginPath();
+      context.roundRect(podX, trackY, podWidth, 26, 12);
+      context.fill();
+      context.strokeStyle = "rgba(141,181,193,0.18)";
+      context.lineWidth = 1.5;
+      context.stroke();
+      for (let x = podX - treadOffset; x < podX + podWidth; x += 26) {
+        context.fillStyle = trackIndex === 0 ? "#354249" : "#2d3941";
+        context.beginPath();
+        context.roundRect(x, trackY + 5, 18, 16, 4);
+        context.fill();
+      }
+    });
+
+    const factoryHull = context.createLinearGradient(
+      podX + 4,
+      podY + 14,
+      podX + podWidth - 4,
+      podY + podHeight - 14
+    );
+    factoryHull.addColorStop(0, "#58685f");
+    factoryHull.addColorStop(0.34, "#34463f");
+    factoryHull.addColorStop(0.72, "#22312f");
+    factoryHull.addColorStop(1, "#111b1e");
+    context.fillStyle = factoryHull;
+    context.beginPath();
+    context.moveTo(podX + 14, podY + 14);
+    context.lineTo(podX + podWidth - 14, podY + 14);
+    context.lineTo(podX + podWidth, podY + 30);
+    context.lineTo(podX + podWidth, podY + podHeight - 30);
+    context.lineTo(podX + podWidth - 16, podY + podHeight - 14);
+    context.lineTo(podX + 12, podY + podHeight - 14);
+    context.lineTo(podX, podY + podHeight - 28);
+    context.lineTo(podX, podY + 28);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "rgba(145,231,194,0.24)";
+    context.lineWidth = 2;
+    context.stroke();
+
+    const nose = context.createLinearGradient(noseX, 300, noseX + 90, 438);
+    nose.addColorStop(0, "#667078");
+    nose.addColorStop(0.32, "#3d4a54");
+    nose.addColorStop(0.72, "#24313b");
+    nose.addColorStop(1, "#121c24");
+    context.fillStyle = nose;
+    context.beginPath();
+    context.moveTo(noseX, 302);
+    context.lineTo(noseX + 54, 314);
+    context.lineTo(noseX + 84, 348);
+    context.lineTo(noseX + 84, 390);
+    context.lineTo(noseX + 52, 426);
+    context.lineTo(noseX, 438);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "rgba(151,214,233,0.24)";
+    context.lineWidth = 2;
+    context.stroke();
+
+    context.fillStyle = "rgba(7,16,23,0.92)";
+    context.beginPath();
+    context.moveTo(noseX + 17, 319);
+    context.lineTo(noseX + 50, 327);
+    context.lineTo(noseX + 68, 352);
+    context.lineTo(noseX + 17, 352);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "rgba(113,221,246,0.28)";
+    context.lineWidth = 1.2;
+    context.stroke();
+
+    const headlightPulse = 0.56 + 0.44 * Math.sin(performance.now() * 0.006);
+    [350, 390].forEach(y => {
+      context.fillStyle = `rgba(124,231,255,${0.58 + headlightPulse * 0.28})`;
+      context.shadowColor = "rgba(94,222,255,0.9)";
+      context.shadowBlur = 12;
+      context.beginPath();
+      context.roundRect(noseX + 75, y, 8, 16, 3);
+      context.fill();
+      context.shadowBlur = 0;
+    });
+
+    context.strokeStyle = "rgba(101,204,225,0.16)";
+    context.lineWidth = 3;
+    context.beginPath();
+    context.moveTo(platform.x + platform.width - 8, 334);
+    context.lineTo(noseX + 52, 344);
+    context.moveTo(platform.x + platform.width - 8, 410);
+    context.lineTo(noseX + 50, 402);
+    context.moveTo(podX + podWidth - 2, 350);
+    context.lineTo(platform.x + 26, 350);
+    context.moveTo(podX + podWidth - 2, 390);
+    context.lineTo(platform.x + 26, 390);
+    context.stroke();
+  }
+
+  function drawIntegratedFactoryModule92(module, index, processing) {
+    const now = performance.now();
+    const pulse = 0.5 + 0.5 * Math.sin(now * 0.0055 + index * 1.7);
+    const { x, y } = module;
+
+    context.fillStyle = "rgba(3,8,8,0.58)";
+    context.beginPath();
+    context.ellipse(x + 2, y + 16, 14, 6, 0, 0, Math.PI * 2);
+    context.fill();
+
+    const tank = context.createLinearGradient(x - 10, y - 17, x + 11, y + 15);
+    tank.addColorStop(0, "#c2d3c9");
+    tank.addColorStop(0.2, "#758e83");
+    tank.addColorStop(0.58, "#3a554a");
+    tank.addColorStop(1, "#172722");
+    context.fillStyle = tank;
+    context.beginPath();
+    context.roundRect(x - 10, y - 14, 20, 30, 7);
+    context.fill();
+    context.strokeStyle = "rgba(190,239,214,0.22)";
+    context.lineWidth = 1;
+    context.stroke();
+
+    context.fillStyle = "#233a31";
+    context.beginPath();
+    context.roundRect(x + 2, y - 25, 7, 14, 2);
+    context.fill();
+    context.fillStyle = "#70867c";
+    context.beginPath();
+    context.roundRect(x, y - 26, 11, 4, 2);
+    context.fill();
+
+    context.fillStyle = processing
+      ? `rgba(110,239,157,${0.52 + pulse * 0.34})`
+      : "rgba(105,190,145,0.22)";
+    context.shadowColor = processing ? "rgba(84,235,142,0.72)" : "transparent";
+    context.shadowBlur = processing ? 9 : 0;
+    context.beginPath();
+    context.roundRect(x - 6, y - 6, 12, 11, 3);
+    context.fill();
+    context.shadowBlur = 0;
+
+    context.fillStyle = "rgba(8,18,15,0.72)";
+    context.beginPath();
+    context.arc(x, y + 10, 4.5, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = processing
+      ? `rgba(166,250,195,${0.45 + pulse * 0.32})`
+      : "rgba(150,204,174,0.22)";
+    context.lineWidth = 1.2;
+    context.stroke();
+
+    if (processing) {
+      for (let puff = 0; puff < 2; puff += 1) {
+        const phase = (now * 0.00022 + index * 0.31 + puff * 0.47) % 1;
+        const drift = (index % 2 === 0 ? -1 : 1) * phase * 4;
+        context.fillStyle = `rgba(165,224,200,${0.18 * (1 - phase)})`;
+        context.beginPath();
+        context.arc(x + 5 + drift, y - 31 - phase * 20, 3 + phase * 4, 0, Math.PI * 2);
+        context.fill();
+      }
+    }
+  }
+
+  function drawIntegratedConvoyFactories92() {
+    const factoryCount = Math.max(0, placedRefineryCount());
+    const visibleCount = Math.min(6, factoryCount);
+    const processing = state.screen === "game" && state.biomass > 0 && factoryCount > 0;
+    const factoryCenterX = CONVOY_PLATFORM_90.x - 57;
+    const modulePositions = [
+      { x: factoryCenterX - 18, y: 326 },
+      { x: factoryCenterX + 18, y: 326 },
+      { x: factoryCenterX - 18, y: 370 },
+      { x: factoryCenterX + 18, y: 370 },
+      { x: factoryCenterX - 18, y: 414 },
+      { x: factoryCenterX + 18, y: 414 }
+    ];
+
+    context.save();
+    context.strokeStyle = processing ? "rgba(110,235,162,0.32)" : "rgba(126,185,157,0.18)";
+    context.lineWidth = 4;
+    context.lineCap = "round";
+    context.beginPath();
+    context.moveTo(CONVOY_PLATFORM_90.x - 12, 355);
+    context.lineTo(CONVOY_PLATFORM_90.x + 22, 355);
+    context.lineTo(CONVOY_PLATFORM_90.x + 48, 372);
+    context.lineTo(CONVOY_PLATFORM_90.x + 72, 372);
+    context.moveTo(CONVOY_PLATFORM_90.x - 12, 384);
+    context.lineTo(CONVOY_PLATFORM_90.x + 22, 384);
+    context.lineTo(CONVOY_PLATFORM_90.x + 48, 366);
+    context.lineTo(CONVOY_PLATFORM_90.x + 72, 366);
+    context.stroke();
+    context.strokeStyle = "rgba(220,244,231,0.12)";
+    context.lineWidth = 1;
+    context.stroke();
+
+    context.fillStyle = "rgba(5,13,12,0.9)";
+    context.beginPath();
+    context.roundRect(factoryCenterX - 42, 305, 84, 14, 5);
+    context.fill();
+    context.strokeStyle = "rgba(129,229,181,0.26)";
+    context.lineWidth = 1;
+    context.stroke();
+    context.fillStyle = processing ? "#b8f5d0" : "rgba(188,225,207,0.72)";
+    context.font = "800 7px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(`BIO FACTORIES x${factoryCount}`, factoryCenterX, 312);
+
+    modulePositions.slice(0, visibleCount).forEach((module, index) => {
+      drawIntegratedFactoryModule92(module, index, processing);
+    });
+
+    if (factoryCount > visibleCount) {
+      context.fillStyle = "rgba(8,18,15,0.9)";
+      context.beginPath();
+      context.roundRect(factoryCenterX - 14, 421, 28, 13, 4);
+      context.fill();
+      context.fillStyle = "#b8f5d0";
+      context.font = "800 7px Inter, system-ui, sans-serif";
+      context.fillText(`+${factoryCount - visibleCount}`, factoryCenterX, 428);
+    }
+    context.restore();
+  }
+
+  function drawConvoyPlatform90() {
+    const platform = CONVOY_PLATFORM_90;
+    const convoy = ensureMovingConvoyState90();
+    context.save();
+    drawConvoyExpandedChassis122(platform, convoy);
+    context.fillStyle = "rgba(2,5,9,0.7)";
+    context.beginPath();
+    context.roundRect(platform.x + 12, platform.y + 18, platform.width, platform.height, 34);
+    context.fill();
+
+    [platform.y + 14, platform.y + platform.height - 30].forEach((trackY, trackIndex) => {
+      context.fillStyle = "#151d24";
+      context.beginPath();
+      context.roundRect(platform.x - 8, trackY, platform.width + 16, 28, 13);
+      context.fill();
+      context.strokeStyle = "rgba(145,182,198,0.18)";
+      context.lineWidth = 2;
+      context.stroke();
+      const treadOffset = convoy.distance % 34;
+      for (let x = platform.x - 18 - treadOffset; x < platform.x + platform.width + 18; x += 34) {
+        context.fillStyle = trackIndex === 0 ? "#35424b" : "#303b43";
+        context.beginPath();
+        context.roundRect(x, trackY + 5, 24, 18, 4);
+        context.fill();
+      }
+    });
+
+    const deck = context.createLinearGradient(platform.x, platform.y, platform.x + platform.width, platform.y + platform.height);
+    deck.addColorStop(0, "#5d6870");
+    deck.addColorStop(0.24, "#3c4852");
+    deck.addColorStop(0.68, "#27333d");
+    deck.addColorStop(1, "#151f28");
+    context.fillStyle = deck;
+    context.beginPath();
+    context.moveTo(platform.x + 30, platform.y);
+    context.lineTo(platform.x + platform.width - 44, platform.y);
+    context.lineTo(platform.x + platform.width, platform.y + 44);
+    context.lineTo(platform.x + platform.width, platform.y + platform.height - 42);
+    context.lineTo(platform.x + platform.width - 42, platform.y + platform.height);
+    context.lineTo(platform.x + 28, platform.y + platform.height);
+    context.lineTo(platform.x, platform.y + platform.height - 30);
+    context.lineTo(platform.x, platform.y + 28);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "rgba(170,220,238,0.22)";
+    context.lineWidth = 2.2;
+    context.stroke();
+
+    context.fillStyle = "rgba(8,14,20,0.72)";
+    context.beginPath();
+    context.roundRect(910, 270, 40, 180, 14);
+    context.fill();
+    context.strokeStyle = "rgba(95,205,240,0.2)";
+    context.stroke();
+
+    for (let row = 0; row < 3; row += 1) {
+      const y = 292 + row * 54;
+      context.fillStyle = "rgba(91,215,244,0.16)";
+      context.beginPath();
+      context.roundRect(926, y, 8, 28, 3);
+      context.fill();
+    }
+
+    drawIntegratedConvoyFactories92();
+    CONVOY_MOBILE_PADS_90.forEach(drawMobilePad90);
+
+    context.fillStyle = "rgba(6,13,19,0.86)";
+    context.beginPath();
+    context.roundRect(816, 196, 228, 38, 10);
+    context.fill();
+    context.strokeStyle = "rgba(109,216,244,0.24)";
+    context.stroke();
+    context.fillStyle = "#b8e8f4";
+    context.font = "800 9px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText("BIOCORE INDUSTRIAL CRAWLER", 930, 208);
+    context.fillStyle = "rgba(207,239,246,0.72)";
+    context.font = "700 7px Inter, system-ui, sans-serif";
+    context.fillText(`FACTORIES x${placedRefineryCount()} | 12 VERTICAL MOUNTS +45%`, 930, 223);
+    context.restore();
+  }
+
+  function drawMovingConvoyMap90() {
+    const convoy = ensureMovingConvoyState90();
+    const bounds = currentBattleSceneBounds(180);
+    const gradient = context.createLinearGradient(bounds.left, bounds.top, bounds.right, bounds.bottom);
+    gradient.addColorStop(0, "#12161b");
+    gradient.addColorStop(0.48, "#202126");
+    gradient.addColorStop(1, "#2b2428");
+    context.fillStyle = gradient;
+    context.fillRect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
+
+    const gridOffset = convoy.distance % 72;
+    context.strokeStyle = "rgba(228,169,111,0.05)";
+    context.lineWidth = 1;
+    for (let x = Math.floor(bounds.left / 72) * 72 - gridOffset; x <= bounds.right; x += 72) {
+      context.beginPath();
+      context.moveTo(x, bounds.top);
+      context.lineTo(x, bounds.bottom);
+      context.stroke();
+    }
+    for (let y = Math.floor(bounds.top / 72) * 72; y <= bounds.bottom; y += 72) {
+      context.beginPath();
+      context.moveTo(bounds.left, y);
+      context.lineTo(bounds.right, y);
+      context.stroke();
+    }
+
+    const plateOffset = convoy.distance % 320;
+    const baseSection = Math.floor(convoy.distance / 320);
+    for (let index = -2; index <= 7; index += 1) {
+      const x = index * 320 - plateOffset;
+      const serial = baseSection + index;
+      context.fillStyle = serial % 2 === 0 ? "rgba(55,58,62,0.28)" : "rgba(46,50,55,0.3)";
+      context.beginPath();
+      context.roundRect(x + 12, 112, 292, 496, 22);
+      context.fill();
+      context.strokeStyle = "rgba(205,160,118,0.06)";
+      context.lineWidth = 2;
+      context.stroke();
+      drawConvoyLandmark90(x + 90 + Math.abs(serial % 3) * 56, serial, true);
+      drawConvoyLandmark90(x + 220 - Math.abs(serial % 2) * 44, serial + 1, false);
+    }
+
+    const streakOffset = (convoy.distance * 2.6) % 260;
+    for (let index = 0; index < 10; index += 1) {
+      const y = bounds.top + 74 + index * ((bounds.bottom - bounds.top - 148) / 9);
+      const x = bounds.right - ((index * 173 + streakOffset) % (bounds.right - bounds.left + 240));
+      const length = 56 + (index % 4) * 24;
+      context.strokeStyle = index % 2 === 0
+        ? "rgba(238,170,111,0.09)"
+        : "rgba(128,205,221,0.065)";
+      context.lineWidth = index % 3 === 0 ? 2 : 1;
+      context.beginPath();
+      context.moveTo(x, y);
+      context.lineTo(x - length, y + (index % 2 === 0 ? 3 : -3));
+      context.stroke();
+    }
+
+    convoy.tempPads.forEach(pad => drawTemporaryPad90(pad, bounds));
+    drawConvoyPlatform90();
+  }
+
+  function drawMovingConvoyPath90() {
+    const convoy = ensureMovingConvoyState90();
+    const bounds = currentBattleSceneBounds(0);
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.005);
+    context.save();
+    const threatZones = [
+      { y: bounds.top + 175, label: "UPPER PURSUIT" },
+      { y: bounds.bottom - 175, label: "LOWER PURSUIT" }
+    ];
+    threatZones.forEach((zone, zoneIndex) => {
+      const gradient = context.createLinearGradient(bounds.left, zone.y, bounds.left + 190, zone.y);
+      gradient.addColorStop(0, `rgba(191,65,78,${0.16 + pulse * 0.08})`);
+      gradient.addColorStop(1, "rgba(191,65,78,0)");
+      context.fillStyle = gradient;
+      context.fillRect(bounds.left, zone.y - 58, 190, 116);
+
+      context.strokeStyle = `rgba(244,116,124,${0.34 + pulse * 0.24})`;
+      context.lineWidth = 3;
+      context.lineCap = "round";
+      for (let marker = 0; marker < 3; marker += 1) {
+        const x = bounds.left + 40 + marker * 34 + ((convoy.distance * 1.4 + zoneIndex * 17) % 18);
+        context.beginPath();
+        context.moveTo(x, zone.y - 13);
+        context.lineTo(x + 22, zone.y);
+        context.lineTo(x, zone.y + 13);
+        context.stroke();
+      }
+
+      context.fillStyle = `rgba(255,175,178,${0.72 + pulse * 0.18})`;
+      context.font = "800 8px Inter, system-ui, sans-serif";
+      context.textAlign = "left";
+      context.textBaseline = "middle";
+      context.fillText(zone.label, bounds.left + 34, zone.y - 34);
+    });
+
+    const leftmost = [...convoy.tempPads].sort((left, right) => left.x - right.x)[0];
+    const nextZoneSeconds = leftmost
+      ? Math.max(0, Math.ceil((leftmost.x + leftmost.width - bounds.left + 82) / Math.max(0.1, convoy.scrollSpeed)))
+      : 0;
+    context.fillStyle = "rgba(6,12,18,0.88)";
+    context.beginPath();
+    context.roundRect(862, 440, 137, 28, 8);
+    context.fill();
+    context.strokeStyle = "rgba(100,215,244,0.28)";
+    context.lineWidth = 1.2;
+    context.stroke();
+    context.fillStyle = "#bdebf5";
+    context.font = "800 8px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(`PURSUIT ${Math.floor(convoy.distance / 320) + 1} | NEXT PAD ${nextZoneSeconds}s`, 930, 454);
+    context.restore();
+  }
+
+  const drawMapBefore90 = drawMap;
+  drawMap = function drawMapPass90() {
+    if (onMovingConvoy90()) {
+      drawMovingConvoyMap90();
+      return;
+    }
+    drawMapBefore90();
+  };
+
+  const drawPathBefore90 = drawPath;
+  drawPath = function drawPathPass90() {
+    if (onMovingConvoy90()) {
+      drawMovingConvoyPath90();
+      return;
+    }
+    drawPathBefore90();
+  };
+
+  const updateBefore90 = update;
+  update = function updatePass90(delta) {
+    if (onMovingConvoy90()) {
+      updateMovingConvoy90(delta * state.speed);
+    }
+    updateBefore90(delta);
+  };
+
+  const startWaveBefore90 = startWave;
+  startWave = function startWavePass90() {
+    if (onMovingConvoy90()) {
+      startMovingConvoyWave90();
+      return;
+    }
+    startWaveBefore90();
+  };
+
+  const towerRangeBefore91 = towerRange;
+  towerRange = function towerRangePass91(definition, tower = null) {
+    const range = towerRangeBefore91(definition, tower);
+    if (onMovingConvoy90() && definition?.kind !== "infrastructure") {
+      return range * 3;
+    }
+    return range;
+  };
+
+  const previewWaveGroupsBefore90 = previewWaveGroups;
+  previewWaveGroups = function previewWaveGroupsPass90() {
+    if (!onMovingConvoy90()) {
+      return previewWaveGroupsBefore90();
+    }
+    const offset = state.runningWave ? 1 : 0;
+    const waveIndex = state.runMode === "campaign"
+      ? Math.min(currentMap().wavesToWin - 1, state.wave + offset)
+      : state.wave + offset;
+    const groups = movingConvoyWaveGroups90(waveIndex);
+    return pass89?.reduceDebuffGroups ? pass89.reduceDebuffGroups(groups) : groups;
+  };
+
+  const wavesUntilBossBefore90 = wavesUntilBoss;
+  wavesUntilBoss = function wavesUntilBossPass90() {
+    if (!onMovingConvoy90()) return wavesUntilBossBefore90();
+    const start = state.runningWave ? state.wave + 1 : state.wave;
+    const limit = state.runMode === "campaign" ? currentMap().wavesToWin : start + 24;
+    for (let waveIndex = start; waveIndex < limit; waveIndex += 1) {
+      if (movingConvoyWaveGroups90(waveIndex).some(group => enemyDefinitions[group.type]?.boss)) {
+        return waveIndex - start + 1;
+      }
+    }
+    return "-";
+  };
+
+  const resetRunBefore90 = resetRun;
+  resetRun = function resetRunPass90() {
+    resetRunBefore90();
+    state.movingConvoy90 = createMovingConvoyState90();
+  };
+
+  function startMovingConvoyFromHud90(event) {
+    if (!onMovingConvoy90()) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    startWave();
+  }
+
+  ui.startWave.addEventListener("click", startMovingConvoyFromHud90, { capture: true });
+
+  const buildCampaignMapBefore90 = buildCampaignMapV2;
+  buildCampaignMapV2 = function buildCampaignMapV2Pass90() {
+    buildCampaignMapBefore90();
+    if (!state.campaignBriefingOpen || currentMap()?.id !== MOVING_CONVOY_MAP_ID_90) return;
+    const map = currentMap();
+    const difficulty = currentDifficulty();
+    const missionNumber = Math.max(1, mapDefinitions.findIndex(item => item.id === MOVING_CONVOY_MAP_ID_90) + 1);
+    ui.campaignKicker.textContent = `Mobile Chapter - Open Pursuit | Mission ${missionNumber}/${mapDefinitions.length}`;
+    ui.campaignMapText.innerHTML = `
+      <span><b>Mission length:</b> ${map.wavesToWin} waves | approximately 24-30 min</span>
+      <span><b>Difficulty:</b> fixed sector rating x${(map.difficulty * difficulty.multiplier).toFixed(2)}</span>
+      <span><b>Biome:</b> ${map.biome}</span>
+      <span><b>Battlefield:</b> ${map.terrain}</span>
+      <span><b>Threats:</b> ${map.threats}</span>
+      <span class="campaign-mechanic"><b>Rear pursuit:</b> Every enemy appears at a random point in either the upper-left or lower-left sector and moves directly toward the reactor. There is no fixed road.</span>
+      <span class="campaign-mechanic"><b>Integrated production:</b> All available Bio Factories are built into the crawler from the start and do not consume tower mounts. Increasing factory capacity adds visible processing tanks and exhaust stacks to the hull.</span>
+      <span class="campaign-mechanic"><b>Extended targeting:</b> Every combat tower has 3x attack range throughout this operation.</span>
+      <span class="campaign-mechanic"><b>Mobile mounts:</b> Twelve full-size fixed sockets carry towers between sections: a vertical 2-column by 3-row deck at the front and a matching deck at the rear. Combat towers placed there cost 45% more.</span>
+      <span class="campaign-mechanic"><b>Temporary positions:</b> Field pads cost the normal amount and grant another +18% range. Their countdown shows when they leave the battlefield with attached towers.</span>
+      <span class="campaign-mechanic"><b>Resource rule:</b> Sell temporary towers before their pad exits, or accept the loss and preserve materials for positions entering from the front.</span>
+      <span><b>Mission reward:</b> ${map.reward}.</span>
+      <span><b>Completion:</b> keep the moving reactor intact through wave ${map.wavesToWin}.</span>
+    `;
+  };
+
+  const buildMapListBefore90 = buildMapList;
+  buildMapList = function buildMapListPass90() {
+    buildMapListBefore90();
+    if (state.runMode === "campaign") {
+      ui.selectedMapKicker.textContent = "Story Campaign";
+      ui.selectedMapName.textContent = "Planetary Liberation";
+      ui.selectedMapReward.textContent = `${mapDefinitions.length} unique story missions. Moving Convoy is an industrial pursuit crawler with built-in Bio Factories, random upper and lower rear spawns, triple tower range, vertical 2-column by 3-row socket decks at the front and rear, and temporary field positions.`;
+    }
+  };
+
+  state.campaignCamera.fitted = false;
+  if (state.screen === "campaign") {
+    buildCampaignMapV2();
+  } else if (state.screen === "menu") {
+    buildModeList();
+    buildDifficultyList();
+    buildMapList();
+  }
+
+  globalThis.__bioCorePass90 = {
+    version: 90,
+    mapId: MOVING_CONVOY_MAP_ID_90,
+    mapDefinition: movingConvoyMap90,
+    base: CONVOY_BASE_90,
+    platform: CONVOY_PLATFORM_90,
+    route: CONVOY_ROUTE_90,
+    mobilePads: CONVOY_MOBILE_PADS_90,
+    mobileSurchargeRate: CONVOY_MOBILE_SURCHARGE_90,
+    baseScrollSpeed: CONVOY_BASE_SCROLL_SPEED_90,
+    ensureState: ensureMovingConvoyState90,
+    createState: createMovingConvoyState90,
+    allPads: allConvoyPads90,
+    padAt: convoyPadAt90,
+    mobileSurcharge: mobileSurcharge90,
+    updateConvoy: updateMovingConvoy90,
+    groupsForWave: movingConvoyWaveGroups90,
+    queueGroups: queueMovingConvoyGroups90,
+    startWave: startMovingConvoyWave90
+  };
+
+  globalThis.__bioCorePass91 = {
+    version: 91,
+    mapId: MOVING_CONVOY_MAP_ID_90,
+    rangeMultiplier: 3,
+    pursuitRouteCount: CONVOY_PURSUIT_ROUTE_COUNT_91,
+    spawnSides: ["upper-left", "lower-left"],
+    createPursuitRoutes: createConvoyPursuitRoutes91,
+    refreshPursuitRoutes: refreshConvoyPursuitRoutes91,
+    getPursuitRoutes: () => ensureMovingConvoyState90().pursuitRoutes91
+  };
+
+  globalThis.__bioCorePass92 = {
+    version: 92,
+    mapId: MOVING_CONVOY_MAP_ID_90,
+    integratedFactories: true,
+    factoryCount: () => onMovingConvoy90() ? placedRefineryCount() : 0,
+    factoryModulesShown: 6,
+    factoryConsumesTowerMount: false,
+    vehicleStyle: "industrial-crawler"
+  };
+})();
+
+/* === Pass 93: Orbital Core three-phase campaign finale === */
+(() => {
+  const ORBITAL_CORE_MAP_ID_93 = "orbitalCore";
+  const ORBITAL_CORE_BOSS_TYPE_93 = "orbitalSovereign";
+  const ORBITAL_CORE_BASE_93 = { x: 1062, y: 360 };
+  const ORBITAL_CORE_PHASE_TWO_WAVE_93 = 5;
+  const ORBITAL_CORE_PHASE_THREE_WAVE_93 = 10;
+  const ORBITAL_CORE_FINAL_WAVE_93 = 14;
+  const ORBITAL_CORE_TRANSITION_TIME_93 = 5.2;
+  const ORBITAL_CORE_OVERLOAD_DAMAGE_93 = 22;
+  const ORBITAL_CORE_STRIKE_RADIUS_93 = 78;
+
+  const ORBITAL_CORE_PHASE_ONE_ROUTES_93 = [
+    [
+      { x: -120, y: 388 },
+      { x: 88, y: 388 },
+      { x: 198, y: 268 },
+      { x: 370, y: 268 },
+      { x: 492, y: 418 },
+      { x: 674, y: 418 },
+      { x: 798, y: 286 },
+      { x: 918, y: 286 },
+      { ...ORBITAL_CORE_BASE_93 }
+    ]
+  ];
+
+  const ORBITAL_CORE_PHASE_TWO_ROUTES_93 = [
+    [
+      { x: -120, y: 176 },
+      { x: 104, y: 176 },
+      { x: 250, y: 118 },
+      { x: 430, y: 118 },
+      { x: 572, y: 218 },
+      { x: 738, y: 218 },
+      { x: 886, y: 302 },
+      { x: 968, y: 326 },
+      { ...ORBITAL_CORE_BASE_93 }
+    ],
+    [
+      { x: -120, y: 582 },
+      { x: 110, y: 582 },
+      { x: 254, y: 636 },
+      { x: 436, y: 636 },
+      { x: 582, y: 508 },
+      { x: 744, y: 508 },
+      { x: 892, y: 420 },
+      { x: 972, y: 394 },
+      { ...ORBITAL_CORE_BASE_93 }
+    ]
+  ];
+
+  const ORBITAL_CORE_PHASE_THREE_ROUTE_SETS_93 = [
+    [
+      [
+        { x: -120, y: 142 },
+        { x: 118, y: 142 },
+        { x: 286, y: 198 },
+        { x: 470, y: 176 },
+        { x: 642, y: 244 },
+        { x: 790, y: 226 },
+        { x: 918, y: 302 },
+        { ...ORBITAL_CORE_BASE_93 }
+      ],
+      [
+        { x: -120, y: 364 },
+        { x: 130, y: 364 },
+        { x: 300, y: 316 },
+        { x: 486, y: 360 },
+        { x: 650, y: 334 },
+        { x: 812, y: 372 },
+        { x: 930, y: 346 },
+        { ...ORBITAL_CORE_BASE_93 }
+      ],
+      [
+        { x: -120, y: 594 },
+        { x: 116, y: 594 },
+        { x: 286, y: 526 },
+        { x: 468, y: 546 },
+        { x: 640, y: 474 },
+        { x: 794, y: 492 },
+        { x: 922, y: 414 },
+        { ...ORBITAL_CORE_BASE_93 }
+      ]
+    ],
+    [
+      [
+        { x: 316, y: -120 },
+        { x: 316, y: 86 },
+        { x: 406, y: 196 },
+        { x: 566, y: 214 },
+        { x: 702, y: 300 },
+        { x: 848, y: 280 },
+        { x: 952, y: 332 },
+        { ...ORBITAL_CORE_BASE_93 }
+      ],
+      [
+        { x: -120, y: 406 },
+        { x: 116, y: 406 },
+        { x: 284, y: 356 },
+        { x: 458, y: 408 },
+        { x: 626, y: 370 },
+        { x: 790, y: 408 },
+        { x: 930, y: 378 },
+        { ...ORBITAL_CORE_BASE_93 }
+      ],
+      [
+        { x: 348, y: 840 },
+        { x: 348, y: 646 },
+        { x: 444, y: 540 },
+        { x: 594, y: 514 },
+        { x: 722, y: 430 },
+        { x: 858, y: 448 },
+        { x: 956, y: 392 },
+        { ...ORBITAL_CORE_BASE_93 }
+      ]
+    ],
+    [
+      [
+        { x: -120, y: 112 },
+        { x: 102, y: 112 },
+        { x: 238, y: 228 },
+        { x: 410, y: 230 },
+        { x: 544, y: 318 },
+        { x: 704, y: 290 },
+        { x: 842, y: 336 },
+        { x: 950, y: 342 },
+        { ...ORBITAL_CORE_BASE_93 }
+      ],
+      [
+        { x: 612, y: -120 },
+        { x: 612, y: 84 },
+        { x: 690, y: 178 },
+        { x: 802, y: 208 },
+        { x: 878, y: 282 },
+        { x: 964, y: 318 },
+        { ...ORBITAL_CORE_BASE_93 }
+      ],
+      [
+        { x: -120, y: 626 },
+        { x: 102, y: 626 },
+        { x: 248, y: 524 },
+        { x: 418, y: 518 },
+        { x: 560, y: 434 },
+        { x: 716, y: 458 },
+        { x: 854, y: 398 },
+        { x: 958, y: 382 },
+        { ...ORBITAL_CORE_BASE_93 }
+      ]
+    ]
+  ];
+
+  const ORBITAL_CORE_BUILD_ZONES_93 = [
+    { id: "orbital-pad-a", x: 986, y: 544, width: 80, height: 50, rangeBonus: 1.2, variant: "orbitalCorePad", buildable: true, label: "S-3" },
+    { id: "orbital-pad-b", x: 986, y: 120, width: 80, height: 50, rangeBonus: 1.2, variant: "orbitalCorePad", buildable: true, label: "N-2" },
+    { id: "orbital-pad-c", x: 890, y: 544, width: 80, height: 50, rangeBonus: 1.18, variant: "orbitalCorePad", buildable: true, label: "S-2" },
+    { id: "orbital-pad-d", x: 890, y: 120, width: 80, height: 50, rangeBonus: 1.18, variant: "orbitalCorePad", buildable: true, label: "N-1" },
+    { id: "orbital-pad-e", x: 986, y: 448, width: 80, height: 50, rangeBonus: 1.14, variant: "orbitalCorePad", buildable: true, label: "CORE-S" },
+    { id: "orbital-pad-f", x: 10, y: 248, width: 80, height: 50, rangeBonus: 1.12, variant: "orbitalCorePad", buildable: true, label: "A-1" },
+    { id: "orbital-pad-g", x: 986, y: 216, width: 80, height: 50, rangeBonus: 1.14, variant: "orbitalCorePad", buildable: true, label: "CORE-N" },
+    { id: "orbital-pad-h", x: 794, y: 544, width: 80, height: 50, rangeBonus: 1.16, variant: "orbitalCorePad", buildable: true, label: "S-1" },
+    { id: "orbital-pad-i", x: 98, y: 464, width: 80, height: 50, rangeBonus: 1.12, variant: "orbitalCorePad", buildable: true, label: "A-2" },
+    { id: "orbital-pad-j", x: 242, y: 416, width: 80, height: 50, rangeBonus: 1.16, variant: "orbitalCorePad", buildable: true, label: "B-1" }
+  ];
+
+  const ORBITAL_CORE_OVERLOAD_ANCHORS_93 = [
+    { x: 876, y: 276 },
+    { x: 856, y: 444 },
+    { x: 714, y: 360 }
+  ];
+
+  const ORBITAL_CORE_CAMPAIGN_WAVES_93 = [
+    [{ type: "rush", count: 6, gap: 0.76 }],
+    [{ type: "rush", count: 8, gap: 0.7 }, { type: "courier", count: 1, gap: 1.14 }],
+    [{ type: "rush", count: 9, gap: 0.64 }, { type: "van", count: 3, gap: 1.05 }],
+    [{ type: "rush", count: 11, gap: 0.57 }, { type: "breaker", count: 3, gap: 0.94 }, { type: "courier", count: 1, gap: 1.1 }],
+    [{ type: "rush", count: 12, gap: 0.52 }, { type: "van", count: 4, gap: 0.88 }, { type: "shield", count: 2, gap: 1.08 }],
+
+    [{ type: "rush", count: 13, gap: 0.48 }, { type: "van", count: 4, gap: 0.82 }, { type: "skyWasp", count: 4, gap: 0.6 }],
+    [{ type: "rush", count: 14, gap: 0.44 }, { type: "breaker", count: 5, gap: 0.74 }, { type: "burrower", count: 3, gap: 0.78 }, { type: "courier", count: 2, gap: 0.88 }],
+    [{ type: "rush", count: 16, gap: 0.4 }, { type: "shield", count: 4, gap: 0.72 }, { type: "van", count: 5, gap: 0.72 }, { type: "courier", count: 2, gap: 0.82 }],
+    [{ type: "breaker", count: 6, gap: 0.64 }, { type: "van", count: 6, gap: 0.68 }, { type: "skyManta", count: 2, gap: 1.18 }, { type: "courier", count: 2, gap: 0.78 }],
+    [{ type: "rush", count: 18, gap: 0.34 }, { type: "shield", count: 5, gap: 0.62 }, { type: "burrower", count: 5, gap: 0.6 }, { type: "courier", count: 3, gap: 0.68 }],
+
+    [{ type: "rush", count: 15, gap: 0.34 }, { type: "skyWasp", count: 8, gap: 0.38 }, { type: "van", count: 4, gap: 0.7 }, { type: "courier", count: 3, gap: 0.68 }],
+    [{ type: "breaker", count: 8, gap: 0.56 }, { type: "skyManta", count: 3, gap: 0.92 }, { type: "shield", count: 4, gap: 0.64 }, { type: "courier", count: 3, gap: 0.62 }],
+    [{ type: "shield", count: 6, gap: 0.58 }, { type: "burrower", count: 6, gap: 0.54 }, { type: "skyWasp", count: 10, gap: 0.31 }, { type: "courier", count: 4, gap: 0.58 }],
+    [{ type: "van", count: 8, gap: 0.54 }, { type: "breaker", count: 8, gap: 0.5 }, { type: "skyManta", count: 4, gap: 0.82 }, { type: "courier", count: 4, gap: 0.54 }],
+    [{ type: ORBITAL_CORE_BOSS_TYPE_93, count: 1, gap: 2.2 }, { type: "rush", count: 10, gap: 0.32 }, { type: "skyWasp", count: 6, gap: 0.4 }, { type: "shield", count: 4, gap: 0.66 }, { type: "courier", count: 3, gap: 0.62 }]
+  ];
+
+  const orbitalCoreMap93 = {
+    id: ORBITAL_CORE_MAP_ID_93,
+    name: "Orbital Core",
+    wavesToWin: ORBITAL_CORE_CAMPAIGN_WAVES_93.length,
+    difficulty: 2.18,
+    medalReward: 30,
+    type: "Campaign Finale",
+    biome: "Orbital Command Core",
+    battleTheme: "final",
+    risk: "Extinction",
+    reward: "7 Technology Cores and campaign completion",
+    terrain: "A single orbital command arena changes structure twice while the reactor remains in the same fortified position.",
+    threats: "Route collapse, three shifting assault networks, summoned flyers, random tower shutdowns, overload channels, targeted orbital strikes and the Orbital Sovereign.",
+    mechanicTitle: "Three-Phase Finale",
+    mechanicText: "Hold one route in Phase 1, adapt to two detours after the corridor collapses in Phase 2, then survive a route-changing boss protocol in Phase 3. Every researched core ability and both laser upgrades remain available for this operation.",
+    introText: "Phase 1 uses one stable approach for five waves. The central route then collapses and waves 6-10 split across upper and lower detours. From wave 11 the Orbital Sovereign appears above the battlefield, summons flying enemies, disables random towers, changes the active route network, channels reactor overloads and marks construction zones for orbital strikes. In wave 15 its shield falls and the boss enters the route. Research Plasma Wall and Bombardment before deployment if you want them in the final operation.",
+    battleCamera: { zoom: 0.78, offsetX: -18, offsetY: -14 },
+    planetX: 98,
+    planetY: 49,
+    links: ["movingConvoy"]
+  };
+
+  enemyDefinitions[ORBITAL_CORE_BOSS_TYPE_93] = {
+    name: "Orbital Sovereign",
+    shape: "orbitalBoss",
+    radius: 48,
+    hp: 1780,
+    speed: 22,
+    reward: 180,
+    color: "#7b4a78",
+    accent: "#ff8bc4",
+    damage: 58,
+    armor: 0.24,
+    boss: true,
+    large: true,
+    phases: true,
+    description: "Final orbital organism. Summons flyers and attacks the defense network directly."
+  };
+
+  const movingConvoyIndex93 = mapDefinitions.findIndex(map => map.id === "movingConvoy");
+  if (!mapDefinitions.some(map => map.id === ORBITAL_CORE_MAP_ID_93)) {
+    mapDefinitions.splice(
+      movingConvoyIndex93 >= 0 ? movingConvoyIndex93 + 1 : mapDefinitions.length,
+      0,
+      orbitalCoreMap93
+    );
+  }
+
+  const movingConvoyMap93 = mapDefinitions.find(map => map.id === "movingConvoy");
+  if (movingConvoyMap93 && !movingConvoyMap93.links.includes(ORBITAL_CORE_MAP_ID_93)) {
+    movingConvoyMap93.links.push(ORBITAL_CORE_MAP_ID_93);
+  }
+
+  const campaignMode93 = modeDefinitions.find(mode => mode.id === "campaign");
+  if (campaignMode93) {
+    campaignMode93.text = "Finite story campaign with eleven unique battlefields. Orbital Core is the three-phase finale and activates the complete core ability arsenal.";
+  }
+
+  function onOrbitalCore93() {
+    return currentMap()?.id === ORBITAL_CORE_MAP_ID_93 && !globalThis.__bioCorePass94;
+  }
+
+  function phaseForWave93(waveIndex) {
+    if (waveIndex < ORBITAL_CORE_PHASE_TWO_WAVE_93) return 1;
+    if (waveIndex < ORBITAL_CORE_PHASE_THREE_WAVE_93) return 2;
+    return 3;
+  }
+
+  function createOrbitalCoreState93() {
+    return {
+      phase: 1,
+      routeSet: 0,
+      transitionTimer: 0,
+      transitionTotal: ORBITAL_CORE_TRANSITION_TIME_93,
+      routeFlashTimer: 0,
+      collapsePulse: 0,
+      flyerTimer: 7,
+      disableTimer: 11,
+      routeShiftTimer: 15,
+      overloadTimer: 18,
+      strikeTimer: 9,
+      strike: null,
+      lockedZones: [],
+      overload: {
+        active: false,
+        timer: 0,
+        total: 8,
+        anchor: { ...ORBITAL_CORE_OVERLOAD_ANCHORS_93[0] },
+        interrupted: false
+      },
+      finalBoss: null,
+      finalBossDefeated: false,
+      eventSerial: 0,
+      powersStarted: false
+    };
+  }
+
+  function ensureOrbitalCoreState93() {
+    if (!state.orbitalCore93) state.orbitalCore93 = createOrbitalCoreState93();
+    return state.orbitalCore93;
+  }
+
+  function orbitalCoreRoutes93() {
+    const core = ensureOrbitalCoreState93();
+    if (core.phase === 1) return ORBITAL_CORE_PHASE_ONE_ROUTES_93;
+    if (core.phase === 2) return ORBITAL_CORE_PHASE_TWO_ROUTES_93;
+    return ORBITAL_CORE_PHASE_THREE_ROUTE_SETS_93[
+      Math.max(0, Math.min(ORBITAL_CORE_PHASE_THREE_ROUTE_SETS_93.length - 1, core.routeSet || 0))
+    ];
+  }
+
+  function unlockFinaleAbilities93() {
+    state.runAbilities = state.runAbilities || {};
+    const laser = state.runAbilities.orbitalLaser || {};
+    state.runAbilities.orbitalLaser = {
+      ...laser,
+      unlocked: true,
+      cooldownRemaining: Math.max(0, laser.cooldownRemaining || 0),
+      damageMultiplier: laser.damageMultiplier || 1,
+      radiusMultiplier: laser.radiusMultiplier || 1,
+      cooldownMultiplier: laser.cooldownMultiplier || 1,
+      durationBonus: laser.durationBonus || 0,
+      burnTrailPower: laser.burnTrailPower || 1,
+      solarUnlocked: true,
+      sweepUnlocked: true,
+      evolution: laser.evolution || "base"
+    };
+    const gravity = state.runAbilities.gravityWell || {};
+    state.runAbilities.gravityWell = {
+      ...gravity,
+      unlocked: true,
+      cooldownRemaining: Math.max(0, gravity.cooldownRemaining || 0),
+      radiusMultiplier: gravity.radiusMultiplier || 1,
+      cooldownMultiplier: gravity.cooldownMultiplier || 1,
+      durationBonus: gravity.durationBonus || 0,
+      pullMultiplier: gravity.pullMultiplier || 1
+    };
+  }
+
+  function phaseTitle93(phase) {
+    if (phase === 1) return "OUTER DEFENSE";
+    if (phase === 2) return "FRACTURED ROUTES";
+    return "ORBITAL SOVEREIGN";
+  }
+
+  function phaseDescription93(phase) {
+    if (phase === 1) return "Hold the stable command approach.";
+    if (phase === 2) return "The central corridor is gone. Defend both detours.";
+    return "Researched core abilities online. Interrupt the overload protocol.";
+  }
+
+  function enterOrbitalCorePhase93(phase, showTransition = true) {
+    const core = ensureOrbitalCoreState93();
+    core.phase = phase;
+    core.routeSet = 0;
+    core.routeFlashTimer = 2.2;
+    core.collapsePulse = phase >= 2 ? 2.4 : 0;
+    core.strike = null;
+    core.overload.active = false;
+    core.eventSerial += 1;
+
+    if (phase === 3) {
+      core.powersStarted = true;
+      core.flyerTimer = 5.5;
+      core.disableTimer = 9;
+      core.routeShiftTimer = 13;
+      core.overloadTimer = 15;
+      core.strikeTimer = 7.5;
+      unlockFinaleAbilities93();
+      state.runAbilities.orbitalLaser.cooldownRemaining = 0;
+      state.runAbilities.gravityWell.cooldownRemaining = 0;
+      pushBattleLog("Researched core arsenal", "ONLINE", "core");
+    }
+
+    if (showTransition) {
+      core.transitionTimer = ORBITAL_CORE_TRANSITION_TIME_93;
+      core.transitionTotal = ORBITAL_CORE_TRANSITION_TIME_93;
+      pushBattleLog(`Phase ${phase}`, phaseTitle93(phase), phase === 3 ? "core" : "");
+    }
+  }
+
+  function syncOrbitalCorePhase93(showTransition = false) {
+    const core = ensureOrbitalCoreState93();
+    const expected = phaseForWave93(state.wave);
+    if (core.phase !== expected) enterOrbitalCorePhase93(expected, showTransition);
+    return core;
+  }
+
+  function orbitalCoreCampaignGroups93(waveIndex) {
+    const normalized = Math.max(0, Math.min(ORBITAL_CORE_CAMPAIGN_WAVES_93.length - 1, waveIndex));
+    const groups = ORBITAL_CORE_CAMPAIGN_WAVES_93[normalized].map(group => ({ ...group }));
+    return globalThis.__bioCorePass89?.reduceDebuffGroups
+      ? globalThis.__bioCorePass89.reduceDebuffGroups(groups)
+      : groups;
+  }
+
+  function orbitalCoreWaveGroups93(waveIndex) {
+    if (state.runMode === "campaign") return orbitalCoreCampaignGroups93(waveIndex);
+    const source = waves[waveIndex % waves.length] || waves[0] || [];
+    const groups = survivalWaveGroups(waveIndex, source);
+    if (waveIndex >= 9 && (waveIndex + 1) % 10 === 0) {
+      groups.unshift({ type: ORBITAL_CORE_BOSS_TYPE_93, count: 1, gap: 2.4 });
+    }
+    return globalThis.__bioCorePass89?.reduceDebuffGroups
+      ? globalThis.__bioCorePass89.reduceDebuffGroups(groups)
+      : groups;
+  }
+
+  function queueOrbitalCoreGroups93(groups) {
+    const routes = orbitalCoreRoutes93();
+    const routeCount = Math.max(1, routes.length);
+    const queue = [];
+    let cursor = 0;
+    let spawnSerial = 0;
+
+    (groups || []).forEach((group, groupIndex) => {
+      let remaining = Math.max(0, Math.floor(Number(group.count) || 0));
+      if (group.type === ORBITAL_CORE_BOSS_TYPE_93) {
+        while (remaining > 0) {
+          queue.push({
+            time: cursor,
+            type: group.type,
+            routeIndex: Math.floor(routeCount / 2)
+          });
+          remaining -= 1;
+          cursor += Math.max(1, Number(group.gap) || 2.2);
+        }
+        cursor += 0.8;
+        return;
+      }
+
+      let round = 0;
+      while (remaining > 0) {
+        const order = Array.from({ length: routeCount }, (_value, index) => index);
+        if ((round + groupIndex) % 2 === 1) order.reverse();
+        order.forEach(routeIndex => {
+          if (remaining <= 0) return;
+          queue.push({
+            time: cursor,
+            type: group.type,
+            routeIndex: (routeIndex + spawnSerial) % routeCount
+          });
+          remaining -= 1;
+          spawnSerial += 1;
+        });
+        cursor += Math.max(0.12, Number(group.gap) || 0.6);
+        round += 1;
+      }
+      cursor += 0.82;
+    });
+
+    return queue.sort((left, right) => left.time - right.time);
+  }
+
+  function startOrbitalCoreWave93() {
+    if (
+      state.screen !== "game" ||
+      state.runningWave ||
+      state.stability <= 0 ||
+      state.runEnded ||
+      state.paused ||
+      isDraftOpen()
+    ) {
+      return;
+    }
+
+    const core = syncOrbitalCorePhase93(false);
+    if (core.transitionTimer > 0) return;
+    unlockFinaleAbilities93();
+    const groups = orbitalCoreWaveGroups93(state.wave);
+    state.spawnQueue = queueOrbitalCoreGroups93(groups);
+    state.spawnTimer = 0;
+    state.autoStartTimer = 0;
+    state.runningWave = true;
+    ui.startWave.disabled = true;
+
+    if (core.phase === 3) {
+      core.flyerTimer = Math.min(core.flyerTimer, 6.5);
+      core.disableTimer = Math.min(core.disableTimer, 10);
+      core.strikeTimer = Math.min(core.strikeTimer, 8.5);
+      core.overloadTimer = Math.min(core.overloadTimer, 17);
+    }
+
+    pushBattleLog(`Wave ${state.wave + 1} deployed`, `PHASE ${core.phase}`, core.phase === 3 ? "core" : "");
+    syncUI();
+  }
+
+  function closestLocationOnCurrentRoutes93(point) {
+    const routes = orbitalCoreRoutes93();
+    let best = { routeIndex: 0, progress: 0, distance: Infinity };
+    routes.forEach((_route, routeIndex) => {
+      for (let step = 0; step <= 140; step += 1) {
+        const progress = step / 140;
+        const position = samplePath(progress, routeIndex);
+        const candidateDistance = distance(point, position);
+        if (candidateDistance < best.distance) {
+          best = { routeIndex, progress, distance: candidateDistance };
+        }
+      }
+    });
+    return best;
+  }
+
+  function changeOrbitalRoutes93() {
+    const core = ensureOrbitalCoreState93();
+    if (core.phase !== 3) return;
+    core.routeSet = (core.routeSet + 1) % ORBITAL_CORE_PHASE_THREE_ROUTE_SETS_93.length;
+    core.routeFlashTimer = 2.2;
+    const positions = state.enemies.map(enemy => ({ enemy, point: { ...enemy.pos } }));
+    positions.forEach(({ enemy, point }) => {
+      const location = closestLocationOnCurrentRoutes93(point);
+      enemy.routeIndex = location.routeIndex;
+      enemy.progress = Math.min(0.985, location.progress);
+      enemy.pos = samplePath(enemy.progress, enemy.routeIndex);
+    });
+    pushBattleLog("Sovereign rerouted the assault", `NETWORK ${core.routeSet + 1}`, "core");
+  }
+
+  function spawnOrbitalFlyers93() {
+    const core = ensureOrbitalCoreState93();
+    const routes = orbitalCoreRoutes93();
+    const lateWaveBonus = Math.max(0, state.wave - ORBITAL_CORE_PHASE_THREE_WAVE_93);
+    const waspCount = Math.min(6, 2 + Math.floor(lateWaveBonus / 2));
+    const mantaCount = lateWaveBonus >= 2 ? 1 : 0;
+    for (let index = 0; index < waspCount; index += 1) {
+      spawnEnemy("skyWasp", index % routes.length);
+      const enemy = state.enemies[state.enemies.length - 1];
+      if (enemy) enemy.orbitalSummon93 = true;
+    }
+    for (let index = 0; index < mantaCount; index += 1) {
+      spawnEnemy("skyManta", (index + core.routeSet) % routes.length);
+      const enemy = state.enemies[state.enemies.length - 1];
+      if (enemy) enemy.orbitalSummon93 = true;
+    }
+    pushBattleLog("Sovereign released flyers", `+${waspCount + mantaCount}`, "core");
+  }
+
+  function disableRandomTowers93() {
+    const combatTowers = state.towers.filter(tower =>
+      towerDefinitions[tower.id]?.kind !== "infrastructure" &&
+      (tower.orbitalDisabledTimer93 || 0) <= 0
+    );
+    if (!combatTowers.length) return;
+    const count = Math.min(combatTowers.length, 1 + Math.floor(Math.max(0, state.wave - 10) / 2));
+    const shuffled = [...combatTowers].sort(() => Math.random() - 0.5);
+    shuffled.slice(0, count).forEach(tower => {
+      tower.orbitalDisabledTimer93 = 6.5;
+      tower.weakTimer = Math.max(tower.weakTimer || 0, 0.3);
+    });
+    pushBattleLog("Tower network severed", `${count} OFFLINE`, "core");
+  }
+
+  function beginOrbitalStrike93() {
+    const core = ensureOrbitalCoreState93();
+    if (core.strike) return;
+    const combatTowers = state.towers.filter(tower => towerDefinitions[tower.id]?.kind !== "infrastructure");
+    let target;
+    if (combatTowers.length && Math.random() < 0.78) {
+      const tower = combatTowers[Math.floor(Math.random() * combatTowers.length)];
+      target = { x: tower.x, y: tower.y, buildingId: tower.buildingId || null };
+    } else {
+      const pad = ORBITAL_CORE_BUILD_ZONES_93[Math.floor(Math.random() * ORBITAL_CORE_BUILD_ZONES_93.length)];
+      target = {
+        x: pad.x + pad.width * 0.5,
+        y: pad.y + pad.height * 0.5,
+        buildingId: pad.id
+      };
+    }
+    core.strike = {
+      ...target,
+      radius: ORBITAL_CORE_STRIKE_RADIUS_93,
+      timer: 3.2,
+      total: 3.2
+    };
+    pushBattleLog("Orbital strike locked", "MOVE OR SELL", "core");
+  }
+
+  function resolveOrbitalStrike93() {
+    const core = ensureOrbitalCoreState93();
+    const strike = core.strike;
+    if (!strike) return;
+    let affected = 0;
+    state.towers.forEach(tower => {
+      if (towerDefinitions[tower.id]?.kind === "infrastructure") return;
+      if (distance(tower, strike) > strike.radius) return;
+      tower.orbitalDisabledTimer93 = Math.max(tower.orbitalDisabledTimer93 || 0, 10);
+      tower.weakTimer = Math.max(tower.weakTimer || 0, 0.35);
+      affected += 1;
+    });
+    core.lockedZones.push({
+      x: strike.x,
+      y: strike.y,
+      radius: strike.radius,
+      timer: 8,
+      total: 8
+    });
+    core.strike = null;
+    state.baseHitPulse = Math.max(state.baseHitPulse || 0, 0.38);
+    pushBattleLog("Orbital impact", affected ? `${affected} TOWER${affected === 1 ? "" : "S"} DISABLED` : "ZONE SEALED", "core");
+  }
+
+  function beginCoreOverload93() {
+    const core = ensureOrbitalCoreState93();
+    if (core.overload.active) return;
+    const anchor = ORBITAL_CORE_OVERLOAD_ANCHORS_93[
+      core.eventSerial % ORBITAL_CORE_OVERLOAD_ANCHORS_93.length
+    ];
+    core.eventSerial += 1;
+    core.overload = {
+      active: true,
+      timer: 8,
+      total: 8,
+      anchor: { ...anchor },
+      interrupted: false
+    };
+    pushBattleLog("CORE OVERLOAD", "USE AN ABILITY", "core");
+  }
+
+  function abilityInterruptsOverload93() {
+    const core = ensureOrbitalCoreState93();
+    if (!core.overload.active) return false;
+    return (state.activeEffects || []).some(effect => {
+      if (effect.type !== "orbitalLaser" && effect.type !== "gravityWell") return false;
+      const reach = Math.max(22, Number(effect.radius) || 0);
+      return distance(effect, core.overload.anchor) <= reach + 42;
+    });
+  }
+
+  function updateCoreOverload93(dt) {
+    const core = ensureOrbitalCoreState93();
+    if (!core.overload.active) return;
+    if (abilityInterruptsOverload93()) {
+      core.overload.active = false;
+      core.overload.interrupted = true;
+      core.overloadTimer = 21;
+      pushBattleLog("Overload interrupted", "CORE STABLE", "core");
+      return;
+    }
+    core.overload.timer -= dt;
+    if (core.overload.timer > 0) return;
+    core.overload.active = false;
+    core.overloadTimer = 24;
+    state.stability = Math.max(0, state.stability - ORBITAL_CORE_OVERLOAD_DAMAGE_93);
+    state.baseHitPulse = 1.25;
+    pushBattleLog("Overload reached the core", `-${ORBITAL_CORE_OVERLOAD_DAMAGE_93} INTEGRITY`, "core");
+    if (state.stability <= 0 && !state.runEnded) completeRun(false);
+  }
+
+  function updateOrbitalCore93(rawDelta) {
+    if (
+      !onOrbitalCore93() ||
+      state.screen !== "game" ||
+      state.runEnded ||
+      state.paused ||
+      state.baseOverlayOpen ||
+      isDraftOpen()
+    ) {
+      return;
+    }
+
+    const dt = rawDelta * Math.max(1, state.speed || 1);
+    const core = syncOrbitalCorePhase93(false);
+    core.transitionTimer = Math.max(0, core.transitionTimer - dt);
+    core.routeFlashTimer = Math.max(0, core.routeFlashTimer - dt);
+    core.collapsePulse = Math.max(0, core.collapsePulse - dt);
+    core.lockedZones.forEach(zone => { zone.timer -= dt; });
+    core.lockedZones = core.lockedZones.filter(zone => zone.timer > 0);
+
+    state.towers.forEach(tower => {
+      tower.orbitalDisabledTimer93 = Math.max(0, (tower.orbitalDisabledTimer93 || 0) - dt);
+    });
+
+    if (core.finalBoss && core.finalBoss.hp <= 0 && !state.enemies.includes(core.finalBoss)) {
+      core.finalBossDefeated = true;
+    }
+
+    if (core.phase !== 3 || !state.runningWave || core.finalBossDefeated) return;
+
+    core.flyerTimer -= dt;
+    core.disableTimer -= dt;
+    core.routeShiftTimer -= dt;
+    core.overloadTimer -= dt;
+    core.strikeTimer -= dt;
+
+    if (core.flyerTimer <= 0) {
+      spawnOrbitalFlyers93();
+      core.flyerTimer = state.wave >= ORBITAL_CORE_FINAL_WAVE_93 ? 10.5 : 13.5;
+    }
+    if (core.disableTimer <= 0) {
+      disableRandomTowers93();
+      core.disableTimer = state.wave >= ORBITAL_CORE_FINAL_WAVE_93 ? 13 : 16;
+    }
+    if (core.routeShiftTimer <= 0) {
+      changeOrbitalRoutes93();
+      core.routeShiftTimer = state.wave >= ORBITAL_CORE_FINAL_WAVE_93 ? 14 : 18;
+    }
+    if (core.overloadTimer <= 0 && !core.overload.active) {
+      beginCoreOverload93();
+      core.overloadTimer = 30;
+    }
+    if (core.strikeTimer <= 0 && !core.strike) {
+      beginOrbitalStrike93();
+      core.strikeTimer = state.wave >= ORBITAL_CORE_FINAL_WAVE_93 ? 15 : 19;
+    }
+
+    if (core.strike) {
+      core.strike.timer -= dt;
+      if (core.strike.timer <= 0) resolveOrbitalStrike93();
+    }
+    updateCoreOverload93(dt);
+  }
+
+  const activePathDefinitionsBefore93 = activePathDefinitions;
+  activePathDefinitions = function activePathDefinitionsPass93() {
+    if (onOrbitalCore93()) return orbitalCoreRoutes93();
+    return activePathDefinitionsBefore93();
+  };
+
+  const activeBuildingDefinitionsBefore93 = activeBuildingDefinitions;
+  activeBuildingDefinitions = function activeBuildingDefinitionsPass93() {
+    if (onOrbitalCore93()) return ORBITAL_CORE_BUILD_ZONES_93;
+    return activeBuildingDefinitionsBefore93();
+  };
+
+  const spawnEnemyBefore93 = spawnEnemy;
+  spawnEnemy = function spawnEnemyPass93(type, routeIndex = 0) {
+    spawnEnemyBefore93(type, routeIndex);
+    if (!onOrbitalCore93() || type !== ORBITAL_CORE_BOSS_TYPE_93) return;
+    const boss = state.enemies[state.enemies.length - 1];
+    if (!boss) return;
+    boss.orbitalSovereign93 = true;
+    boss.routeShiftResistance93 = true;
+    boss.phaseTimer = 0;
+    ensureOrbitalCoreState93().finalBoss = boss;
+    pushBattleLog("ORBITAL SOVEREIGN", "SHIELD DOWN", "core");
+  };
+
+  const updateTowersBefore93 = updateTowers;
+  updateTowers = function updateTowersPass93(dt) {
+    if (onOrbitalCore93()) {
+      state.towers.forEach(tower => {
+        if ((tower.orbitalDisabledTimer93 || 0) <= 0) return;
+        tower.cooldown = Math.max(tower.cooldown || 0, 0.24);
+        tower.weakTimer = Math.max(tower.weakTimer || 0, 0.18);
+      });
+    }
+    updateTowersBefore93(dt);
+  };
+
+  const isValidPlacementBefore93 = isValidPlacement;
+  isValidPlacement = function isValidPlacementPass93(point, definition = towerDefinitions[state.selectedTowerId]) {
+    if (onOrbitalCore93()) {
+      const core = ensureOrbitalCoreState93();
+      if (core.lockedZones.some(zone => distance(point, zone) <= zone.radius)) return false;
+      if (core.strike && distance(point, core.strike) <= core.strike.radius) return false;
+    }
+    return isValidPlacementBefore93(point, definition);
+  };
+
+  const startWaveBefore93 = startWave;
+  startWave = function startWavePass93() {
+    if (onOrbitalCore93()) {
+      startOrbitalCoreWave93();
+      return;
+    }
+    startWaveBefore93();
+  };
+
+  const previewWaveGroupsBefore93 = previewWaveGroups;
+  previewWaveGroups = function previewWaveGroupsPass93() {
+    if (!onOrbitalCore93()) return previewWaveGroupsBefore93();
+    const offset = state.runningWave ? 1 : 0;
+    const waveIndex = state.runMode === "campaign"
+      ? Math.min(currentMap().wavesToWin - 1, state.wave + offset)
+      : state.wave + offset;
+    return orbitalCoreWaveGroups93(waveIndex);
+  };
+
+  const wavesUntilBossBefore93 = wavesUntilBoss;
+  wavesUntilBoss = function wavesUntilBossPass93() {
+    if (!onOrbitalCore93()) return wavesUntilBossBefore93();
+    const start = state.runningWave ? state.wave + 1 : state.wave;
+    const limit = state.runMode === "campaign" ? currentMap().wavesToWin : start + 30;
+    for (let waveIndex = start; waveIndex < limit; waveIndex += 1) {
+      if (orbitalCoreWaveGroups93(waveIndex).some(group => enemyDefinitions[group.type]?.boss)) {
+        return waveIndex - start + 1;
+      }
+    }
+    return "-";
+  };
+
+  const completeWaveBefore93 = completeWave;
+  completeWave = function completeWavePass93() {
+    const wasOrbitalCore = onOrbitalCore93();
+    const previousPhase = wasOrbitalCore ? phaseForWave93(state.wave) : 0;
+    completeWaveBefore93();
+    if (!wasOrbitalCore || state.runEnded) return;
+    const core = ensureOrbitalCoreState93();
+    core.strike = null;
+    core.overload.active = false;
+    const nextPhase = phaseForWave93(state.wave);
+    if (nextPhase !== previousPhase) {
+      enterOrbitalCorePhase93(nextPhase, true);
+      state.autoStartTimer = ORBITAL_CORE_TRANSITION_TIME_93;
+      ui.startWave.disabled = true;
+    }
+  };
+
+  const resetRunBefore93 = resetRun;
+  resetRun = function resetRunPass93() {
+    resetRunBefore93();
+    state.orbitalCore93 = createOrbitalCoreState93();
+    if (onOrbitalCore93()) {
+      unlockFinaleAbilities93();
+      enterOrbitalCorePhase93(1, false);
+    }
+  };
+
+  const updateBefore93 = update;
+  update = function updatePass93(delta) {
+    if (onOrbitalCore93()) updateOrbitalCore93(delta);
+    updateBefore93(delta);
+  };
+
+  function traceOrbitalCoreRoute93(route) {
+    context.beginPath();
+    route.forEach((point, index) => {
+      if (index === 0) context.moveTo(point.x, point.y);
+      else context.lineTo(point.x, point.y);
+    });
+  }
+
+  function drawOrbitalCorePad93(pad, index) {
+    const core = ensureOrbitalCoreState93();
+    const center = { x: pad.x + pad.width * 0.5, y: pad.y + pad.height * 0.5 };
+    const locked = core.lockedZones.some(zone => distance(center, zone) <= zone.radius);
+    const targeted = core.strike && distance(center, core.strike) <= core.strike.radius * 0.7;
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.005 + index);
+
+    context.save();
+    context.fillStyle = "rgba(2,6,12,0.66)";
+    context.beginPath();
+    context.roundRect(pad.x + 5, pad.y + 8, pad.width, pad.height, 13);
+    context.fill();
+
+    const gradient = context.createLinearGradient(pad.x, pad.y, pad.x + pad.width, pad.y + pad.height);
+    gradient.addColorStop(0, locked || targeted ? "#5a283b" : "#46596c");
+    gradient.addColorStop(0.5, locked || targeted ? "#321927" : "#263746");
+    gradient.addColorStop(1, "#111a25");
+    context.fillStyle = gradient;
+    context.beginPath();
+    context.roundRect(pad.x, pad.y, pad.width, pad.height, 12);
+    context.fill();
+    context.strokeStyle = locked || targeted
+      ? `rgba(255,100,132,${0.5 + pulse * 0.34})`
+      : `rgba(112,221,255,${0.24 + pulse * 0.14})`;
+    context.lineWidth = locked || targeted ? 2.5 : 1.5;
+    context.stroke();
+
+    context.strokeStyle = locked || targeted
+      ? "rgba(255,146,168,0.45)"
+      : "rgba(159,232,255,0.28)";
+    context.lineWidth = 1.2;
+    context.beginPath();
+    context.arc(center.x, center.y, 18, 0, Math.PI * 2);
+    context.moveTo(center.x - 28, center.y);
+    context.lineTo(center.x - 9, center.y);
+    context.moveTo(center.x + 9, center.y);
+    context.lineTo(center.x + 28, center.y);
+    context.stroke();
+
+    context.fillStyle = locked || targeted ? "#ffc0cd" : "rgba(190,237,248,0.8)";
+    context.font = "800 7px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(locked ? "ZONE LOCKED" : targeted ? "STRIKE LOCK" : `${pad.label} +${Math.round((pad.rangeBonus - 1) * 100)}%`, center.x, pad.y + pad.height - 10);
+    context.restore();
+  }
+
+  function drawOrbitalCoreMap93() {
+    const bounds = currentBattleSceneBounds(180);
+    const gradient = context.createRadialGradient(ORBITAL_CORE_BASE_93.x, ORBITAL_CORE_BASE_93.y, 60, 620, 360, 860);
+    gradient.addColorStop(0, "#20243a");
+    gradient.addColorStop(0.46, "#111827");
+    gradient.addColorStop(1, "#050912");
+    context.fillStyle = gradient;
+    context.fillRect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
+
+    context.save();
+    for (let index = 0; index < 90; index += 1) {
+      const x = bounds.left + ((index * 173 + 37) % Math.max(1, bounds.right - bounds.left));
+      const y = bounds.top + ((index * 97 + 61) % Math.max(1, bounds.bottom - bounds.top));
+      const alpha = 0.08 + (index % 5) * 0.018;
+      context.fillStyle = `rgba(185,218,255,${alpha})`;
+      context.beginPath();
+      context.arc(x, y, index % 7 === 0 ? 1.4 : 0.7, 0, Math.PI * 2);
+      context.fill();
+    }
+
+    context.strokeStyle = "rgba(102,158,205,0.07)";
+    context.lineWidth = 1;
+    for (let x = Math.floor(bounds.left / 84) * 84; x <= bounds.right; x += 84) {
+      context.beginPath();
+      context.moveTo(x, bounds.top);
+      context.lineTo(x, bounds.bottom);
+      context.stroke();
+    }
+    for (let y = Math.floor(bounds.top / 84) * 84; y <= bounds.bottom; y += 84) {
+      context.beginPath();
+      context.moveTo(bounds.left, y);
+      context.lineTo(bounds.right, y);
+      context.stroke();
+    }
+
+    const deck = context.createLinearGradient(0, 90, 0, 650);
+    deck.addColorStop(0, "rgba(52,61,83,0.38)");
+    deck.addColorStop(0.5, "rgba(24,34,51,0.54)");
+    deck.addColorStop(1, "rgba(49,39,58,0.4)");
+    context.fillStyle = deck;
+    context.beginPath();
+    context.moveTo(34, 54);
+    context.lineTo(1010, 54);
+    context.lineTo(1188, 218);
+    context.lineTo(1188, 502);
+    context.lineTo(1010, 666);
+    context.lineTo(34, 666);
+    context.lineTo(-86, 550);
+    context.lineTo(-86, 164);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "rgba(137,206,242,0.12)";
+    context.lineWidth = 3;
+    context.stroke();
+
+    [90, 278, 466, 654, 842].forEach((x, index) => {
+      context.fillStyle = index % 2 === 0 ? "rgba(91,106,132,0.16)" : "rgba(75,87,111,0.13)";
+      context.beginPath();
+      context.roundRect(x, 174, 138, 372, 22);
+      context.fill();
+      context.strokeStyle = "rgba(148,209,238,0.07)";
+      context.lineWidth = 2;
+      context.stroke();
+    });
+
+    const core = ensureOrbitalCoreState93();
+    if (core.phase >= 2) {
+      const collapseGlow = Math.max(0.22, 0.22 + core.collapsePulse * 0.08);
+      context.fillStyle = "rgba(3,5,10,0.94)";
+      context.beginPath();
+      context.moveTo(438, 304);
+      context.lineTo(710, 304);
+      context.lineTo(760, 372);
+      context.lineTo(694, 458);
+      context.lineTo(456, 450);
+      context.lineTo(402, 378);
+      context.closePath();
+      context.fill();
+      context.strokeStyle = `rgba(255,105,142,${collapseGlow})`;
+      context.lineWidth = 3;
+      context.setLineDash([9, 8]);
+      context.stroke();
+      context.setLineDash([]);
+
+      for (let crack = 0; crack < 9; crack += 1) {
+        const x = 426 + crack * 35;
+        const y = crack % 2 === 0 ? 322 : 432;
+        context.strokeStyle = "rgba(255,133,158,0.32)";
+        context.lineWidth = 2;
+        context.beginPath();
+        context.moveTo(x, y);
+        context.lineTo(x + 15, y + (crack % 2 === 0 ? 18 : -18));
+        context.lineTo(x + 6, y + (crack % 2 === 0 ? 38 : -38));
+        context.stroke();
+      }
+    }
+
+    ORBITAL_CORE_BUILD_ZONES_93.forEach(drawOrbitalCorePad93);
+    context.restore();
+  }
+
+  function drawOrbitalCoreOverloadAnchor93() {
+    const core = ensureOrbitalCoreState93();
+    if (!core.overload.active) return;
+    const overload = core.overload;
+    const ratio = clamp(overload.timer / overload.total, 0, 1);
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.016);
+    context.save();
+    context.translate(overload.anchor.x, overload.anchor.y);
+    context.globalCompositeOperation = "screen";
+    const glow = context.createRadialGradient(0, 0, 6, 0, 0, 76);
+    glow.addColorStop(0, `rgba(255,232,168,${0.5 + pulse * 0.24})`);
+    glow.addColorStop(0.36, "rgba(255,96,134,0.32)");
+    glow.addColorStop(1, "rgba(255,70,112,0)");
+    context.fillStyle = glow;
+    context.beginPath();
+    context.arc(0, 0, 76, 0, Math.PI * 2);
+    context.fill();
+
+    context.strokeStyle = "rgba(255,190,124,0.92)";
+    context.lineWidth = 4;
+    context.beginPath();
+    context.arc(0, 0, 42, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - ratio));
+    context.stroke();
+    context.strokeStyle = "rgba(255,255,255,0.9)";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.arc(0, 0, 24 + pulse * 4, 0, Math.PI * 2);
+    context.stroke();
+    context.restore();
+
+    context.fillStyle = "rgba(7,7,13,0.92)";
+    context.beginPath();
+    context.roundRect(overload.anchor.x - 84, overload.anchor.y + 54, 168, 28, 8);
+    context.fill();
+    context.strokeStyle = "rgba(255,112,142,0.68)";
+    context.stroke();
+    context.fillStyle = "#ffd1db";
+    context.font = "800 9px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(`ABILITY TARGET - ${Math.max(0, overload.timer).toFixed(1)}s`, overload.anchor.x, overload.anchor.y + 68);
+  }
+
+  function drawOrbitalCorePath93() {
+    const core = ensureOrbitalCoreState93();
+    const routes = orbitalCoreRoutes93();
+    context.save();
+    context.lineCap = "round";
+    context.lineJoin = "round";
+
+    routes.forEach((route, routeIndex) => {
+      [
+        { width: 76, color: "rgba(2,5,11,0.98)" },
+        { width: 62, color: "rgba(24,31,48,0.99)" },
+        { width: 48, color: core.phase === 3 ? "#3a3450" : "#354459" }
+      ].forEach(layer => {
+        context.strokeStyle = layer.color;
+        context.lineWidth = layer.width;
+        traceOrbitalCoreRoute93(route);
+        context.stroke();
+      });
+      context.strokeStyle = core.phase === 3
+        ? `rgba(255,120,171,${0.34 + (routeIndex % 2) * 0.08})`
+        : "rgba(118,213,249,0.24)";
+      context.lineWidth = 3;
+      traceOrbitalCoreRoute93(route);
+      context.stroke();
+      context.setLineDash([17, 18]);
+      context.strokeStyle = core.phase === 3 ? "rgba(255,194,137,0.7)" : "rgba(242,196,112,0.66)";
+      context.lineWidth = 3;
+      traceOrbitalCoreRoute93(route);
+      context.stroke();
+      context.setLineDash([]);
+    });
+
+    if (core.routeFlashTimer > 0) {
+      const alpha = clamp(core.routeFlashTimer / 2.2, 0, 1);
+      context.globalCompositeOperation = "screen";
+      routes.forEach(route => {
+        context.strokeStyle = `rgba(255,126,188,${alpha * 0.5})`;
+        context.lineWidth = 16 + (1 - alpha) * 18;
+        traceOrbitalCoreRoute93(route);
+        context.stroke();
+      });
+    }
+    context.restore();
+    drawOrbitalCoreOverloadAnchor93();
+  }
+
+  const drawMapBefore93 = drawMap;
+  drawMap = function drawMapPass93() {
+    if (onOrbitalCore93()) {
+      drawOrbitalCoreMap93();
+      return;
+    }
+    drawMapBefore93();
+  };
+
+  const drawPathBefore93 = drawPath;
+  drawPath = function drawPathPass93() {
+    if (onOrbitalCore93()) {
+      drawOrbitalCorePath93();
+      return;
+    }
+    drawPathBefore93();
+  };
+
+  function drawDisabledTowerOverlay93(tower) {
+    const remaining = tower.orbitalDisabledTimer93 || 0;
+    if (remaining <= 0) return;
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.016 + tower.x);
+    context.save();
+    context.translate(tower.x, tower.y);
+    context.strokeStyle = `rgba(255,92,136,${0.56 + pulse * 0.3})`;
+    context.lineWidth = 3;
+    context.setLineDash([6, 5]);
+    context.beginPath();
+    context.arc(0, 0, 35 + pulse * 3, 0, Math.PI * 2);
+    context.stroke();
+    context.setLineDash([]);
+    context.fillStyle = "rgba(11,7,14,0.88)";
+    context.beginPath();
+    context.roundRect(-32, -48, 64, 18, 6);
+    context.fill();
+    context.fillStyle = "#ffb3ca";
+    context.font = "800 8px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(`OFFLINE ${remaining.toFixed(1)}s`, 0, -39);
+    context.restore();
+  }
+
+  function drawOrbitalStrike93() {
+    const core = ensureOrbitalCoreState93();
+    if (!core.strike) return;
+    const strike = core.strike;
+    const ratio = clamp(strike.timer / strike.total, 0, 1);
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.02);
+    context.save();
+    context.translate(strike.x, strike.y);
+    context.globalCompositeOperation = "screen";
+    const gradient = context.createRadialGradient(0, 0, 8, 0, 0, strike.radius);
+    gradient.addColorStop(0, `rgba(255,226,176,${0.16 + pulse * 0.12})`);
+    gradient.addColorStop(0.72, "rgba(255,74,112,0.15)");
+    gradient.addColorStop(1, "rgba(255,48,92,0)");
+    context.fillStyle = gradient;
+    context.beginPath();
+    context.arc(0, 0, strike.radius, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = `rgba(255,105,138,${0.62 + pulse * 0.3})`;
+    context.lineWidth = 4;
+    context.setLineDash([11, 8]);
+    context.beginPath();
+    context.arc(0, 0, strike.radius * (0.84 + ratio * 0.16), 0, Math.PI * 2);
+    context.stroke();
+    context.setLineDash([]);
+    context.strokeStyle = "rgba(255,242,211,0.9)";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(-20, 0);
+    context.lineTo(20, 0);
+    context.moveTo(0, -20);
+    context.lineTo(0, 20);
+    context.stroke();
+    context.restore();
+
+    context.fillStyle = "rgba(9,6,12,0.93)";
+    context.beginPath();
+    context.roundRect(strike.x - 70, strike.y - strike.radius - 30, 140, 24, 7);
+    context.fill();
+    context.fillStyle = "#ffd0d9";
+    context.font = "800 9px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(`ORBITAL STRIKE ${Math.max(0, strike.timer).toFixed(1)}s`, strike.x, strike.y - strike.radius - 18);
+  }
+
+  const drawTowersBefore93 = drawTowers;
+  drawTowers = function drawTowersPass93() {
+    drawTowersBefore93();
+    if (!onOrbitalCore93()) return;
+    state.towers.forEach(drawDisabledTowerOverlay93);
+    drawOrbitalStrike93();
+  };
+
+  function drawOrbitalSovereignModel93(position, radius, alpha = 1, vulnerable = true) {
+    const time = performance.now();
+    const pulse = 0.5 + 0.5 * Math.sin(time * 0.007);
+    context.save();
+    context.globalAlpha = alpha;
+    context.translate(position.x, position.y);
+
+    const aura = context.createRadialGradient(0, 0, 10, 0, 0, radius * 2.4);
+    aura.addColorStop(0, `rgba(255,130,190,${0.32 + pulse * 0.18})`);
+    aura.addColorStop(0.45, "rgba(124,72,180,0.18)");
+    aura.addColorStop(1, "rgba(64,31,98,0)");
+    context.fillStyle = aura;
+    context.beginPath();
+    context.arc(0, 0, radius * 2.4, 0, Math.PI * 2);
+    context.fill();
+
+    for (let blade = 0; blade < 8; blade += 1) {
+      const angle = blade / 8 * Math.PI * 2 + time * 0.00035 * (blade % 2 ? -1 : 1);
+      const inner = radius * 0.76;
+      const outer = radius * (1.48 + (blade % 2) * 0.16 + pulse * 0.08);
+      context.fillStyle = blade % 2 ? "rgba(86,47,119,0.9)" : "rgba(120,59,114,0.94)";
+      context.beginPath();
+      context.moveTo(Math.cos(angle - 0.17) * inner, Math.sin(angle - 0.17) * inner);
+      context.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
+      context.lineTo(Math.cos(angle + 0.17) * inner, Math.sin(angle + 0.17) * inner);
+      context.closePath();
+      context.fill();
+      context.strokeStyle = "rgba(255,133,191,0.32)";
+      context.lineWidth = 2;
+      context.stroke();
+    }
+
+    const shell = context.createRadialGradient(-radius * 0.3, -radius * 0.36, 4, 0, 0, radius * 1.12);
+    shell.addColorStop(0, "#f3c4d9");
+    shell.addColorStop(0.2, "#c35d91");
+    shell.addColorStop(0.62, "#63355f");
+    shell.addColorStop(1, "#21162d");
+    context.fillStyle = shell;
+    context.beginPath();
+    context.ellipse(0, 0, radius * 1.06, radius * 0.84, 0, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = vulnerable ? "rgba(255,146,195,0.72)" : "rgba(168,139,255,0.82)";
+    context.lineWidth = vulnerable ? 4 : 6;
+    context.stroke();
+
+    context.strokeStyle = `rgba(255,205,225,${0.42 + pulse * 0.32})`;
+    context.lineWidth = 3;
+    for (let vein = -2; vein <= 2; vein += 1) {
+      context.beginPath();
+      context.moveTo(-radius * 0.58, vein * radius * 0.2);
+      context.quadraticCurveTo(0, vein * radius * 0.08 + Math.sin(time * 0.003 + vein) * 5, radius * 0.58, vein * radius * 0.18);
+      context.stroke();
+    }
+
+    context.fillStyle = "rgba(255,237,223,0.96)";
+    context.beginPath();
+    context.ellipse(radius * 0.25, -radius * 0.2, radius * 0.16, radius * 0.1, 0.1, 0, Math.PI * 2);
+    context.ellipse(radius * 0.27, radius * 0.18, radius * 0.16, radius * 0.1, -0.1, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "rgba(46,10,35,0.96)";
+    context.beginPath();
+    context.arc(radius * 0.3, -radius * 0.2, radius * 0.055, 0, Math.PI * 2);
+    context.arc(radius * 0.32, radius * 0.18, radius * 0.055, 0, Math.PI * 2);
+    context.fill();
+
+    if (!vulnerable) {
+      context.strokeStyle = `rgba(184,146,255,${0.44 + pulse * 0.34})`;
+      context.lineWidth = 4;
+      context.beginPath();
+      context.arc(0, 0, radius * (1.55 + pulse * 0.08), 0, Math.PI * 2);
+      context.stroke();
+    }
+    context.restore();
+  }
+
+  function drawOrbitalSovereignBoss93(boss) {
+    drawOrbitalSovereignModel93(boss.pos, boss.radius, 1, true);
+    const width = 300;
+    const ratio = clamp(boss.hp / Math.max(1, boss.maxHp), 0, 1);
+    const x = boss.pos.x - width * 0.5;
+    const y = boss.pos.y + boss.radius + 24;
+    context.fillStyle = "rgba(4,5,10,0.94)";
+    context.fillRect(x, y, width, 13);
+    context.fillStyle = "#ff7bb9";
+    context.fillRect(x + 2, y + 2, (width - 4) * ratio, 9);
+    context.fillStyle = "rgba(255,225,239,0.98)";
+    context.font = "800 11px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "bottom";
+    context.fillText(`ORBITAL SOVEREIGN - ${Math.ceil(boss.hp)} HP`, boss.pos.x, y - 6);
+  }
+
+  function drawLoomingOrbitalSovereign93() {
+    const core = ensureOrbitalCoreState93();
+    if (core.phase !== 3 || core.finalBossDefeated) return;
+    if (core.finalBoss && core.finalBoss.hp > 0 && state.enemies.includes(core.finalBoss)) return;
+    const position = {
+      x: 630 + Math.sin(performance.now() * 0.0008) * 24,
+      y: 236 + Math.sin(performance.now() * 0.0022) * 5
+    };
+    drawOrbitalSovereignModel93(position, 54, 0.82, false);
+    context.fillStyle = "rgba(6,6,12,0.9)";
+    context.beginPath();
+    context.roundRect(position.x - 118, position.y + 76, 236, 28, 8);
+    context.fill();
+    context.strokeStyle = "rgba(186,135,255,0.48)";
+    context.stroke();
+    context.fillStyle = "#e8d4ff";
+    context.font = "800 9px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    const label = state.wave >= ORBITAL_CORE_FINAL_WAVE_93 ? "SHIELD COLLAPSING" : "SOVEREIGN SHIELD ACTIVE";
+    context.fillText(label, position.x, position.y + 90);
+  }
+
+  const drawEnemiesBefore93 = drawEnemies;
+  drawEnemies = function drawEnemiesPass93() {
+    if (!onOrbitalCore93()) {
+      drawEnemiesBefore93();
+      return;
+    }
+    const bosses = state.enemies.filter(enemy => enemy.orbitalSovereign93);
+    if (!bosses.length) {
+      drawEnemiesBefore93();
+      drawLoomingOrbitalSovereign93();
+      return;
+    }
+    const originalEnemies = state.enemies;
+    state.enemies = originalEnemies.filter(enemy => !enemy.orbitalSovereign93);
+    try {
+      drawEnemiesBefore93();
+    } finally {
+      state.enemies = originalEnemies;
+    }
+    bosses.filter(boss => boss.hp > 0).forEach(drawOrbitalSovereignBoss93);
+  };
+
+  function drawOrbitalCoreHud93() {
+    const core = ensureOrbitalCoreState93();
+    const phase = core.phase;
+    const accent = phase === 1 ? "#9bdff7" : phase === 2 ? "#ffc18d" : "#ff9ec8";
+    context.save();
+    context.fillStyle = "rgba(4,8,15,0.9)";
+    context.beginPath();
+    context.roundRect(486, 108, 308, 48, 12);
+    context.fill();
+    context.strokeStyle = phase === 3 ? "rgba(255,120,175,0.55)" : "rgba(128,215,248,0.34)";
+    context.lineWidth = 1.5;
+    context.stroke();
+    context.fillStyle = accent;
+    context.font = "800 10px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(`PHASE ${phase}/3 - ${phaseTitle93(phase)}`, 640, 123);
+    context.fillStyle = "rgba(220,235,245,0.82)";
+    context.font = "700 8px Inter, system-ui, sans-serif";
+    context.fillText(
+      phase === 3 ? "TACTICAL PROTOCOLS ONLINE" : phaseDescription93(phase),
+      640,
+      143
+    );
+
+    if (core.overload.active) {
+      const ratio = clamp(core.overload.timer / core.overload.total, 0, 1);
+      context.fillStyle = "rgba(28,7,16,0.94)";
+      context.beginPath();
+      context.roundRect(450, 166, 380, 46, 11);
+      context.fill();
+      context.strokeStyle = "rgba(255,93,132,0.72)";
+      context.lineWidth = 2;
+      context.stroke();
+      context.fillStyle = "#ffd4dc";
+      context.font = "800 10px Inter, system-ui, sans-serif";
+      context.fillText(`CORE OVERLOAD - TARGET THE RELAY - ${core.overload.timer.toFixed(1)}s`, 640, 180);
+      context.fillStyle = "rgba(70,23,42,0.9)";
+      context.fillRect(474, 195, 332, 7);
+      context.fillStyle = "#ff6f9e";
+      context.fillRect(474, 195, 332 * (1 - ratio), 7);
+    }
+
+    if (core.transitionTimer > 0) {
+      const progress = 1 - core.transitionTimer / Math.max(0.01, core.transitionTotal);
+      const alpha = Math.sin(clamp(progress, 0, 1) * Math.PI);
+      context.globalAlpha = Math.max(0, alpha);
+      context.fillStyle = "rgba(4,5,11,0.92)";
+      context.beginPath();
+      context.roundRect(358, 286, 564, 136, 18);
+      context.fill();
+      context.strokeStyle = phase === 3 ? "rgba(255,111,167,0.76)" : "rgba(255,184,112,0.68)";
+      context.lineWidth = 3;
+      context.stroke();
+      context.fillStyle = phase === 3 ? "#ffb5d4" : "#ffd1a3";
+      context.font = "800 13px Inter, system-ui, sans-serif";
+      context.fillText(`PHASE ${phase}`, 640, 318);
+      context.fillStyle = "#f4edf5";
+      context.font = "900 28px Inter, system-ui, sans-serif";
+      context.fillText(phaseTitle93(phase), 640, 356);
+      context.fillStyle = "rgba(224,230,239,0.82)";
+      context.font = "700 11px Inter, system-ui, sans-serif";
+      context.fillText(phaseDescription93(phase), 640, 390);
+    }
+    context.restore();
+  }
+
+  const drawBefore93 = draw;
+  draw = function drawPass93() {
+    drawBefore93();
+    if (!onOrbitalCore93() || state.screen !== "game") return;
+    context.save();
+    context.setTransform(canvas.width / WORLD.width, 0, 0, canvas.height / WORLD.height, 0, 0);
+    drawOrbitalCoreHud93();
+    context.restore();
+  };
+
+  const enemyThumbSvgBefore93 = enemyThumbSvg;
+  enemyThumbSvg = function enemyThumbSvgPass93(type) {
+    if (type !== ORBITAL_CORE_BOSS_TYPE_93) return enemyThumbSvgBefore93(type);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><defs><radialGradient id="oc93" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ffd4e8"/><stop offset=".28" stop-color="#c05b94"/><stop offset=".7" stop-color="#63335f"/><stop offset="1" stop-color="#1b1225"/></radialGradient></defs><circle cx="40" cy="40" r="22" fill="url(#oc93)"/><path d="M40 4l7 18 18-8-9 17 18 9-19 4 7 19-17-11-10 18-2-20-20 6 14-15-16-13 20 2 9-26z" fill="none" stroke="#ff9dca" stroke-width="3"/><circle cx="47" cy="34" r="4" fill="#fff0dc"/><circle cx="49" cy="46" r="4" fill="#fff0dc"/></svg>`;
+  };
+
+  function startOrbitalCoreFromHud93(event) {
+    if (!onOrbitalCore93()) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    startWave();
+  }
+
+  ui.startWave.addEventListener("click", startOrbitalCoreFromHud93, { capture: true });
+
+  const buildCampaignMapBefore93 = buildCampaignMapV2;
+  buildCampaignMapV2 = function buildCampaignMapV2Pass93() {
+    buildCampaignMapBefore93();
+    if (!state.campaignBriefingOpen || currentMap()?.id !== ORBITAL_CORE_MAP_ID_93) return;
+    const map = currentMap();
+    const difficulty = currentDifficulty();
+    const missionNumber = Math.max(1, mapDefinitions.findIndex(item => item.id === ORBITAL_CORE_MAP_ID_93) + 1);
+    ui.campaignKicker.textContent = `Final Chapter - Orbital Command | Mission ${missionNumber}/${mapDefinitions.length}`;
+    ui.campaignMapText.innerHTML = `
+      <span><b>Mission length:</b> ${map.wavesToWin} waves | approximately 30-38 min</span>
+      <span><b>Difficulty:</b> fixed sector rating x${(map.difficulty * difficulty.multiplier).toFixed(2)}</span>
+      <span><b>Biome:</b> ${map.biome}</span>
+      <span><b>Battlefield:</b> ${map.terrain}</span>
+      <span><b>Threats:</b> ${map.threats}</span>
+      <span class="campaign-mechanic"><b>Phase 1 - waves 1-5:</b> Standard defense along one stable command route.</span>
+      <span class="campaign-mechanic"><b>Phase 2 - waves 6-10:</b> The central corridor collapses. Enemies switch to synchronized upper and lower detours.</span>
+      <span class="campaign-mechanic"><b>Phase 3 - waves 11-15:</b> The Orbital Sovereign appears, summons flyers, disables random towers, changes the route network, channels reactor overloads and marks construction zones for orbital strikes.</span>
+      <span class="campaign-mechanic"><b>Overload counter:</b> Target the exposed relay with Orbital Laser, Gravity Well, Plasma Wall or Bombardment before the eight-second channel completes.</span>
+      <span class="campaign-mechanic"><b>Research requirement:</b> Plasma Wall and Bombardment are available only if their protocols were purchased in the Research Lab before deployment.</span>
+      <span><b>Mission reward:</b> ${map.reward}.</span>
+      <span><b>Completion:</b> defeat the Orbital Sovereign in wave ${map.wavesToWin} and keep the reactor online.</span>
+    `;
+  };
+
+  const buildMapListBefore93 = buildMapList;
+  buildMapList = function buildMapListPass93() {
+    buildMapListBefore93();
+    if (state.runMode === "campaign") {
+      ui.selectedMapKicker.textContent = "Story Campaign";
+      ui.selectedMapName.textContent = "Planetary Liberation";
+      ui.selectedMapReward.textContent = `${mapDefinitions.length} unique story missions. Orbital Core is the final three-phase battle with a collapsing route, shifting networks, direct boss attacks and the complete core ability arsenal.`;
+    }
+  };
+
+  state.campaignCamera.fitted = false;
+  if (state.screen === "campaign") {
+    buildCampaignMapV2();
+  } else if (state.screen === "menu") {
+    buildModeList();
+    buildDifficultyList();
+    buildMapList();
+  }
+
+  globalThis.__bioCorePass93 = {
+    version: 93,
+    mapId: ORBITAL_CORE_MAP_ID_93,
+    bossType: ORBITAL_CORE_BOSS_TYPE_93,
+    mapDefinition: orbitalCoreMap93,
+    base: ORBITAL_CORE_BASE_93,
+    buildZones: ORBITAL_CORE_BUILD_ZONES_93,
+    phaseOneRoutes: ORBITAL_CORE_PHASE_ONE_ROUTES_93,
+    phaseTwoRoutes: ORBITAL_CORE_PHASE_TWO_ROUTES_93,
+    phaseThreeRouteSets: ORBITAL_CORE_PHASE_THREE_ROUTE_SETS_93,
+    campaignWaves: ORBITAL_CORE_CAMPAIGN_WAVES_93,
+    phaseForWave: phaseForWave93,
+    ensureState: ensureOrbitalCoreState93,
+    groupsForWave: orbitalCoreWaveGroups93,
+    queueGroups: queueOrbitalCoreGroups93,
+    startWave: startOrbitalCoreWave93,
+    changeRoutes: changeOrbitalRoutes93,
+    spawnFlyers: spawnOrbitalFlyers93,
+    disableTowers: disableRandomTowers93,
+    beginStrike: beginOrbitalStrike93,
+    resolveStrike: resolveOrbitalStrike93,
+    beginOverload: beginCoreOverload93,
+    update: updateOrbitalCore93,
+    unlockAbilities: unlockFinaleAbilities93
+  };
+})();
+
+/* === Pass 134: perimeter draft split and expanded survival protocol pool === */
+(() => {
+  const VERSION = 134;
+
+  state.runDraftResearch = state.runDraftResearch || {};
+
+  const hasUpgradeBefore134 = hasUpgrade;
+  hasUpgrade = function hasUpgradePass134(id) {
+    if (
+      isRankedEndless()
+      && state.screen !== "arsenal"
+      && Boolean(state.runDraftResearch?.[id])
+    ) {
+      return true;
+    }
+    return hasUpgradeBefore134(id);
+  };
+
+  const resetRunBefore134 = resetRun;
+  resetRun = function resetRunPass134() {
+    state.runDraftResearch = {};
+    resetRunBefore134();
+  };
+
+  function maximumDraftIntegrity134() {
+    return globalThis.__bioCoreResearch133?.maximumIntegrity?.()
+      || (hasUpgrade("reactorIntegrity") ? 140 : 100);
+  }
+
+  const expandedRunCards134 = [
+    {
+      name: "Pulse Harmonizer",
+      category: "tower",
+      tower: "plasma",
+      text: "Plasma attack interval is reduced by 10% for this run.",
+      apply: run => { run.modifiers.plasmaRate *= 0.9; }
+    },
+    {
+      name: "Ion Compression",
+      category: "tower",
+      tower: "plasma",
+      text: "Plasma Cannons gain +9 damage.",
+      apply: run => { run.modifiers.plasmaDamage += 9; }
+    },
+    {
+      name: "Twin-Core Rhythm",
+      category: "tower",
+      tower: "plasma",
+      text: "Plasma Cannons gain +4 damage and fire 5% faster.",
+      apply: run => {
+        run.modifiers.plasmaDamage += 4;
+        run.modifiers.plasmaRate *= 0.95;
+      }
+    },
+    {
+      name: "Plasma Siege Bias",
+      category: "tower",
+      tower: "plasma",
+      text: "Plasma Cannons gain +13 damage, but their attack interval increases by 4%.",
+      apply: run => {
+        run.modifiers.plasmaDamage += 13;
+        run.modifiers.plasmaRate *= 1.04;
+      }
+    },
+    {
+      name: "Extended Coolant",
+      category: "tower",
+      tower: "frost",
+      text: "Frost effects last 18% longer.",
+      apply: run => { run.modifiers.slowDuration *= 1.18; }
+    },
+    {
+      name: "Cryo Pump",
+      category: "tower",
+      tower: "frost",
+      text: "Frost slowing force improves by 10% without exceeding the control cap.",
+      apply: run => {
+        run.modifiers.frostSlowPower = (run.modifiers.frostSlowPower || 1) * 1.1;
+      }
+    },
+    {
+      name: "Frozen Resonance",
+      category: "tower",
+      tower: "frost",
+      text: "Damage created by Frost mechanics increases by 25%.",
+      apply: run => { run.modifiers.frostDamage *= 1.25; }
+    },
+    {
+      name: "Wide Chill Cycle",
+      category: "tower",
+      tower: "frost",
+      text: "Frost effects last 10% longer and gain 6% slowing force.",
+      apply: run => {
+        run.modifiers.slowDuration *= 1.1;
+        run.modifiers.frostSlowPower = (run.modifiers.frostSlowPower || 1) * 1.06;
+      }
+    },
+    {
+      name: "Magnetic Rails",
+      category: "tower",
+      tower: "sniper",
+      text: "Sniper Rail gains +24 damage.",
+      apply: run => { run.modifiers.sniperDamage += 24; }
+    },
+    {
+      name: "Charge Sequencer",
+      category: "tower",
+      tower: "sniper",
+      text: "Sniper charge and reload time is reduced by 10%.",
+      apply: run => { run.modifiers.sniperRate *= 0.9; }
+    },
+    {
+      name: "Heavy Firing Solution",
+      category: "tower",
+      tower: "sniper",
+      text: "Sniper Rail gains +36 damage, but charges 6% more slowly.",
+      apply: run => {
+        run.modifiers.sniperDamage += 36;
+        run.modifiers.sniperRate *= 1.06;
+      }
+    },
+    {
+      name: "Priority Accelerator",
+      category: "tower",
+      tower: "sniper",
+      text: "Sniper Rail gains +12 damage and charges 4% faster.",
+      apply: run => {
+        run.modifiers.sniperDamage += 12;
+        run.modifiers.sniperRate *= 0.96;
+      }
+    },
+    {
+      name: "Arc Voltage",
+      category: "tower",
+      tower: "tesla",
+      text: "Every Tesla chain hit gains +6 damage.",
+      apply: run => { run.modifiers.chainDamage += 6; }
+    },
+    {
+      name: "Closed Coolant Loop",
+      category: "tower",
+      tower: "tesla",
+      text: "Tesla overheat recovery is reduced by 16%.",
+      apply: run => { run.modifiers.teslaOverheatCooldown *= 0.84; }
+    },
+    {
+      name: "Dense Discharge",
+      category: "tower",
+      tower: "tesla",
+      text: "Tesla gains +4 chain damage and recovers from overheat 8% faster.",
+      apply: run => {
+        run.modifiers.chainDamage += 4;
+        run.modifiers.teslaOverheatCooldown *= 0.92;
+      }
+    },
+    {
+      name: "Resonant Coils",
+      category: "tower",
+      tower: "tesla",
+      text: "Every Tesla chain hit gains +8 damage.",
+      apply: run => { run.modifiers.chainDamage += 8; }
+    },
+    {
+      name: "High Explosive Mix",
+      category: "tower",
+      tower: "cannon",
+      text: "Cannon gains +16 damage.",
+      apply: run => { run.modifiers.cannonDamage += 16; }
+    },
+    {
+      name: "Wide Chamber",
+      category: "tower",
+      tower: "cannon",
+      text: "Cannon explosion radius increases by 12%.",
+      apply: run => { run.modifiers.cannonRadius *= 1.12; }
+    },
+    {
+      name: "Breach Booster",
+      category: "tower",
+      tower: "cannon",
+      text: "Cannon breach lasts 22% longer and adds 3% vulnerability.",
+      apply: run => {
+        run.modifiers.cannonBreachDuration *= 1.22;
+        run.modifiers.cannonBreachBonus += 0.03;
+      }
+    },
+    {
+      name: "Siege Compound",
+      category: "tower",
+      tower: "cannon",
+      text: "Cannon gains +10 damage and +7% explosion radius.",
+      apply: run => {
+        run.modifiers.cannonDamage += 10;
+        run.modifiers.cannonRadius *= 1.07;
+      }
+    },
+    {
+      name: "Fire Control Bus",
+      category: "support",
+      text: "All combat towers attack 6% faster.",
+      apply: run => { run.modifiers.coreFireRate *= 0.94; }
+    },
+    {
+      name: "Field Calibration",
+      category: "support",
+      text: "All combat towers gain +2 damage and +5% range.",
+      apply: run => {
+        run.modifiers.coreDamage += 2;
+        run.modifiers.range *= 1.05;
+      }
+    },
+    {
+      name: "Distributed Targeting",
+      category: "support",
+      text: "All combat towers gain +4 damage, plus +3 damage from wave 6 onward.",
+      apply: run => {
+        run.modifiers.coreDamage += 4;
+        run.modifiers.lateDamage += 3;
+      }
+    },
+    {
+      name: "Rapid Construction",
+      category: "support",
+      text: "Tower construction costs are reduced by 8%.",
+      apply: run => { run.modifiers.cost *= 0.92; }
+    },
+    {
+      name: "Elevated Optics",
+      category: "support",
+      text: "All tower range increases by 10%.",
+      apply: run => { run.modifiers.range *= 1.1; }
+    },
+    {
+      name: "Wave Hunter",
+      category: "support",
+      text: "Damage towers gain +8 damage from wave 6 onward.",
+      apply: run => { run.modifiers.lateDamage += 8; }
+    },
+    {
+      name: "Material Reserve",
+      category: "economy",
+      text: "Print 95 materials immediately.",
+      apply: run => { run.coins += 95; }
+    },
+    {
+      name: "Reactive Repair",
+      category: "economy",
+      text: "Restore 24 Reactor Integrity.",
+      apply: run => {
+        run.stability = Math.min(maximumDraftIntegrity134(), run.stability + 24);
+      }
+    },
+    {
+      name: "Biomass Reclaimer",
+      category: "economy",
+      text: "Enemies grant 15% more biomass.",
+      apply: run => { run.modifiers.rewards *= 1.15; }
+    },
+    {
+      name: "Factory Overclock",
+      category: "economy",
+      refineryOnly: true,
+      text: "Bio Factories process 20% faster and yield 6% more materials.",
+      apply: run => {
+        run.modifiers.refineryRate *= 1.2;
+        run.modifiers.refineryYield *= 1.06;
+      }
+    },
+    {
+      name: "Rare: Twin Protocol",
+      category: "rare",
+      rare: true,
+      oncePerRun: true,
+      text: "All combat towers gain +6 damage and attack 6% faster.",
+      apply: run => {
+        run.modifiers.coreDamage += 6;
+        run.modifiers.coreFireRate *= 0.94;
+      }
+    },
+    {
+      name: "Rare: Deep Arsenal",
+      category: "rare",
+      rare: true,
+      oncePerRun: true,
+      text: "All tower range increases by 8% and construction costs fall by 6%.",
+      apply: run => {
+        run.modifiers.range *= 1.08;
+        run.modifiers.cost *= 0.94;
+      }
+    },
+    {
+      name: "Rare: Siege Stockpile",
+      category: "rare",
+      rare: true,
+      oncePerRun: true,
+      text: "Print 140 materials immediately.",
+      apply: run => { run.coins += 140; }
+    },
+    {
+      name: "Rare: Recovery Matrix",
+      category: "rare",
+      rare: true,
+      oncePerRun: true,
+      text: "Restore 35 Reactor Integrity and print 40 materials.",
+      apply: run => {
+        run.stability = Math.min(maximumDraftIntegrity134(), run.stability + 35);
+        run.coins += 40;
+      }
+    }
+  ];
+
+  const rankedResearchSpecs134 = [
+    ["plasmaBounce", "Plasma Bounce", "plasma", "A Plasma hit splits toward the nearest additional enemy for 68% damage."],
+    ["plasmaOvercharge", "Overcharged Core", "plasma", "Every sixth Plasma shot deals 85% additional damage."],
+    ["plasmaMelt", "Melting Core", "plasma", "Plasma hits permanently melt enemy armor, up to 20%."],
+    ["plasmaTrail", "Plasma Trail", "plasma", "Plasma shots leave a short-lived damaging trail."],
+    ["plasmaCritCalibration", "Critical Calibration", "plasma", "Plasma gains 10% critical chance."],
+    ["plasmaChainReaction", "Chain Reaction", "plasma", "Plasma Bounce gains one more jump and keeps full damage.", ["plasmaBounce"]],
+    ["plasmaExplosion", "Plasma Explosion", "plasma", "An enemy killed by Plasma releases a small energy explosion.", ["plasmaOvercharge"]],
+    ["plasmaMagneticPull", "Magnetic Pull", "plasma", "Plasma hits can pull nearby enemies into a tighter group.", ["plasmaMelt"]],
+    ["plasmaCriticalSurge", "Critical Surge", "plasma", "A critical Plasma hit immediately releases a second 70% charge.", ["plasmaCritCalibration"]],
+
+    ["frostDeepFreeze", "Deep Freeze", "frost", "Continuous Frost exposure fully freezes a ground enemy."],
+    ["frostBrittle", "Frozen Armor", "frost", "Frozen enemies receive 22% more damage."],
+    ["frostSnowstorm", "Snowstorm", "frost", "Frost pulses leave slowing ice on the ground."],
+    ["frostCryogenicCore", "Cryogenic Core", "frost", "Frost becomes stronger as more enemies enter its aura."],
+    ["frostIceExplosion", "Ice Explosion", "frost", "A frozen enemy explodes into damaging ice when it dies.", ["frostDeepFreeze"]],
+    ["frostChain", "Frost Chain", "frost", "A full freeze spreads a short freeze to a nearby enemy.", ["frostDeepFreeze"]],
+    ["frostCrystalSpike", "Crystal Spike", "frost", "Periodic ice spikes damage and briefly pin a ground enemy.", ["frostSnowstorm"]],
+    ["absoluteZero", "Absolute Zero", "frost", "Heavily chilled enemies lose Spitter and Shield Carrier abilities.", ["frostCryogenicCore"]],
+    ["frostFrozenDeath", "Frozen Death", "frost", "A chilled enemy can leave a freezing cloud when it dies."],
+
+    ["sniperHunter", "Hunter Protocol", "sniper", "Sniper prioritizes bosses and large enemies and deals 20% more damage to them."],
+    ["sniperBossHunter", "Execution", "sniper", "Non-boss enemies below 20% HP are executed."],
+    ["sniperStabilizer", "Piercing Shot", "sniper", "Sniper shots pierce one additional enemy."],
+    ["sniperWeakSpot", "Weak Spot", "sniper", "A Sniper hit makes its target take 14% more damage for 4 seconds."],
+    ["sniperRicochet", "Ricochet Bullet", "sniper", "A killing shot jumps to the nearest enemy for 70% damage."],
+    ["sniperRailgun", "Railgun", "sniper", "Every sixth shot crosses the battlefield and damages every enemy on its line.", ["sniperHunter"]],
+    ["sniperDoubleTap", "Double Tap", "sniper", "Sniper gains an 18% chance to fire a second 65% shot.", ["sniperBossHunter"]],
+    ["sniperHyperVelocity", "Hyper Velocity", "sniper", "Sniper shots ignore armor.", ["sniperStabilizer"]],
+    ["sniperMarkSpread", "Shared Telemetry", "sniper", "Weak Spot lasts longer and ricochet range increases.", ["sniperWeakSpot"]],
+
+    ["teslaStaticCharge", "Static Charge", "tesla", "Continuous Tesla attacks against one target ramp up to 500% damage."],
+    ["teslaCapacitor", "Capacitor", "tesla", "Idle time charges the next Tesla discharge up to +150% damage."],
+    ["teslaStormField", "Storm Field", "tesla", "A Tesla discharge can leave a damaging electric field."],
+    ["teslaChain", "Lightning Spread", "tesla", "Tesla chain jump distance increases by 35%."],
+    ["teslaSuperConductor", "Super Conductor", "tesla", "Every new Tesla jump deals 14% more damage than the previous jump."],
+    ["teslaCoil", "Autonomous Tesla Coil", "tesla", "Every 5 seconds Tesla fires a free lightning bolt.", ["teslaStaticCharge"]],
+    ["teslaOverload", "Overload", "tesla", "A full three-second Tesla attack ends with a large electric shockwave.", ["teslaStormField"]],
+    ["stormNetwork", "Thunderstorm", "tesla", "Tesla discharges can call a powerful lightning strike from above.", ["teslaChain"]],
+
+    ["cannonAftershock", "Aftershock", "cannon", "A Cannon shell bounces forward and causes a second 55% explosion."],
+    ["cannonArmorBreaker", "Armor Breaker", "cannon", "Cannon explosions permanently remove up to 24% enemy armor."],
+    ["cannonEarthquake", "Earthquake", "cannon", "A Cannon impact leaves a slowing shockwave that pushes small enemies."],
+    ["cannonBlast", "Cluster Shell", "cannon", "A Cannon impact releases three small fragment blasts."],
+    ["cannonBurningGround", "Burning Ground", "cannon", "A Cannon explosion leaves a damaging burning area."],
+    ["cannonTripleDetonation", "Triple Detonation", "cannon", "Aftershock gains a third 38% explosion.", ["cannonAftershock"]],
+    ["cannonMeteor", "Meteor Strike", "cannon", "Cannon gains a 12% chance to call a delayed high-damage strike.", ["cannonArmorBreaker"]],
+    ["cannonGiantShell", "Giant Shell", "cannon", "Every fifth Cannon shot gains +110% damage and a larger radius.", ["cannonBurningGround"]]
+  ];
+
+  const rankedResearchCards134 = rankedResearchSpecs134.map(spec => {
+    const [researchId, name, tower, text, requires = []] = spec;
+    return {
+      name: `Key Lab: ${name}`,
+      category: "research",
+      tower,
+      text,
+      rankedLabOnly: true,
+      importantResearch: true,
+      oncePerRun: true,
+      researchUnlockId: researchId,
+      requires,
+      canOffer: () =>
+        isRankedEndless()
+        && !state.runDraftResearch?.[researchId]
+        && requires.every(requiredId => hasUpgrade(requiredId)),
+      apply: run => {
+        run.runDraftResearch = run.runDraftResearch || {};
+        run.runDraftResearch[researchId] = true;
+      }
+    };
+  });
+
+  [...expandedRunCards134, ...rankedResearchCards134].forEach(card => {
+    if (!perkPool.some(existing => existing.name === card.name)) {
+      perkPool.push(card);
+    }
+  });
+  const stabilizationCard134 = perkPool.find(
+    card => card.name === "Reactor Stabilization"
+  );
+  if (stabilizationCard134) {
+    stabilizationCard134.apply = run => {
+      run.stability = Math.min(maximumDraftIntegrity134(), run.stability + 18);
+    };
+  }
+
+  function shuffleDraftCards134(items) {
+    const result = [...items];
+    for (let index = result.length - 1; index > 0; index -= 1) {
+      const target = Math.floor(Math.random() * (index + 1));
+      [result[index], result[target]] = [result[target], result[index]];
+    }
+    return result;
+  }
+
+  function availableDraftCards134() {
+    const towerIsRelevant = perk =>
+      !perk.tower || isTowerAvailable(towerDefinitions[perk.tower]);
+    return perkPool.filter(perk =>
+      (!perk.endlessOnly || state.runMode === "endless")
+      && (!perk.refineryOnly || !isRankedEndless())
+      && (!perk.rankedLabOnly || isRankedEndless())
+      && towerIsRelevant(perk)
+      && (!perk.oncePerRun || !state.runPerks[perk.name])
+      && (!perk.canOffer || perk.canOffer(state))
+    );
+  }
+
+  function draftChoiceLimit134() {
+    return hasUpgrade("adaptiveDraft") ? 4 : 3;
+  }
+
+  function chooseDraftCards134(title = "Choose Combat Protocol") {
+    const availablePerks = availableDraftCards134();
+    const choiceLimit = draftChoiceLimit134();
+    const choices = [];
+
+    ["tower", "support", "economy"].forEach(category => {
+      const candidate = shuffleDraftCards134(
+        availablePerks.filter(perk =>
+          perk.category === category && !choices.includes(perk)
+        )
+      )[0];
+      if (candidate) choices.push(candidate);
+    });
+
+    const rankedResearch = shuffleDraftCards134(
+      availablePerks.filter(perk => perk.rankedLabOnly && !choices.includes(perk))
+    );
+    const commanderDraft = /commander/i.test(title);
+    const rankedResearchChance = commanderDraft ? 0.68 : 0.48;
+    if (rankedResearch.length && Math.random() < rankedResearchChance) {
+      const replacement = choices.findIndex(choice => choice.category === "economy");
+      if (replacement >= 0) choices[replacement] = rankedResearch[0];
+      else if (choices.length < choiceLimit) choices.push(rankedResearch[0]);
+      else choices[choices.length - 1] = rankedResearch[0];
+    }
+
+    const legendaryAbilities = shuffleDraftCards134(
+      availablePerks.filter(perk =>
+        perk.category === "ability"
+        && perk.legendary
+        && !choices.includes(perk)
+      )
+    );
+    if (legendaryAbilities.length && Math.random() < 0.42) {
+      const replacement = choices.findIndex((choice, index) =>
+        index > 0
+        && !choice.rankedLabOnly
+        && choice.category !== "ability"
+      );
+      if (replacement >= 0) choices[replacement] = legendaryAbilities[0];
+      else if (choices.length < choiceLimit) choices.push(legendaryAbilities[0]);
+    }
+
+    const specialCount = choices.filter(choice =>
+      choice.rankedLabOnly || choice.legendary || choice.rare
+    ).length;
+    const rareChoices = shuffleDraftCards134(
+      availablePerks.filter(perk => perk.rare && !choices.includes(perk))
+    );
+    if (
+      rareChoices.length
+      && specialCount < Math.min(2, choiceLimit - 1)
+      && Math.random() < 0.28
+    ) {
+      const replacement = choices.findIndex((choice, index) =>
+        index > 0
+        && !choice.rankedLabOnly
+        && !choice.legendary
+      );
+      if (replacement >= 0) choices[replacement] = rareChoices[0];
+      else if (choices.length < choiceLimit) choices.push(rareChoices[0]);
+    }
+
+    const normalRemaining = shuffleDraftCards134(
+      availablePerks.filter(perk =>
+        !choices.includes(perk)
+        && !perk.rare
+        && !perk.legendary
+        && !perk.rankedLabOnly
+      )
+    );
+    while (choices.length < choiceLimit && normalRemaining.length) {
+      choices.push(normalRemaining.shift());
+    }
+
+    const anyRemaining = shuffleDraftCards134(
+      availablePerks.filter(perk => !choices.includes(perk))
+    );
+    while (choices.length < choiceLimit && anyRemaining.length) {
+      choices.push(anyRemaining.shift());
+    }
+
+    return choices.slice(0, choiceLimit);
+  }
+
+  showPerks = function showPerksPass134(title = "Choose Combat Protocol") {
+    ui.perkModal.dataset.draftType = "wave-perk";
+    ui.towerInspector.classList.add("hidden");
+    ui.perkTitle.textContent = title;
+
+    const choiceLimit = draftChoiceLimit134();
+    const choices = chooseDraftCards134(title);
+    ui.perkChoices.classList.toggle("four-choice", choiceLimit === 4);
+    ui.perkChoices.innerHTML = "";
+
+    choices.forEach(perk => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = [
+        "perk",
+        `perk-${perk.category}`,
+        perk.legendary ? "legendary" : "",
+        perk.rare ? "rare" : "",
+        perk.rankedLabOnly ? "key-research" : ""
+      ].filter(Boolean).join(" ");
+      const label = perk.category === "unlock"
+        ? "NEW TOWER"
+        : perk.rankedLabOnly
+          ? "IMPORTANT LAB PROTOCOL"
+          : perk.category === "ability"
+            ? "LEGENDARY ABILITY"
+            : perk.rare
+              ? "RARE PROTOCOL"
+              : perk.category === "tower"
+                ? "TOWER PROTOCOL"
+                : perk.category === "support"
+                  ? "TACTICAL PROTOCOL"
+                  : "ECONOMY PROTOCOL";
+      button.innerHTML = `<small>${label}</small><b>${perk.name}</b><span>${perk.text}</span>`;
+      button.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (perk.towerUnlockId) {
+          state.runUnlockedTowers[perk.towerUnlockId] = true;
+          pushBattleLog(
+            `${towerDefinitions[perk.towerUnlockId].name} blueprint acquired`,
+            "NEW",
+            "core"
+          );
+        } else {
+          state.runPerks[perk.name] = true;
+          perk.apply(state);
+          if (perk.researchUnlockId) {
+            pushBattleLog(perk.name.replace(/^Key Lab: /, ""), "RANKED LAB", "core");
+          }
+        }
+        ui.perkModal.classList.add("hidden");
+        ui.perkModal.dataset.draftType = "";
+        queueNextWave();
+        buildTowerBar();
+        if (state.selectedPlacedTower) buildTowerInspector();
+        syncUI();
+      });
+      ui.perkChoices.appendChild(button);
+    });
+    ui.perkModal.classList.remove("hidden");
+  };
+
+  function draftPoolStats134() {
+    const generalCards = perkPool.filter(perk => !perk.rankedLabOnly);
+    const rankedLabCards = perkPool.filter(perk => perk.rankedLabOnly);
+    return {
+      total: perkPool.length,
+      general: generalCards.length,
+      rankedLab: rankedLabCards.length,
+      expandedGeneral: expandedRunCards134.length,
+      categories: Object.fromEntries(
+        [...new Set(perkPool.map(perk => perk.category))]
+          .sort()
+          .map(category => [
+            category,
+            perkPool.filter(perk => perk.category === category).length
+          ])
+      )
+    };
+  }
+
+  globalThis.__bioCoreDraft134 = {
+    version: VERSION,
+    poolStats: draftPoolStats134,
+    availableCards: () => availableDraftCards134().map(perk => ({
+      name: perk.name,
+      category: perk.category,
+      tower: perk.tower || null,
+      rankedLabOnly: Boolean(perk.rankedLabOnly),
+      researchUnlockId: perk.researchUnlockId || null
+    })),
+    chooseCards: title => chooseDraftCards134(title).map(perk => ({
+      name: perk.name,
+      category: perk.category,
+      rankedLabOnly: Boolean(perk.rankedLabOnly),
+      researchUnlockId: perk.researchUnlockId || null
+    })),
+    applyResearch: researchId => {
+      const card = rankedResearchCards134.find(
+        candidate => candidate.researchUnlockId === researchId
+      );
+      if (!card || !isRankedEndless() || !card.canOffer()) return false;
+      card.apply(state);
+      state.runPerks[card.name] = true;
+      return true;
+    },
+    hasRunResearch: researchId => Boolean(state.runDraftResearch?.[researchId]),
+    choiceLimit: draftChoiceLimit134
+  };
+})();
+
+/* === v136: first Campaign mission quick-start tutorial === */
+(() => {
+  const VERSION = 136;
+  const TUTORIAL_VERSION = 1;
+  const tutorial = {
+    active: false,
+    step: "idle",
+    startedForRun: false,
+    previousPaused: false,
+    platformBaseline: 0,
+    plasmaBaseline: 0,
+    completedByAction: false
+  };
+
+  function completedCampaignCount136() {
+    return Math.max(
+      Number(profile.completedMaps) || 0,
+      0,
+      ...Object.values(profile.completedDifficultyMaps || {}).map(value => Number(value) || 0)
+    );
+  }
+
+  function tutorialAlreadyFinished136() {
+    return Boolean(profile.tutorials?.firstCampaignTutorialComplete)
+      || completedCampaignCount136() > 0;
+  }
+
+  function tutorialEligible136() {
+    return state.screen === "game"
+      && state.runMode === "campaign"
+      && currentMap()?.id === "harbor"
+      && !state.runEnded
+      && !tutorialAlreadyFinished136();
+  }
+
+  function platformCount136() {
+    return globalThis.__bioCoreSiege124?.state?.platforms?.length || 0;
+  }
+
+  function plasmaCount136() {
+    return state.towers.filter(tower => tower.id === "plasma").length;
+  }
+
+  function tutorialOverlay136() {
+    let overlay = document.getElementById("firstRunTutorial136");
+    if (overlay) return overlay;
+    overlay = document.createElement("section");
+    overlay.id = "firstRunTutorial136";
+    overlay.className = "first-run-tutorial hidden";
+    overlay.setAttribute("aria-live", "polite");
+    overlay.innerHTML = `
+      <div class="first-run-tutorial-card" role="dialog" aria-modal="false" aria-labelledby="firstRunTutorialTitle136">
+        <div class="first-run-tutorial-topline">
+          <small id="firstRunTutorialProgress136">QUICK START</small>
+          <button type="button" data-tutorial-action="skip" aria-label="Skip tutorial">SKIP</button>
+        </div>
+        <h2 id="firstRunTutorialTitle136"></h2>
+        <p id="firstRunTutorialText136"></p>
+        <div class="first-run-tutorial-tip" id="firstRunTutorialTip136"></div>
+        <div class="first-run-tutorial-actions" id="firstRunTutorialActions136"></div>
+      </div>
+    `;
+    document.querySelector(".game-panel")?.appendChild(overlay);
+    overlay.addEventListener("click", event => {
+      const action = event.target.closest("[data-tutorial-action]")?.dataset.tutorialAction;
+      if (action === "skip") finishTutorial136(false, true);
+      if (action === "continue") setTutorialStep136("platform");
+      if (action === "start-wave") {
+        state.paused = false;
+        if (!state.runningWave) startWave();
+        if (state.runningWave) finishTutorial136(true, false);
+      }
+    });
+    return overlay;
+  }
+
+  function clearTutorialHighlight136() {
+    document.querySelectorAll(".tutorial-focus-136").forEach(element => {
+      element.classList.remove("tutorial-focus-136");
+    });
+  }
+
+  function highlightedElement136(step) {
+    if (step === "platform") return document.getElementById("platformButton");
+    if (step === "plasma") return document.querySelector('.tower-card[data-tower="plasma"]');
+    if (step === "wave") return document.getElementById("startWave");
+    return null;
+  }
+
+  function syncTutorialControls136() {
+    const lockCombatControls = tutorial.active && tutorial.step !== "wave";
+    if (ui.startWave) ui.startWave.disabled = lockCombatControls;
+    if (ui.pauseButton) ui.pauseButton.disabled = lockCombatControls;
+    if (ui.speedToggle) ui.speedToggle.disabled = lockCombatControls;
+  }
+
+  const tutorialStepCopy136 = {
+    intro: {
+      progress: "MISSION 01 - QUICK START",
+      title: "Protect the AI Core",
+      text: "Build a short defense before the first swarm. The battle stays paused while the two required construction steps are completed.",
+      tip: "You can skip this guide at any time. It appears only on the first Campaign visit.",
+      action: '<button type="button" data-tutorial-action="continue">START TRAINING</button>'
+    },
+    platform: {
+      progress: "STEP 1 OF 3",
+      title: "Build one Platform",
+      text: "Select the highlighted Platform control, then place a free Platform on the construction grid. Green cells are valid and red cells are blocked.",
+      tip: "The four marked gate sockets form a complete wall, but one Platform is enough to continue this lesson.",
+      action: '<span class="tutorial-waiting">WAITING FOR PLATFORM</span>'
+    },
+    plasma: {
+      progress: "STEP 2 OF 3",
+      title: "Install a Plasma Cannon",
+      text: "Select the highlighted Plasma Cannon in Select Tower, then place it on the Platform socket.",
+      tip: "Plasma is the starting all-purpose tower. Towers can be upgraded after placement.",
+      action: '<span class="tutorial-waiting">WAITING FOR PLASMA TOWER</span>'
+    },
+    wave: {
+      progress: "STEP 3 OF 3",
+      title: "Begin the first wave",
+      text: "Press the highlighted Wave control. Defeated enemies provide Biomass. A Bio Refinery converts Biomass into Materials for more construction.",
+      tip: "Space pauses or resumes. F switches between 1x and 2x speed. Later waves start automatically after each draft.",
+      action: '<button type="button" data-tutorial-action="start-wave">BEGIN WAVE</button>'
+    }
+  };
+
+  function setTutorialStep136(step) {
+    if (!tutorial.active) return;
+    tutorial.step = step;
+    if (step === "wave") state.paused = false;
+    else state.paused = true;
+    const overlay = tutorialOverlay136();
+    const card = overlay.querySelector(".first-run-tutorial-card");
+    const copy = tutorialStepCopy136[step];
+    if (!copy) return;
+    overlay.classList.toggle("tutorial-intro", step === "intro");
+    card.dataset.step = step;
+    overlay.querySelector("#firstRunTutorialProgress136").textContent = copy.progress;
+    overlay.querySelector("#firstRunTutorialTitle136").textContent = copy.title;
+    overlay.querySelector("#firstRunTutorialText136").textContent = copy.text;
+    overlay.querySelector("#firstRunTutorialTip136").textContent = copy.tip;
+    overlay.querySelector("#firstRunTutorialActions136").innerHTML = copy.action;
+    clearTutorialHighlight136();
+    highlightedElement136(step)?.classList.add("tutorial-focus-136");
+    syncUI();
+    syncTutorialControls136();
+  }
+
+  function beginTutorial136(force = false) {
+    if (tutorial.active || (!force && !tutorialEligible136())) return false;
+    tutorial.active = true;
+    tutorial.startedForRun = true;
+    tutorial.previousPaused = state.paused;
+    tutorial.platformBaseline = platformCount136();
+    tutorial.plasmaBaseline = plasmaCount136();
+    tutorial.completedByAction = false;
+    state.paused = true;
+    state.autoStartTimer = 0;
+    const overlay = tutorialOverlay136();
+    overlay.classList.remove("hidden");
+    setTutorialStep136("intro");
+    return true;
+  }
+
+  function finishTutorial136(completedByAction = false, skipped = false) {
+    if (!tutorial.active) return false;
+    tutorial.active = false;
+    tutorial.step = "complete";
+    tutorial.completedByAction = completedByAction;
+    profile.tutorials = {
+      ...(profile.tutorials || {}),
+      firstCampaignTutorialComplete: true,
+      firstCampaignTutorialSkipped: Boolean(skipped),
+      firstCampaignTutorialVersion: TUTORIAL_VERSION
+    };
+    saveProfile();
+    state.paused = false;
+    document.getElementById("firstRunTutorial136")?.classList.add("hidden");
+    clearTutorialHighlight136();
+    if (completedByAction && typeof pushBattleLog === "function") {
+      pushBattleLog("Quick-start training complete", "DEFENSE ONLINE", "core");
+    }
+    syncUI();
+    syncTutorialControls136();
+    return true;
+  }
+
+  function cancelTutorialForScreen136() {
+    if (!tutorial.active) return;
+    tutorial.active = false;
+    tutorial.step = "idle";
+    tutorial.startedForRun = false;
+    state.paused = tutorial.previousPaused;
+    document.getElementById("firstRunTutorial136")?.classList.add("hidden");
+    clearTutorialHighlight136();
+    syncTutorialControls136();
+  }
+
+  function monitorTutorial136() {
+    if (tutorial.active && state.screen !== "game") {
+      cancelTutorialForScreen136();
+    }
+    if (!tutorial.active && tutorialEligible136() && !tutorial.startedForRun) {
+      beginTutorial136(false);
+    }
+    if (tutorial.active) {
+      if (tutorial.step === "platform" && platformCount136() > tutorial.platformBaseline) {
+        setTutorialStep136("plasma");
+      } else if (tutorial.step === "plasma" && plasmaCount136() > tutorial.plasmaBaseline) {
+        setTutorialStep136("wave");
+      } else if (tutorial.step === "wave" && state.runningWave) {
+        finishTutorial136(true, false);
+      } else {
+        const target = highlightedElement136(tutorial.step);
+        if (target && !target.classList.contains("tutorial-focus-136")) {
+          clearTutorialHighlight136();
+          target.classList.add("tutorial-focus-136");
+        }
+      }
+    }
+    requestAnimationFrame(monitorTutorial136);
+  }
+
+  window.addEventListener("keydown", event => {
+    if (tutorial.active && tutorial.step !== "wave" && event.code === "Space") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
+
+  window.addEventListener("load", () => {
+    requestAnimationFrame(monitorTutorial136);
+  }, { once: true });
+
+  globalThis.__bioCoreTutorial136 = {
+    version: VERSION,
+    start: () => beginTutorial136(true),
+    setStep: step => setTutorialStep136(step),
+    finish: () => finishTutorial136(true, false),
+    skip: () => finishTutorial136(false, true),
+    snapshot: () => ({
+      ...tutorial,
+      eligible: tutorialEligible136(),
+      platformCount: platformCount136(),
+      plasmaCount: plasmaCount136(),
+      profileComplete: Boolean(profile.tutorials?.firstCampaignTutorialComplete),
+      profileSkipped: Boolean(profile.tutorials?.firstCampaignTutorialSkipped)
+    })
   };
 })();

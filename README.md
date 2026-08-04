@@ -1,35 +1,21 @@
-# BioCore Defense - iPhone / PWA build
+# BioCore Defense v148
 
-## Installation on iPhone
+[Play BioCore Defense](https://colormehappy.github.io/Beta-BioCore/)
 
-1. Upload the entire folder to an HTTPS website, for example GitHub Pages, Netlify or Cloudflare Pages.
-2. Open `index.html` in Safari on iPhone.
-3. Tap Share.
-4. Choose Add to Home Screen.
-5. Launch BioCore from the new icon.
-6. Rotate the iPhone to landscape mode.
+Browser tower defense game for Windows, macOS, iPhone, iPad and Android. The game runs directly in Chrome, Edge or Safari and can be installed from Safari with `Share` > `Add to Home Screen`.
 
-The game cannot install as a PWA when opened directly from a ZIP or through a `file://` address. PWA installation and offline caching require HTTPS.
+## v148 changes
 
-## Included PWA features
+- First Novice wave reduced from 120 enemies to 24.
+- First three Novice missions now use a gradual enemy-count curve.
+- Enemy HP is unchanged.
+- Veteran, Apocalypse, Survival and mission four onward are unchanged.
+- Added PWA installation and offline restart.
+- Preserved Technology Core rewards, research-locked Plasma Wall and Bombardment, optimized Broken Metro and Ground Zero corner attacks.
 
-- iPhone Home Screen icon.
-- Fullscreen standalone mode.
-- Landscape orientation prompt.
-- iPhone safe-area support.
-- Touch-first canvas interaction.
-- Offline application shell through Service Worker.
-- Local progress storage through browser localStorage.
-- Install guide inside the main menu.
+## Local launch
 
-## Files required on the server
+Download the repository as ZIP, extract it completely and open `index.html`. Keep the `audio` directory and all JavaScript and CSS files beside `index.html`.
 
-Do not remove:
+The Russian launch guide is available in [README_RU_v148.md](README_RU_v148.md).
 
-- `index.html`
-- `styles.css`
-- `script.js`
-- `pwa.js`
-- `service-worker.js`
-- `manifest.webmanifest`
-- the entire `icons` folder

@@ -1,0 +1,5 @@
+BioCore Defense v139 audio
+
+All music, ambience and sound effects in this package were generated specifically for BioCore Defense.
+No third party recordings, samples, melodies or copyrighted game assets are included.
+The project owner may use, edit and distribute these files as part of BioCore Defense.

@@ -4,25 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#020914">
-  <meta name="color-scheme" content="dark">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="BioCore">
-  <meta name="application-name" content="BioCore Defense">
-  <meta name="format-detection" content="telephone=no">
-  <meta name="description" content="BioCore Defense - tactical sci-fi tower defense for iPhone and desktop.">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-  <link rel="apple-touch-startup-image" href="icons/splash-2796x1290.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="icons/splash-2556x1179.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="icons/splash-2532x1170.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="icons/splash-2436x1125.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="icons/splash-2208x1242.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="icons/splash-1334x750.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <title>BioCore Defense</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta name="apple-mobile-web-app-title" content="BioCore Defense">
+  <meta name="description" content="BioCore Defense, a dark sci-fi tower defense game playable on desktop and mobile.">
+  <title>BioCore Defense v148</title>
+  <link rel="manifest" href="manifest.webmanifest?v=148">
+  <link rel="icon" href="icons/biocore-icon.svg?v=148" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/biocore-touch-180.png?v=148">
+  <link rel="stylesheet" href="styles.css?v=148">
+  <link rel="stylesheet" href="v140.css?v=148">
 </head>
 <body>
   <main class="shell">
@@ -81,7 +73,7 @@
           <button id="pauseButton" class="hud-icon-button" aria-label="Pause or resume"><span class="pause-glyph">Ⅱ</span></button>
           <button id="speedToggle" class="hud-icon-button" aria-pressed="false" aria-label="Speed toggle">1x</button>
           <button id="startWave" class="hud-icon-button accent" aria-label="Start wave"><span class="play-glyph">▶</span></button>
-          <button id="baseButton" class="hud-icon-button" aria-label="Return to base"><span class="gear-glyph">⚙</span></button>
+          <button id="baseButton" class="hud-icon-button" aria-label="Menu" title="Menu"><span class="gear-glyph">⚙</span></button>
         </section>
 
         <aside class="tower-inspector" id="towerInspector"></aside>
@@ -127,16 +119,29 @@
         </aside>
       </div>
       <div class="main-menu" id="mainMenu">
+        <button id="achievementsButton" class="menu-achievements-button" type="button" aria-label="Open achievements">
+          <span class="menu-achievements-icon" aria-hidden="true">◆</span>
+          <span class="menu-achievements-copy"><small>PLAYER RECORDS</small><b>Achievements</b></span>
+          <strong id="achievementMenuCount">0 / 30</strong>
+        </button>
         <div class="menu-copy">
           <span>BioCore Defense</span>
           <h1>Last AI Reactor</h1>
           <p>You are the last autonomous AI reactor. Print towers, harvest biomass, extract Technology Cores from bosses and evolve in the Research Laboratory.</p>
-          <div class="mode-list" id="modeList"></div>
-          <div class="difficulty-list" id="difficultyList"></div>
+          <div class="menu-selector-grid">
+            <section class="menu-selector-column mode-selector-column">
+              <div class="menu-selector-heading"><small>01</small><b>Game Mode</b></div>
+              <div class="mode-list" id="modeList"></div>
+            </section>
+            <section class="menu-selector-column difficulty-selector-column">
+              <div class="menu-selector-heading"><small>02</small><b id="difficultyColumnTitle">Difficulty</b></div>
+              <div class="difficulty-list" id="difficultyList"></div>
+            </section>
+          </div>
           <div class="menu-actions">
             <button id="playButton">Play</button>
             <button id="arsenalButton">Research Lab</button>
-            <button id="installPwaButton" class="install-pwa-button" type="button">Install App</button>
+            <button id="optionsButton" type="button">Options</button>
           </div>
         </div>
         <div class="menu-card">
@@ -145,20 +150,49 @@
           <span id="selectedMapReward">Reward: Plasma Alternator Technology Cores</span>
         </div>
       </div>
+      <div class="achievements-screen hidden" id="achievementsScreen" aria-hidden="true">
+        <div class="achievements-shell" role="dialog" aria-modal="true" aria-labelledby="achievementsTitle">
+          <header class="achievements-header">
+            <div>
+              <span>AI CORE RECORDS</span>
+              <h1 id="achievementsTitle">Achievements</h1>
+              <p>Campaign milestones, combat records and survival feats. Every achievement has a stable Steam ID.</p>
+            </div>
+            <button id="achievementsBackButton" type="button">Back</button>
+          </header>
+          <section class="achievements-summary">
+            <div class="achievement-summary-ring" id="achievementSummaryRing"><strong>0</strong><span>of 30</span></div>
+            <div class="achievement-summary-copy">
+              <small>CORE COMPLETION</small>
+              <b id="achievementSummaryText">0% synchronized</b>
+              <div class="achievement-summary-track"><i id="achievementSummaryFill"></i></div>
+            </div>
+            <nav class="achievement-filters" id="achievementFilters" aria-label="Achievement filters">
+              <button type="button" class="active" data-achievement-filter="all">All</button>
+              <button type="button" data-achievement-filter="in-progress">In Progress</button>
+              <button type="button" data-achievement-filter="unlocked">Unlocked</button>
+            </nav>
+          </section>
+          <div class="achievement-grid" id="achievementGrid"></div>
+        </div>
+      </div>
+      <div class="achievement-toast-stack" id="achievementToastStack" aria-live="polite"></div>
       <div class="campaign-screen hidden" id="campaignScreen">
         <div class="campaign-header">
           <div>
             <span>Planet Campaign</span>
-            <h1 id="campaignTitle">Survivor Campaign</h1>
+            <h1 id="campaignTitle">Novice Campaign</h1>
           </div>
           <div class="campaign-actions">
             <button id="campaignArsenalButton">Research Lab</button>
+            <button id="campaignOptionsButton" type="button">Options</button>
             <button id="campaignBackButton">Menu</button>
           </div>
         </div>
         <div class="campaign-layout">
           <div class="campaign-map" id="campaignMap"></div>
-          <div class="campaign-briefing">
+          <div class="campaign-briefing" id="campaignBriefing">
+            <button class="campaign-briefing-close" id="campaignBriefingClose" type="button" aria-label="Close mission briefing">×</button>
             <b id="campaignKicker">Defense Point</b>
             <strong id="campaignMapName">Old Harbor Loop</strong>
             <span id="campaignMapText">Choose a defense point.</span>
@@ -200,36 +234,27 @@
           <p id="resultText">You stabilized the route.</p>
           <div class="menu-actions">
             <button id="resultMenuButton">Menu</button>
+            <button id="resultOptionsButton" type="button">Options</button>
             <button id="resultReplayButton">Replay</button>
           </div>
         </div>
       </div>
-      <div id="orientationGate" class="orientation-gate" aria-live="polite">
-        <div class="orientation-device" aria-hidden="true"><i></i></div>
-        <strong>Rotate iPhone</strong>
-        <span>BioCore Defense is designed for landscape mode.</span>
-      </div>
-
-      <div id="installGuide" class="install-guide hidden" role="dialog" aria-modal="true" aria-labelledby="installGuideTitle">
-        <div class="install-guide-card">
-          <button id="closeInstallGuide" class="install-guide-close" type="button" aria-label="Close">×</button>
-          <img src="icons/apple-touch-icon.png" alt="BioCore Defense icon">
-          <span>iPhone installation</span>
-          <h2 id="installGuideTitle">Add BioCore to Home Screen</h2>
-          <ol>
-            <li>Open this page in Safari.</li>
-            <li>Tap the Share button.</li>
-            <li>Choose Add to Home Screen.</li>
-            <li>Launch BioCore from the new icon and rotate your iPhone.</li>
-          </ol>
-          <button id="installGuideDone" type="button">Understood</button>
-        </div>
-      </div>
-
-      <div id="offlineToast" class="offline-toast" aria-live="polite">Offline mode active</div>
     </section>
   </main>
-  <script src="pwa.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=148"></script>
+  <script src="ground-zero-v103.js?v=148"></script>
+  <script src="horde-v110.js?v=148"></script>
+  <script src="siege-v124.js?v=148"></script>
+  <script src="research-v133.js?v=148"></script>
+  <script src="balance-v129.js?v=148"></script>
+  <script src="audio-v139.js?v=148"></script>
+  <script src="options-v139.js?v=148"></script>
+  <script src="v140.js?v=148"></script>
+  <script src="siege-scale-v144.js?v=148"></script>
+  <script src="metro-combat-v146.js?v=148"></script>
+  <script src="tactical-v146.js?v=148"></script>
+  <script src="opening-balance-v148.js?v=148"></script>
+  <script src="campaign-rewards-v147.js?v=148"></script>
+  <script src="mobile-bootstrap.js?v=148"></script>
 </body>
 </html>
