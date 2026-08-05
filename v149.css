@@ -1,0 +1,584 @@
+/* BioCore Defense v149 mobile layout and progression states */
+
+.campaign-node.locked,
+.endless-map-card.locked {
+  cursor: not-allowed !important;
+  filter: grayscale(0.75) saturate(0.4) !important;
+  opacity: 0.42 !important;
+}
+
+.campaign-node.locked > i {
+  border-color: rgba(143, 157, 170, 0.52) !important;
+  background: rgba(30, 38, 46, 0.94) !important;
+  box-shadow: none !important;
+}
+
+.endless-map-card.locked:hover {
+  transform: none !important;
+}
+
+@media (max-width: 980px), (max-height: 600px) {
+  html.mobile-app body {
+    display: grid !important;
+    width: 100vw !important;
+    height: var(--biocore-app-height, 100dvh) !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    place-items: center !important;
+  }
+
+  html.mobile-app .shell {
+    width: min(100vw, calc(var(--biocore-app-height, 100dvh) * 16 / 9)) !important;
+    height: min(var(--biocore-app-height, 100dvh), calc(100vw * 9 / 16)) !important;
+    min-height: 0 !important;
+  }
+
+  html.mobile-app .game-panel {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    aspect-ratio: 16 / 9 !important;
+  }
+
+  html.mobile-app .main-menu,
+  html.mobile-app .main-menu.survival-map-menu {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.1fr) minmax(235px, 0.9fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: max(48px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(7px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important;
+    overflow: hidden !important;
+  }
+
+  html.mobile-app .main-menu.hidden,
+  html.mobile-app .main-menu.survival-map-menu.hidden {
+    display: none !important;
+  }
+
+  html.mobile-app .main-menu .menu-copy,
+  html.mobile-app .main-menu.survival-map-menu .menu-copy {
+    display: grid !important;
+    grid-template-rows: auto minmax(0, 1fr) auto !important;
+    align-self: stretch !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    overflow: hidden !important;
+  }
+
+  html.mobile-app .main-menu .menu-copy > span,
+  html.mobile-app .main-menu .menu-copy > p {
+    display: none !important;
+  }
+
+  html.mobile-app .main-menu .menu-copy h1 {
+    margin: 0 0 5px !important;
+    font-size: clamp(20px, 4.2vh, 28px) !important;
+    line-height: 1 !important;
+  }
+
+  html.mobile-app .menu-selector-grid {
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 0 6px !important;
+    gap: 5px !important;
+    overflow: hidden !important;
+  }
+
+  html.mobile-app .menu-selector-column {
+    min-height: 0 !important;
+    padding: 4px !important;
+  }
+
+  html.mobile-app .menu-selector-grid .mode-list,
+  html.mobile-app .menu-selector-grid .difficulty-list,
+  html.mobile-app .menu-selector-grid .difficulty-list.endless-variants {
+    min-height: 0 !important;
+    gap: 4px !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+  }
+
+  html.mobile-app .menu-selector-grid .mode-card,
+  html.mobile-app .menu-selector-grid .difficulty-card {
+    min-height: 44px !important;
+    padding: 6px 8px 5px !important;
+  }
+
+  html.mobile-app .menu-selector-grid .mode-card b,
+  html.mobile-app .menu-selector-grid .difficulty-card b {
+    font-size: 8px !important;
+  }
+
+  html.mobile-app .menu-selector-grid .mode-card span,
+  html.mobile-app .menu-selector-grid .difficulty-card span {
+    font-size: 6px !important;
+    line-height: 1.2 !important;
+  }
+
+  html.mobile-app .main-menu .menu-actions {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    position: relative !important;
+    z-index: 20 !important;
+  }
+
+  html.mobile-app .main-menu .menu-actions button {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    height: 44px !important;
+    padding: 0 5px !important;
+    font-size: 7.5px !important;
+    line-height: 1.05 !important;
+    white-space: normal !important;
+  }
+
+  html.mobile-app #playButton {
+    border-color: rgba(134, 246, 199, 0.82) !important;
+    box-shadow: 0 0 15px rgba(90, 221, 165, 0.2) !important;
+  }
+
+  html.mobile-app .main-menu .menu-card,
+  html.mobile-app .main-menu.survival-map-menu .menu-card {
+    align-self: stretch !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 10px !important;
+    overflow: hidden !important;
+  }
+
+  html.mobile-app .main-menu:not(.survival-map-menu) .menu-card strong {
+    margin: 6px 0 8px !important;
+    font-size: 18px !important;
+  }
+
+  html.mobile-app .menu-achievements-button {
+    top: max(4px, env(safe-area-inset-top)) !important;
+    right: max(6px, env(safe-area-inset-right)) !important;
+    min-height: 42px !important;
+    height: 42px !important;
+  }
+
+  html.mobile-app .main-menu.survival-map-menu .survival-map-selector {
+    display: grid !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+
+  html.mobile-app .survival-map-selector-head {
+    padding: 8px 10px 7px !important;
+  }
+
+  html.mobile-app .survival-map-selector-head span {
+    font-size: 7px !important;
+  }
+
+  html.mobile-app .survival-map-selector-head b {
+    margin-top: 2px !important;
+    font-size: 15px !important;
+  }
+
+  html.mobile-app .survival-map-selector-head p,
+  html.mobile-app .survival-map-briefing {
+    display: none !important;
+  }
+
+  html.mobile-app .survival-map-selector .endless-map-list {
+    grid-template-columns: 1fr !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 6px !important;
+    gap: 5px !important;
+    overflow-y: auto !important;
+  }
+
+  html.mobile-app .survival-map-selector .endless-map-card {
+    grid-template-columns: 32px minmax(0, 1fr) auto !important;
+    min-height: 54px !important;
+    padding: 5px 7px !important;
+    gap: 7px !important;
+  }
+
+  html.mobile-app .endless-map-card-glyph {
+    width: 30px !important;
+    height: 30px !important;
+    font-size: 14px !important;
+  }
+
+  html.mobile-app .campaign-screen {
+    padding: max(5px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)) !important;
+  }
+
+  html.mobile-app .campaign-header {
+    align-items: center !important;
+    height: 42px !important;
+    margin: 0 0 4px !important;
+  }
+
+  html.mobile-app .campaign-header > div:first-child span {
+    margin: 0 !important;
+    font-size: 8px !important;
+  }
+
+  html.mobile-app .campaign-actions {
+    gap: 4px !important;
+  }
+
+  html.mobile-app .campaign-actions button {
+    min-width: 0 !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 0 8px !important;
+    font-size: 7px !important;
+  }
+
+  html.mobile-app .campaign-layout {
+    height: calc(100% - 46px) !important;
+    min-height: 0 !important;
+  }
+
+  html.mobile-app .campaign-map {
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+
+  html.mobile-app .campaign-briefing {
+    top: 4px !important;
+    right: 4px !important;
+    bottom: 4px !important;
+    width: min(320px, 46%) !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 10px !important;
+  }
+
+  html.mobile-app .campaign-briefing > #campaignMapName {
+    margin: 3px 30px 5px 0 !important;
+    font-size: 16px !important;
+  }
+
+  html.mobile-app #campaignMapText {
+    margin-bottom: 6px !important;
+  }
+
+  html.mobile-app #campaignMapText > span {
+    margin-bottom: 4px !important;
+    font-size: 8px !important;
+    line-height: 1.18 !important;
+  }
+
+  html.mobile-app #campaignStartButton {
+    min-height: 44px !important;
+    height: 44px !important;
+    font-size: 10px !important;
+  }
+
+  html.mobile-app .campaign-briefing-close {
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+
+  html.mobile-app .campaign-node {
+    width: 96px !important;
+    min-width: 96px !important;
+    min-height: 76px !important;
+    padding: 5px !important;
+  }
+
+  html.mobile-app .campaign-node b {
+    font-size: 8px !important;
+  }
+
+  html.mobile-app .campaign-node span {
+    font-size: 6px !important;
+  }
+
+  html.mobile-app .arsenal-screen {
+    padding: max(5px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)) !important;
+  }
+
+  html.mobile-app .arsenal-screen .arsenal-header {
+    height: 40px !important;
+    margin-bottom: 3px !important;
+  }
+
+  html.mobile-app .arsenal-screen .arsenal-header span {
+    display: none !important;
+  }
+
+  html.mobile-app .arsenal-screen .arsenal-header h1 {
+    font-size: 20px !important;
+  }
+
+  html.mobile-app .arsenal-screen .arsenal-header button {
+    min-height: 38px !important;
+  }
+
+  html.mobile-app .research-v127-tree,
+  html.mobile-app .arsenal-grid {
+    height: calc(100% - 43px) !important;
+    min-height: 0 !important;
+  }
+
+  html.mobile-app .research-branch-nav {
+    display: grid !important;
+    grid-auto-flow: column !important;
+    grid-auto-columns: minmax(82px, 1fr) !important;
+    gap: 4px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+
+  html.mobile-app .research-branch-nav button {
+    min-height: 38px !important;
+    padding: 0 7px !important;
+    font-size: 7px !important;
+  }
+
+  html.mobile-app .game-hud .upcoming-card {
+    display: none !important;
+  }
+
+  html.mobile-app .game-hud .status-card {
+    left: 1% !important;
+    top: 1.5% !important;
+    width: 18.5% !important;
+    height: 12.5% !important;
+    padding: 5px 6px !important;
+  }
+
+  html.mobile-app .game-hud .resources-card {
+    left: 20.2% !important;
+    top: 1.5% !important;
+    width: 18% !important;
+    height: 12.5% !important;
+    padding: 5px 6px !important;
+  }
+
+  html.mobile-app .game-hud .wave-card {
+    left: 47% !important;
+    top: 1.5% !important;
+    width: 13% !important;
+    height: 12.5% !important;
+    padding: 2px !important;
+  }
+
+  html.mobile-app .wave-box {
+    gap: 1px !important;
+  }
+
+  html.mobile-app .wave-box > span,
+  html.mobile-app .status-title,
+  html.mobile-app .resources-title {
+    font-size: 6px !important;
+  }
+
+  html.mobile-app .wave-card .wave-value strong {
+    font-size: 20px !important;
+  }
+
+  html.mobile-app .wave-card .wave-value em {
+    font-size: 10px !important;
+  }
+
+  html.mobile-app .game-hud .control-cluster {
+    top: max(4px, env(safe-area-inset-top)) !important;
+    right: max(4px, env(safe-area-inset-right)) !important;
+    width: 178px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    padding: 2px !important;
+    gap: 2px !important;
+    z-index: 80 !important;
+    clip-path: none !important;
+  }
+
+  html.mobile-app .control-cluster .hud-icon-button {
+    min-width: 42px !important;
+    min-height: 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    padding: 0 !important;
+    clip-path: none !important;
+    font-size: 14px !important;
+  }
+
+  html.mobile-app #startWave {
+    border-width: 2px !important;
+    box-shadow: 0 0 16px rgba(255, 184, 0, 0.62) !important;
+  }
+
+  html.mobile-app .game-hud .build-dock {
+    left: max(4px, env(safe-area-inset-left)) !important;
+    right: auto !important;
+    bottom: max(4px, env(safe-area-inset-bottom)) !important;
+    transform: none !important;
+    width: 64% !important;
+    height: 94px !important;
+    min-height: 94px !important;
+    padding: 22px 5px 5px !important;
+  }
+
+  html.mobile-app .game-hud .build-dock .dock-topline {
+    height: 22px !important;
+    min-height: 22px !important;
+  }
+
+  html.mobile-app .game-hud .build-dock .build-dock-title {
+    top: 0 !important;
+    width: auto !important;
+    min-width: 100px !important;
+    padding: 4px 10px !important;
+    font-size: 7px !important;
+  }
+
+  html.mobile-app .game-hud .build-dock .dock-delete-button {
+    top: 1px !important;
+    right: 2px !important;
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  html.mobile-app .game-hud .build-dock .towerbar {
+    height: 65px !important;
+    min-height: 65px !important;
+    grid-auto-columns: 72px !important;
+    gap: 4px !important;
+  }
+
+  html.mobile-app .game-hud .build-dock .tower-card {
+    width: 72px !important;
+    min-width: 72px !important;
+    height: 63px !important;
+    min-height: 63px !important;
+    grid-template-columns: 30px minmax(0, 1fr) !important;
+    grid-template-rows: 1fr !important;
+    padding: 3px !important;
+  }
+
+  html.mobile-app .game-hud .build-dock .tower-card .tower-icon {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  html.mobile-app .game-hud #abilityPanel {
+    left: auto !important;
+    right: max(4px, env(safe-area-inset-right)) !important;
+    bottom: max(4px, env(safe-area-inset-bottom)) !important;
+    width: 34% !important;
+    height: 94px !important;
+    min-height: 94px !important;
+    padding: 3px !important;
+  }
+
+  html.mobile-app #abilityPanel.tactical-ability-panel-v146 .tactical-ability-grid-v146 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+    gap: 3px !important;
+  }
+
+  html.mobile-app #abilityPanel.tactical-ability-panel-v146 .tactical-ability-grid-v146[data-visible-abilities="2"] {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  html.mobile-app #abilityPanel.tactical-ability-panel-v146 .tactical-ability-grid-v146[data-visible-abilities="3"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  html.mobile-app #abilityPanel.tactical-ability-panel-v146 .ability-hud-button {
+    min-height: 40px !important;
+    padding: 2px 4px !important;
+  }
+
+  html.mobile-app #abilityPanel.tactical-ability-panel-v146 .ability-hud-button span {
+    display: block !important;
+    font-size: 7px !important;
+  }
+
+  html.mobile-app .game-hud .tower-inspector,
+  html.mobile-app .game-hud .tower-inspector.evolution-open {
+    left: max(4px, env(safe-area-inset-left)) !important;
+    bottom: calc(max(4px, env(safe-area-inset-bottom)) + 99px) !important;
+    width: min(285px, 44%) !important;
+    height: 142px !important;
+    max-height: 142px !important;
+    padding: 6px !important;
+    overflow-y: auto !important;
+    z-index: 70 !important;
+  }
+
+  html.mobile-app .game-hud .tower-inspector .inspector-icon {
+    min-width: 42px !important;
+    width: 42px !important;
+  }
+
+  html.mobile-app .game-hud .tower-inspector .inspector-name {
+    font-size: 9px !important;
+  }
+
+  html.mobile-app .game-hud .tower-inspector .compact-grid {
+    margin-bottom: 3px !important;
+  }
+
+  html.mobile-app .game-hud .core-card {
+    top: 56px !important;
+    right: max(4px, env(safe-area-inset-right)) !important;
+    bottom: auto !important;
+    width: 92px !important;
+    height: 58px !important;
+    padding: 4px !important;
+  }
+
+  html.mobile-app .refinery-hud-button {
+    right: max(7px, env(safe-area-inset-right)) !important;
+    bottom: 103px !important;
+    width: 64px !important;
+    height: 72px !important;
+    transform: scale(0.8) !important;
+    transform-origin: bottom right !important;
+  }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  html.mobile-app .shell,
+  html.mobile-app .game-panel {
+    width: 100vw !important;
+    height: var(--biocore-app-height, 100dvh) !important;
+    aspect-ratio: auto !important;
+  }
+
+  html.mobile-app .main-menu,
+  html.mobile-app .main-menu.survival-map-menu {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
+    padding-top: 52px !important;
+    overflow-y: auto !important;
+  }
+
+  html.mobile-app .main-menu .menu-card,
+  html.mobile-app .main-menu.survival-map-menu .menu-card {
+    min-height: 250px !important;
+    height: 38vh !important;
+  }
+
+  html.mobile-app .campaign-briefing {
+    top: auto !important;
+    left: 5px !important;
+    right: 5px !important;
+    bottom: 5px !important;
+    width: auto !important;
+    height: 48% !important;
+  }
+}

@@ -7172,6 +7172,17 @@
     siege.energyAbilityPenaltyTime += gameDt;
   }
 
+  function openingPlatformProtectionActive149() {
+    if (state.runMode !== "campaign" || state.selectedDifficultyId !== "survivor") return false;
+    const mapIndex = mapDefinitions.findIndex(map => map.id === currentMap()?.id);
+    const completedCount = Math.max(
+      Number(profile.completedMaps) || 0,
+      0,
+      ...Object.values(profile.completedDifficultyMaps || {}).map(value => Number(value) || 0)
+    );
+    return mapIndex >= 0 && mapIndex < 3 && completedCount < 3;
+  }
+
   function updatePlatformPressure(dt) {
     const platformLookup = siege.platformLookup;
     platformLookup.clear();
@@ -7255,7 +7266,23 @@
       if (platform.lastHealthBand !== tenth) {
         platform.lastHealthBand = tenth;
       }
-      if (platform.hp <= 0) toDestroy.push(platform);
+      if (platform.hp <= 0) {
+        const hostedTower = state.towers.find(tower => tower.siegePlatformId === platform.id);
+        if (hostedTower && openingPlatformProtectionActive149()) {
+          platform.hp = 1;
+          platform.pressureDps = 0;
+          platform.openingEmergencyBrace149 = true;
+          if (!platform.openingEmergencyBraceLogged149) {
+            platform.openingEmergencyBraceLogged149 = true;
+            pushBattleLog("Emergency platform bracing", "TOWER SAVED", "core");
+          }
+        } else {
+          toDestroy.push(platform);
+        }
+      } else if (platform.openingEmergencyBrace149 && damagePerSecond <= 0) {
+        platform.hp = Math.min(platform.maxHp * 0.3, platform.hp + platform.maxHp * 0.06 * dt);
+        if (platform.hp >= platform.maxHp * 0.3) platform.openingEmergencyBrace149 = false;
+      }
     });
     toDestroy.forEach(destroyPlatform);
   }
@@ -9198,8 +9225,22 @@
       const platform = platformById(id);
       if (!platform) return false;
       platform.hp = Math.max(0, platform.hp - Math.max(0, Number(damage) || 0));
-      if (platform.hp <= 0) destroyPlatform(platform);
-      else markNavigationDirty();
+      if (platform.hp <= 0) {
+        const hostedTower = state.towers.find(tower => tower.siegePlatformId === platform.id);
+        if (hostedTower && openingPlatformProtectionActive149()) {
+          platform.hp = 1;
+          platform.openingEmergencyBrace149 = true;
+          if (!platform.openingEmergencyBraceLogged149) {
+            platform.openingEmergencyBraceLogged149 = true;
+            pushBattleLog("Emergency platform bracing", "TOWER SAVED", "core");
+          }
+          markNavigationDirty();
+        } else {
+          destroyPlatform(platform);
+        }
+      } else {
+        markNavigationDirty();
+      }
       return true;
     },
     damageSpecialSite: (id, hits = 1) => {

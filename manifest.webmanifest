@@ -1,29 +1,26 @@
 {
-  "id": "./",
   "name": "BioCore Defense",
   "short_name": "BioCore",
-  "description": "Dark sci-fi tower defense with living enemy hordes.",
-  "lang": "ru",
-  "start_url": "./",
+  "description": "Offline tower defense campaign and survival game.",
+  "id": "./index.html",
+  "start_url": "./index.html",
   "scope": "./",
-  "display": "fullscreen",
-  "display_override": ["fullscreen", "standalone"],
+  "display": "standalone",
   "orientation": "landscape",
   "background_color": "#020914",
   "theme_color": "#020914",
   "icons": [
     {
-      "src": "icons/biocore-icon-192.png",
+      "src": "icons/biocore-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icons/biocore-icon-512.png",
+      "src": "icons/biocore-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     }
   ]
 }
-

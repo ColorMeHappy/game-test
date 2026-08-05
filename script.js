@@ -757,7 +757,7 @@ const arsenalDefinitions = [
 
   { id: "teslaChargeSpeed", name: "Fast Induction", branch: "Tesla", type: "Tesla Charge", cost: 8, x: 74, y: 12, parents: ["teslaRelay"], text: "Tesla initial charge time -12%." },
   { id: "teslaDensity", name: "Dense Arc Logic", branch: "Tesla", type: "Tesla Synergy", cost: 10, x: 95, y: 25, parents: ["teslaChain"], unlockAt: 2, text: "Tesla discharge damage +10% while chaining through at least three enemies." },
-  { id: "teslaInsulation", name: "Thermal Insulation", branch: "Tesla", type: "Tesla Cooling", cost: 11, x: 95, y: 37, parents: ["teslaCooling"], unlockAt: 3, text: "Tesla overheat cooldown is reduced from 1.6 to 1.4 seconds." },
+  { id: "teslaInsulation", name: "Thermal Insulation", branch: "Tesla", type: "Tesla Heat Capacity", cost: 11, x: 95, y: 37, parents: ["teslaCooling"], unlockAt: 3, text: "Reduces heat buildup by 20%, extending continuous fire from 3.0 to 3.75 seconds before overheat." },
 
   { id: "cannonReload", name: "Hydraulic Loader", branch: "Cannon", type: "Cannon Reload", cost: 8, x: 74, y: 90, parents: ["cannonFoundry"], text: "Cannon reload time -10%." },
   { id: "cannonRange", name: "Ballistic Computer", branch: "Cannon", type: "Cannon Range", cost: 8, x: 87, y: 70, parents: ["cannonBlast"], text: "Cannon range +8%." },
@@ -1195,11 +1195,8 @@ const evolutionResearchBlueprints = {
 };
 
 function isEvolutionUnlockedByResearch(towerId, evolutionId) {
-  if (isRankedEndless()) {
-    return true;
-  }
   const researchId = evolutionResearchBlueprints[towerId]?.[evolutionId];
-  return researchId ? hasResearchBlueprint(researchId) : true;
+  return researchId ? hasUpgrade(researchId) : false;
 }
 
 function isTowerUnlockedByArsenal(definition) {
@@ -2380,8 +2377,8 @@ function updateTowers(dt) {
     if (definition.effect === "chain") {
       const disruptionFactor = disruptedBySpitter ? 0.6 : 1;
       const fireInterval = fireIntervalForTower(definition, tower);
-      const maxArcDuration = 3;
-      const permanentCooling = hasUpgrade("teslaInsulation") ? 0.7 : hasUpgrade("teslaCooling") ? 0.8 : 1;
+      const maxArcDuration = hasUpgrade("teslaInsulation") ? 3.75 : 3;
+      const permanentCooling = hasUpgrade("teslaCooling") ? 0.8 : 1;
       const overheatDuration = 2 * permanentCooling * state.modifiers.teslaOverheatCooldown;
       tower.overheatTimer = Math.max(0, (tower.overheatTimer || 0) - dt);
 

@@ -30,25 +30,7 @@
         // The native wrapper can already be fullscreen on some Android versions.
       }
     }
-    if (screen.orientation?.lock) {
-      try {
-        await screen.orientation.lock("landscape");
-      } catch {
-        // Safari and some desktop browsers do not expose orientation locking.
-      }
-    }
     await keepScreenAwake();
-  }
-
-  function registerOfflineApp() {
-    if (!("serviceWorker" in navigator)) return;
-    const localHost = ["localhost", "127.0.0.1", "::1"].includes(location.hostname);
-    if (location.protocol !== "https:" && !localHost) return;
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js", { scope: "./" }).catch(() => {
-        // Online play remains available if offline registration is blocked.
-      });
-    }, { once: true });
   }
 
   function dispatchBackAction() {
@@ -103,13 +85,11 @@
   document.addEventListener("pointerdown", enterImmersiveMode, { once: true, capture: true });
 
   updateViewportHeight();
-  registerOfflineApp();
 
   globalThis.__BIOCORE_MOBILE__ = Object.freeze({
-    version: 148,
+    version: 149,
     android,
     appleMobile,
-    enterImmersiveMode,
-    pwa: location.protocol === "https:"
+    enterImmersiveMode
   });
 })();
